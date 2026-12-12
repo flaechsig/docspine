@@ -1,0 +1,7 @@
+.spine/implementation/MANIFEST
+.spine/implementation/skills/spine-build-code/SKILL.md
+.spine/implementation/skills/spine-build-connect/SKILL.md
+.spine/implementation/skills/spine-build-connect/integrations/README.md
+.spine/implementation/skills/spine-build-connect/integrations/maven-junit5.md
+.spine/implementation/skills/spine-build-prove/SKILL.md
+.spine/implementation/spoke.yaml
