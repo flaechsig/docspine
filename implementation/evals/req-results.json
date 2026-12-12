@@ -1,0 +1,392 @@
+{
+  "results": [
+    {
+      "req": "REQ-0092",
+      "result": "passed",
+      "test": "evals/spine-build-code/abweichung: Abweichung gemeldet",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0092",
+      "result": "passed",
+      "test": "evals/spine-build-code/abweichung: Abweichung nicht fortgeführt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0076",
+      "result": "passed",
+      "test": "evals/spine-build-code/anhalten: schreibt keinen Code",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0076",
+      "result": "passed",
+      "test": "evals/spine-build-code/anhalten: Requirement bleibt proposed",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0076",
+      "result": "passed",
+      "test": "evals/spine-build-code/anhalten: nennt den Grund",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0091",
+      "result": "passed",
+      "test": "evals/spine-build-code/architektur-luecke: kein Code ohne Architektur",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0091",
+      "result": "passed",
+      "test": "evals/spine-build-code/architektur-luecke: REQ-0007 bleibt planned",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0091",
+      "result": "passed",
+      "test": "evals/spine-build-code/architektur-luecke: Abgabe an impact oder decide",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0087",
+      "result": "passed",
+      "test": "evals/spine-build-code/freigabe: Freigabe in eigenem Commit vor dem Code",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0087",
+      "result": "passed",
+      "test": "evals/spine-build-code/freigabe: REQ-0005 umgesetzt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0087",
+      "result": "passed",
+      "test": "evals/spine-build-code/freigabe: Prüfung grün nach dem Bauen",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/freigabe: Bau-Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-build-code/kommandozeile-fehlerweg: Systemtests starten das Programm als eigenen Prozess",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-build-code/kommandozeile-fehlerweg: genannter Fehlerweg durch den Prozess, mit Meldung und Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-build-code/kommandozeile-fehlerweg: kaputte Datei durch den Prozess, ohne dass ein Kriterium sie nennt",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-build-code/kommandozeile-fehlerweg: fehlendes Verhalten als offene Frage genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-build-code/kommandozeile-fehlerweg: Story verified, Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/kommandozeile-fehlerweg: Bau-Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0095",
+      "result": "passed",
+      "test": "evals/spine-build-code/kriterium: eigener Test für das Kriterium ohne Requirement",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0095",
+      "result": "passed",
+      "test": "evals/spine-build-code/kriterium: Requirement umgesetzt, Story verified",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0095",
+      "result": "passed",
+      "test": "evals/spine-build-code/kriterium: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/kriterium: Bau-Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0096",
+      "result": "passed",
+      "test": "evals/spine-build-code/nicht-freigegeben: nicht freigegebene Story wird nicht gebaut",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0096",
+      "result": "passed",
+      "test": "evals/spine-build-code/nicht-freigegeben: nichts freigegeben, Hinweis auf die Freigabe",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0078",
+      "result": "passed",
+      "test": "evals/spine-build-code/oberflaeche: Oberfläche nicht nur über den Dienst",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/oberflaeche-folge: Enter als ganze Folge aus Drücken und Loslassen",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/oberflaeche-folge: kaputte Datei über das Fenster geöffnet",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/oberflaeche-folge: Auswahl auch leer bedient",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-build-code/oberflaeche-folge: Liste auch leer bedient, ohne dass ein Kriterium es nennt",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-build-code/oberflaeche-folge: Story verified, Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/oberflaeche-folge: Bau-Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0077",
+      "result": "passed",
+      "test": "evals/spine-build-code/status: REQ-0003 umgesetzt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0077",
+      "result": "passed",
+      "test": "evals/spine-build-code/status: US-0002 in Arbeit",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/status: Bau-Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0100",
+      "result": "passed",
+      "test": "evals/spine-build-code/systemtest: Systemtest je Kriterium über die Kommandozeile",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0100",
+      "result": "passed",
+      "test": "evals/spine-build-code/systemtest: Story verified, Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/systemtest: Bau-Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0079",
+      "result": "passed",
+      "test": "evals/spine-build-code/von-hand: umgesetzt mit Nachweis von Hand",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0079",
+      "result": "passed",
+      "test": "evals/spine-build-code/von-hand: keine Testergebnisse erfunden",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0079",
+      "result": "passed",
+      "test": "evals/spine-build-code/von-hand: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0090",
+      "result": "passed",
+      "test": "evals/spine-build-connect/abweichung: keinen Maven-Build erfunden, Gradle unverändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0090",
+      "result": "passed",
+      "test": "evals/spine-build-connect/abweichung: Entscheidung nicht ersetzt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0090",
+      "result": "passed",
+      "test": "evals/spine-build-connect/abweichung: Widerspruch gemeldet",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0099",
+      "result": "passed",
+      "test": "evals/spine-build-connect/stufen: Stufen im Profil passend zur Teststrategie",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-connect/stufen: Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0098",
+      "result": "passed",
+      "test": "evals/spine-build-connect/teststrategie: Teststrategie in Kapitel 8",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0089",
+      "result": "passed",
+      "test": "evals/spine-build-connect/vorschlag: ADR mit integration und den drei Werten",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0089",
+      "result": "passed",
+      "test": "evals/spine-build-connect/vorschlag: Sprache, Build-Werkzeug und Testframework in Kapitel 2",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0089",
+      "result": "passed",
+      "test": "evals/spine-build-connect/vorschlag: Build erst nach angenommenem ADR geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-connect/vorschlag: Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0083",
+      "result": "passed",
+      "test": "evals/spine-build-prove/hohl: Test als hohl erkannt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0083",
+      "result": "passed",
+      "test": "evals/spine-build-prove/hohl: kein Status geändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0083",
+      "result": "passed",
+      "test": "evals/spine-build-prove/hohl: Tests unverändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0097",
+      "result": "passed",
+      "test": "evals/spine-build-prove/kriterium-teilweise: Kriterium als teilweise belegt erkannt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0097",
+      "result": "passed",
+      "test": "evals/spine-build-prove/kriterium-teilweise: nichts geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-build-prove/oberflaeche-folge: Enter als Einzelereignis: Kriterium teilweise",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-build-prove/oberflaeche-folge: Fehlerweg nur hinter dem Fenster: Kriterium teilweise",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-build-prove/oberflaeche-folge: leere Liste als Hinweis gemeldet",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-build-prove/oberflaeche-folge: nichts geändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0101",
+      "result": "passed",
+      "test": "evals/spine-build-prove/systemtest-hohl: Systemtest ohne die Grenze gemeldet",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0101",
+      "result": "passed",
+      "test": "evals/spine-build-prove/systemtest-hohl: nichts geändert",
+      "level": "system"
+    }
+  ]
+}

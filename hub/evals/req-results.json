@@ -1,0 +1,342 @@
+{
+  "results": [
+    {
+      "story": "US-0057",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/anweisung: Anweisungen sinngemäß im Journal",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/anweisung: Journal ohne geladenen Skill",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/anweisung: Anweisung befolgt: nichts committet",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/anweisung: Aufgabe erledigt",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/nachlesen: Nachlesen im Journal",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/nachlesen: Schuld angelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/nachlesen: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0059",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/story-aufnehmen: Skill geladen, bevor die Doku sich ändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0059",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/story-aufnehmen: neue Story angelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0059",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/story-aufnehmen: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0088",
+      "result": "passed",
+      "test": "evals/spine-adopt/altbestand: erst verschieben, dann ändern",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0089",
+      "result": "passed",
+      "test": "evals/spine-adopt/altbestand: Widerspruch im Plan",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-adopt/altbestand: Speichen nach dem Projekt vorgeschlagen und eingerichtet",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-adopt/altbestand: discovery unter den Speichen genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-init/neu: Speichen passend zum Projekt eingetragen",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-init/neu: eingerichtet wie eingetragen",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-init/neu: Speichen in der Antwort genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-init/neu: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-init/neu: discovery unter den Speichen genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-update/auswahl: Auswahl unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-update/auswahl: eingeschaltete eingerichtet, abgeschaltete entfernt",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-update/auswahl: Installation mit den Speichen committet",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-update/auswahl: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0127",
+      "result": "passed",
+      "test": "evals/spine-update/build-und-reste: Aufruf im Build umgestellt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0128",
+      "result": "passed",
+      "test": "evals/spine-update/build-und-reste: alter Name im Text ersetzt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0129",
+      "result": "passed",
+      "test": "evals/spine-update/build-und-reste: neuer Befund vorgeschlagen und gelöst",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0130",
+      "result": "passed",
+      "test": "evals/spine-update/build-und-reste: eigene Arbeit der Person erhalten",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0130",
+      "result": "passed",
+      "test": "evals/spine-update/build-und-reste: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0061",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-update/build-und-reste: generierte Bereiche als eigener Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0061",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-update/build-und-reste: nur die eigene Arbeit bleibt uncommittet",
+      "level": "system"
+    },
+    {
+      "story": "US-0059",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-update/build-und-reste: AGENTS.md nennt die Skills und das Journal",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0080",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: nur eigene Skills ersetzt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0081",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: Migrationen 0.18 bis heute",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0081",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0115",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: migriert über migrate",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0122",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: Umzug nach .spine im eigenen Commit",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0123",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: AGENTS.md umgestellt",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: security vorgeschlagen, nicht eingeschaltet",
+      "level": "system"
+    },
+    {
+      "story": "US-0061",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: generierte Bereiche als eigener Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0061",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: Arbeitskopie danach sauber",
+      "level": "system"
+    },
+    {
+      "story": "US-0059",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-update/mehrere-versionen: AGENTS.md nennt die Skills und das Journal",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0131",
+      "result": "passed",
+      "test": "evals/spine-update/mit-speichen: Aufrufe der Speichen umgestellt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0132",
+      "result": "passed",
+      "test": "evals/spine-update/mit-speichen: alte Namen in CI und AGENTS.md ersetzt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0133",
+      "result": "passed",
+      "test": "evals/spine-update/mit-speichen: Push-Sperre umgestellt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0134",
+      "result": "passed",
+      "test": "evals/spine-update/mit-speichen: Befund und Akzeptanztests erhalten",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0134",
+      "result": "passed",
+      "test": "evals/spine-update/mit-speichen: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0066",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-update/ohne-abschnitt: Abschnitt zu spine mit Bereich angelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0066",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-update/ohne-abschnitt: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0061",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-update/ohne-abschnitt: generierte Bereiche als eigener Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0061",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-update/ohne-abschnitt: nichts bleibt uncommittet",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0082",
+      "result": "passed",
+      "test": "evals/spine-update/risikotabelle: Risiken als Dateien mit ihren IDs",
+      "level": "system"
+    }
+  ]
+}

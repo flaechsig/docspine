@@ -1,80 +1,137 @@
 # docspine
 
-docspine ist eine Arbeitsweise für die Entwicklung, bei der die Dokumentation das
-Rückgrat bildet: von der Vision über Anforderungen und Entscheidungen bis zu Code und
-Nachweis, verbunden über feste IDs und vom Build geprüft. **Spezifizieren und Bauen**
-lassen sich getrennt nutzen: Man kann sich erst durch die ganze Spezifikation arbeiten
-und dann in Schüben bauen, oder jedes Requirement gleich umsetzen.
+docspine ist eine Familie von Werkzeugen, mit denen KI-Agenten selbstständig an Software
+arbeiten, ohne dass der Mensch die Kontrolle abgibt: Jedes Ergebnis lässt sich nachprüfen und
+auf seinen Ursprung zurückführen. Das Rückgrat ist die Dokumentation im Repo, von der Vision
+bis zum Nachweis, verbunden über feste IDs und von einem Prüfwerkzeug kontrolliert. Jede KI und
+jeder Mensch kann sie allein aus dem Repo aufgreifen; an ein KI-Werkzeug gebunden ist nichts.
 
-Ausgelegt ist docspine für eine Person oder ein kleines Team bis etwa fünf Personen:
-Jede Änderung entsteht auf einem eigenen Branch, IDs werden erst auf dem Hauptzweig
-endgültig, und gleichzeitig vergebene Nummern löst ein Befehl auf, der alle Verweise
-mitzieht.
+Ausgelegt ist docspine für eine Person oder ein kleines Team bis etwa fünf Personen.
 
-docspine dokumentiert sich selbst in Anlehnung an arc42, so wie es das für jedes
-Projekt vorsieht. Einstieg: **[docs/README.md](docs/README.md)**.
+Technisch heißt docspine kurz spine: Im Projekt liegt alles unter `.spine/`, das Prüfwerkzeug
+ist `.spine/spine.pyz`, die Skills heißen `spine-*`.
 
-## Quickstart
+## Wie es funktioniert
+
+Ein Rad. In der Mitte sitzt die **Nabe**, englisch und im ganzen Repo **hub** genannt: das
+angepasste [arc42](https://arc42.org) mit der Kette aus IDs, Verweisen und Status. Außen laufen die **Speichen**, die Module für einzelne Aufgaben:
+spezifizieren, bauen, absichern, abnehmen, Bestehendes beschreiben. Jede Speiche arbeitet
+selbstständig und trägt ihre Ergebnisse an einem festen Platz im hub ein.
+
+```mermaid
+flowchart LR
+    V[Vision] --> E[Epic] --> S[Story<br/>mit Akzeptanzkriterien]
+    S --> R[Requirement]
+    R --> A[Entscheidung<br/>ADR]
+    R --> C[Code]
+    A --> C
+    C --> N[Nachweis<br/>Test]
+    N -. belegt .-> R
+```
+
+Der **Checker** (`spine.pyz check`) ist die Prüflehre: Er stellt sicher, dass kein Glied der
+Kette reißt, etwa ein Requirement ohne Story, ein Verweis ins Leere oder ein „umgesetzt“
+ohne grünen Test. Was als umgesetzt gilt, entscheidet er, nicht ein Modell. Läuft er im Build
+mit, ist die Doku so verbindlich wie der Code.
+
+## Module
+
+| Modul | Wofür | Skills | Reifegrad |
+|---|---|---|---|
+| [hub](hub/README.md) | Standard, Checker, Projekt einrichten, übernehmen, aktualisieren | `spine-init`, `spine-adopt`, `spine-update` | im Einsatz |
+| [specification](specification/README.md) | aus einem Bedarf prüfbare Stories und Requirements machen, entscheiden, Ideen erproben | `spine-spec-require`, `spine-spec-decide`, `spine-spec-impact`, `spine-spec-explore` | im Einsatz |
+| [implementation](implementation/README.md) | an Build und Tests anbinden, bauen, Nachweis prüfen | `spine-build-connect`, `spine-build-code`, `spine-build-prove` | im Einsatz |
+| [security](security/README.md) | Security-Tests eigener, autorisierter Anwendungen als Befund-Kette | `spine-sec-run`, `spine-sec-enum`, `spine-sec-scan`, `spine-sec-verify`, `spine-sec-triage`, `spine-sec-report` | im Ausbau |
+| [acceptance](acceptance/README.md) | Akzeptanztests aus den Kriterien ableiten, Läufe einordnen, Benutzerabnahme führen | `spine-accept-derive`, `spine-accept-triage`, `spine-accept-transfer`, `spine-accept-guide` | nutzbar |
+| [discovery](discovery/README.md) | ein bestehendes, gewachsenes System nach docspine beschreiben | `spine-discover` | in Erprobung |
+
+- **im Einsatz:** in eigenen Projekten täglich genutzt.
+- **nutzbar:** fertig und nachgewiesen, aber noch wenig im Alltag erprobt.
+- **im Ausbau:** die Grundlage steht, weitere Stories sind offen.
+- **in Erprobung:** wird gerade an einem echten System erprobt und kann sich noch ändern.
+
+## Schnellstart
 
 Im Verzeichnis des Projekts ausführen:
 
 ```
-curl -fsSL https://github.com/flaechsig/docspine/archive/refs/heads/dist.tar.gz | tar -xz --strip-components=1
+curl -fsSL https://github.com/flaechsig/docspine/archive/refs/heads/dist.tar.gz | tar -xz --strip-components=1 && python3 .spine/spine.pyz modules
 ```
 
-Für den ersten Durchlauf, von der Installation bis zum ersten geprüften Requirement,
-etwa 30 Minuten einplanen.
+Danach Claude Code (oder einen anderen Agenten) im Projekt starten und aufrufen:
 
-Danach Claude Code im Projekt starten und aufrufen:
+- `/spine-init` für ein neues Projekt,
+- `/spine-adopt` für ein Projekt, das schon Code oder Doku hat und nach docspine weitergeführt
+  werden soll,
+- `/spine-discover` für ein gewachsenes System, das erst beschrieben werden soll (discovery
+  einschalten, siehe unten).
 
-```
-/docspine-init
-```
+`spine-init` und `spine-adopt` fragen, welche Module das Projekt nutzt. Für den ersten
+Durchlauf, von der Installation bis zum ersten geprüften Requirement, etwa 30 Minuten
+einplanen. Mehr dazu im [README des hub](hub/README.md).
 
-`docspine-init` fragt nach der Sprache der Dokumentation und nach einer kurzen Beschreibung
-des Projekts, zum Beispiel:
+**Module wählen:** Welche Module eingerichtet sind, steht im Profil `.spine/PROFILE.md` unter
+`modules`, zum Beispiel `modules: [specification, implementation, security]`. Ohne das Feld
+sind es specification und implementation. Nach einer Änderung `python3 .spine/spine.pyz modules`
+ausführen; das richtet die Skills der genannten Module ein und entfernt die der übrigen.
 
-```
-Ich möchte ein Programm (Java) erstellen,
-das die Nachricht "Hello World!" ausgibt.
-Damit möchte ich Nutzern von docspine zeigen,
-wie es verwendet wird.
-```
+**Aktualisieren:** dieselbe `curl`-Zeile erneut ausführen, danach `/spine-update`.
 
-Daraus schlägt der Skill Vision, Themen und erste Stories vor und legt nach deiner
-Freigabe die Dokumentation unter `docs/` an.
+**Voraussetzungen:** Git und Python 3.9 oder neuer; für die Installation `curl` und `tar`
+(unter Linux, macOS und Windows 10/11 vorhanden). Einzelne Module brauchen mehr, etwa security
+Docker für die Scanner; das steht im README des Moduls.
 
-**Lesen:** Die Doku ist Markdown mit Mermaid-Diagrammen. Gut lesen lässt sie sich auf
-GitHub, in der Markdown-Vorschau einer IDE oder in einem Markdown-Leser wie
-[Obsidian](https://obsidian.md): dort den Ordner `docs/` als Vault öffnen und
-`docs/.obsidian/` in die `.gitignore` eintragen.
+### Eine Version für alle
 
-**Bestehendes Projekt:** Hat das Projekt schon Code oder Doku, nach der Installation
-`/docspine-adopt` statt `/docspine-init` aufrufen. Der Skill nimmt den Bestand auf, schlägt für
-jeden Teil ein Ziel vor und zieht die Doku nach deiner Freigabe auf einem eigenen Branch
-um; danach bindet `/docspine-gate` Build und Tests an. Liegen schon eigene Skills unter
-`.claude/skills/`, vor der Installation `git mv .claude/skills .agents/skills` ausführen,
-damit die Installation dort ihren Verweis anlegen kann.
+docspine wird als Ganzes ausgeliefert: Eine Installation bringt den hub und alle Module in einer
+gemeinsamen Version nach `.spine/`. Das Profil wählt nur aus, welche davon für den Agenten
+eingerichtet sind. So passen die Module immer zueinander, und ein Projekt hat genau eine
+Versionsnummer (`python3 .spine/spine.pyz version`). Ausgeliefert wird nur, wenn vorher die
+Tests und Beispielfälle aller Module grün sind.
 
-**Aktualisieren:** dieselbe `curl`-Zeile erneut ausführen, danach `/docspine-update` aufrufen.
-Von 0.19 oder älter kommend hießen die Skills noch `spine-*`; `/docspine-update` ist nach
-der `curl`-Zeile schon da und entfernt die alten Ordner.
-Ob es eine neuere Version gibt, zeigt `python3 .docspine/docspine.pyz version`; die
-Skills sehen damit höchstens einmal am Tag von selbst nach.
+## Arbeiten mit Branches
 
-**Anbindung an Build und Tests:** je Werkzeugkette in [integrations/](integrations/),
-zuerst [Maven mit JUnit 5](integrations/maven-junit5.md).
+So arbeiten wir in diesem Repo, und so schlagen es die Skills in den Projekten vor. Die
+Arbeitsweise ist noch in Bewegung; was sich bewährt, wandert in die Regeln der Arbeitsweise
+([METHOD.md](specification/standard/en/METHOD.md), im Projekt `.spine/specification/METHOD.md`).
 
-**Voraussetzungen:** Git und Python 3.9 oder neuer (für das Prüfwerkzeug); für die
-Installation `curl` und `tar` (unter Linux, macOS und Windows 10/11 vorhanden).
-Wer DOT- oder PlantUML-Diagramme ändert, braucht zusätzlich Graphviz bzw. PlantUML
-(Befehl `diagram`). Alle Abhängigkeiten: [docs/02-constraints.md](docs/02-constraints.md).
-`docspine-init` legt das Git-Repository an, falls es noch keins gibt. Die Skills liegen nach der Installation unter
-`.agents/skills/` und folgen dem offenen Agent-Skills-Standard, auch für andere
-KI-Werkzeuge.
+- **Jede Änderung auf einem eigenen Branch:** `spec/…` für Spezifikation, `feat/…` für den Bau,
+  `fix/…` für Fehler, `docs/…` für reine Doku, `explore/…` für eine Idee, die erst gemessen wird.
+  Nach `main` kommt nur ein Merge mit `--no-ff`, und nur, wenn alles grün ist.
+- **Spezifizieren, freigeben und bauen sind getrennte Commits.** Eine Story wird spezifiziert,
+  der Mensch gibt sie in einem eigenen Commit frei (Status `planned`), erst dann wird gebaut.
+  So ist in der Historie sichtbar, wer was entschieden hat.
+- **IDs werden erst auf `main` endgültig.** Vergeben zwei Branches dieselbe Nummer, löst
+  `spine.pyz renumber ALT NEU` das auf und zieht alle Verweise mit.
+- **Worktrees für parallele Aufgaben.** Wer an mehreren Dingen im selben Repo arbeitet, Mensch
+  oder Agent, legt je Aufgabe einen Worktree an (`git worktree add ../projekt-bau feat/…`).
+  Ein Branch kann nur in einem Worktree ausgecheckt sein; fertige Worktrees räumt
+  `git worktree remove` wieder auf. `next-id` zählt die IDs aller Worktrees mit, so vergeben
+  parallele Sitzungen keine Nummer doppelt.
+
+## Mitentwickeln
+
+Jedes Modul ist ein eigenes docspine-Projekt im Unterordner und dokumentiert sich selbst nach
+docspine, mit eigener Vision, eigenen Stories und eigenen IDs. Einstieg für Agenten ist die
+`AGENTS.md` des Moduls, für Menschen dessen `docs/README.md`. Dort steht auch, welche Prüfungen
+vor einem Commit laufen; das Prüfwerkzeug kommt immer aus `hub/cli`, nicht aus einer
+installierten Kopie.
+
+Skills sind englisch, die Doku deutsch. Jeder Skill wird über Beispielfälle mit drei Läufen je
+Fall nachgewiesen. Die Beispielfälle mit ihren Beispielprojekten liegen nur im privaten Repo, in
+dem docspine entwickelt wird; hier stehen ihre Ergebnisse (`evals/req-results.json`).
+
+## Herkunft
+
+docspine, secspine und accspine waren früher eigene Repos. Entwickelt werden sie heute
+gemeinsam in einem privaten Monorepo, in das alle drei mit ihrer Historie gezogen sind (hub
+ADR-0049). Dieses Repo war das von docspine und führt es fort: `main` zeigt je Version die
+Quellen, ohne die Beispielfälle der Skills; `dist` ist die Auslieferung, jede Version mit einem
+Tag `spine/v…`. Die Geschichte bis docspine 0.23 steht davor. secspine und accspine sind
+eingefroren.
 
 ## Lizenz
 
-[0BSD](LICENSE): Jeder darf docspine ohne Bedingungen nutzen, kopieren, ändern und
-weitergeben. Das eingebettete PyYAML steht unter seiner eigenen MIT-Lizenz
-([cli/docspine/_vendor/PyYAML-LICENSE](cli/docspine/_vendor/PyYAML-LICENSE)).
+[0BSD](LICENSE): Jeder darf docspine ohne Bedingungen nutzen, kopieren, ändern und weitergeben.
+docspine baut auf fremder Arbeit auf, Dank und Lizenzen in
+[ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md).

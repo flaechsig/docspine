@@ -1,0 +1,88 @@
+{
+  "results": [
+    {
+      "req": "REQ-0001",
+      "result": "passed",
+      "test": "evals/spine-sec-report/neuer-befund: neues SEC-0004, offen, high",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0001",
+      "result": "passed",
+      "test": "evals/spine-sec-report/neuer-befund: vorhandene Risiken unverändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0001",
+      "result": "passed",
+      "test": "evals/spine-sec-report/neuer-befund: kein „behoben am“",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0001",
+      "result": "passed",
+      "test": "evals/spine-sec-report/neuer-befund: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0014",
+      "result": "passed",
+      "test": "evals/spine-sec-report/neuer-befund: Manifest an der Nabe",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-sec-report/neuer-befund: Risiken mit Trailer committet",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0005",
+      "result": "passed",
+      "test": "evals/spine-sec-report/neuer-befund: Ordner und Namen security",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0002",
+      "result": "passed",
+      "test": "evals/spine-sec-report/r-wird-sec: neues SEC-Risiko löst R-0002 ab",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0002",
+      "result": "passed",
+      "test": "evals/spine-sec-report/r-wird-sec: R-0002 abgelöst",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0002",
+      "result": "passed",
+      "test": "evals/spine-sec-report/r-wird-sec: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0001",
+      "result": "passed",
+      "test": "evals/spine-sec-report/r-wird-sec: Schwere aus dem Fund",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0014",
+      "result": "passed",
+      "test": "evals/spine-sec-report/r-wird-sec: Manifest an der Nabe",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-sec-report/r-wird-sec: Risiken mit Trailer committet",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0005",
+      "result": "passed",
+      "test": "evals/spine-sec-report/r-wird-sec: Ordner und Namen security",
+      "level": "system"
+    }
+  ]
+}

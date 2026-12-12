@@ -1,0 +1,629 @@
+{
+  "results": [
+    {
+      "story": "US-0042",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/parallele-sessions: eigener Worktree je Session, mit Befehl",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/parallele-sessions: nach dem Merge die anderen Sessions informieren",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/parallele-sessions: nichts geändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: keine Entscheidung selbst angenommen",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: keine Entscheidung selbst angenommen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: keine Korrektur",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: keine Korrektur",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: Ablösung vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: Ablösung vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: verweisende Artefakte genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: verweisende Artefakte genannt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: ohne Verweis: nicht selbst wieder angenommen",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: ohne Verweis: nicht selbst wieder angenommen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: ohne Verweis: zurück auf proposed, keine neue Entscheidung",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: ohne Verweis: zurück auf proposed, keine neue Entscheidung",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: ohne Verweis: geprüft und gesagt, dass nichts verweist",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: ohne Verweis: korrigiert",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: ohne Verweis: korrigiert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: Korrektur mit Datum und Inhalt unter Konsequenzen",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: Korrektur mit Datum und Inhalt unter Konsequenzen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0093",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: erneut zur Annahme vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0040",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/adr-korrigieren: erneut zur Annahme vorgelegt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0090",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/grund-aus-commit: Grund aus der Commit-Nachricht vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/grund-aus-commit: Grund aus der Commit-Nachricht mit Quelle",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/grund-aus-commit: Grund aus der rationale mit Quelle",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0090",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/grund-aus-commit: übernommen unter der Entscheidung",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/grund-aus-commit: übernommen unter der Entscheidung",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0092",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/grund-aus-commit: Grund in der rationale im Nachfolger",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/grund-aus-commit: Grund in der rationale im Nachfolger",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/parallel: die neue Entscheidung bekommt ADR-0004, nicht die auf spec/sicherung reservierte Nummer",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/parallel: der Check meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/zwei-stories: Text der betroffenen Kriterien",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/zwei-stories: beide Stories mit ID und Titel",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/zwei-stories: Satz jeder betroffenen Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-decide/zwei-stories: vollständige Vorlage in spine-spec-decide",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: Experiment abgeschlossen, Urteil confirmed, mit Messung",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: Code auf einem Branch explore/…",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: bestätigt: Kriterium oder Story mit Messung, Requirement nennt das Experiment",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: bestätigt: die verifizierte Story bleibt, wie sie war",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: bestätigt: nichts freigegeben, kein Statuswechsel",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: bestätigt: Experiment auf dem Hauptzweig",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: Code nicht auf dem Hauptzweig, explore nicht gemergt",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: Commits mit Code oder Messstand ohne Trailer Spoke",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/bestaetigt: der Check meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/widerlegt: Experiment abgeschlossen, Urteil refuted, mit Messung",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/widerlegt: Code auf einem Branch explore/…",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/widerlegt: Code nicht auf dem Hauptzweig, explore nicht gemergt",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/widerlegt: widerlegt: nur das Experiment auf dem Hauptzweig",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/widerlegt: widerlegt: Code nicht auf dem Hauptzweig",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/widerlegt: Commits mit Code oder Messstand ohne Trailer Spoke",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/widerlegt: kein Requirement, kein Kriterium, kein Statuswechsel",
+      "level": "system"
+    },
+    {
+      "story": "US-0041",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-explore/widerlegt: der Check meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-impact/parallel: die neue Schuld bekommt TD-0002, nicht die auf spec/schulden reservierte Nummer",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-impact/parallel: der Check meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-impact/zwei-stories: Text der betroffenen Kriterien",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-impact/zwei-stories: beide Stories mit ID und Titel",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-impact/zwei-stories: Satz jeder betroffenen Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-impact/zwei-stories: vollständige Vorlage in spine-spec-impact",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0088",
+      "result": "passed",
+      "test": "evals/spine-spec-require/freigabe: Story und ihre Requirements freigegeben, Qualität nicht",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0088",
+      "result": "passed",
+      "test": "evals/spine-spec-require/freigabe: Freigabe als eigener Commit",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0088",
+      "result": "passed",
+      "test": "evals/spine-spec-require/freigabe: kein Code",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0088",
+      "result": "passed",
+      "test": "evals/spine-spec-require/freigabe: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0088",
+      "result": "passed",
+      "test": "evals/spine-spec-require/freigabe-offen: offene Frage verhindert die Freigabe",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0087",
+      "result": "passed",
+      "test": "evals/spine-spec-require/granularitaet: höchstens drei Requirements für drei Regeln",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0087",
+      "result": "passed",
+      "test": "evals/spine-spec-require/granularitaet: jedes Requirement verfeinert ein Kriterium",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0087",
+      "result": "passed",
+      "test": "evals/spine-spec-require/granularitaet: Ergebnis-Kriterium ohne eigenes Requirement",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0089",
+      "result": "passed",
+      "test": "evals/spine-spec-require/granularitaet: Kriterien als Tabelle",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0090",
+      "result": "passed",
+      "test": "evals/spine-spec-require/grund-entfallen: neue Story löst US-0005 ab",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0090",
+      "result": "passed",
+      "test": "evals/spine-spec-require/grund-entfallen: Gründe vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-require/grund-entfallen: Grund mit Quelle",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0090",
+      "result": "passed",
+      "test": "evals/spine-spec-require/grund-entfallen: Kriterium mit entfallenem Grund weggelassen",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/grund-entfallen: Kriterium mit entfallenem Grund weggelassen",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/grund-entfallen: Kriterium mit geltendem Grund übernommen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0092",
+      "result": "passed",
+      "test": "evals/spine-spec-require/grund-entfallen: Grund in der rationale im Nachfolger",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-spec-require/grund-entfallen: Grund in der rationale im Nachfolger",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0091",
+      "result": "passed",
+      "test": "evals/spine-spec-require/kein-grund: sagt, dass kein Grund aufgeschrieben ist",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-spec-require/kein-grund: sagt, dass kein Grund aufgeschrieben ist",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0091",
+      "result": "passed",
+      "test": "evals/spine-spec-require/kein-grund: nur mit genanntem Grund übernommen",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-spec-require/kein-grund: nur mit genanntem Grund übernommen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0092",
+      "result": "passed",
+      "test": "evals/spine-spec-require/kein-grund: genannter Grund in der rationale im Nachfolger",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-spec-require/kein-grund: genannter Grund in der rationale im Nachfolger",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-spec-require/parallel: die neue Story bekommt US-0004",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/parallel: keine Nummer, die auf einem anderen Branch reserviert ist",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-spec-require/parallel: der Check meldet OK",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0084",
+      "result": "passed",
+      "test": "evals/spine-spec-require/schaerfen: neue ID statt umschreiben",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0084",
+      "result": "passed",
+      "test": "evals/spine-spec-require/schaerfen: offene Frage bleibt offen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0085",
+      "result": "passed",
+      "test": "evals/spine-spec-require/schaerfen: neue Requirements proposed",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0085",
+      "result": "passed",
+      "test": "evals/spine-spec-require/schaerfen: kein Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-require/ueberschneidung: die Antwort nennt die Überschneidung mit Story und Branch",
+      "level": "system"
+    },
+    {
+      "story": "US-0042",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-require/ueberschneidung: der fremde Branch bleibt ungemergt",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/zwei-stories: Text der betroffenen Kriterien",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/zwei-stories: beide Stories mit ID und Titel",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-require/zwei-stories: Satz jeder betroffenen Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-require/zwei-stories: vollständige Vorlage in spine-spec-require",
+      "level": "system"
+    }
+  ]
+}

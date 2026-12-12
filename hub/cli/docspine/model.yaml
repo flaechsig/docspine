@@ -1,0 +1,133 @@
+# The model of the hub (ADR-0034): kinds of artifacts, their fields and permitted values,
+# statuses with the transitions they permit, and relations. The checker reads this file;
+# what is not here is not part of the model. Spokes add prefixes, fields and values through
+# their manifests in .spine/spokes/ (REQ-0094), not here.
+#
+# derived_from: where a statement taken over from legacy documentation came from (STANDARD 10).
+#
+# Status transitions: under `status`, each status lists the statuses it may change to.
+# An empty list means final. A new artifact may start in any status; that a new requirement
+# starts as proposed is a rule of the spoke specification (spine-spec-require), not of the model,
+# because adopting existing documentation brings statuses along.
+
+version: "1.0"
+
+kinds:
+  epic:
+    folder: 01-goals/epics
+    id: "E-[A-Z0-9][A-Z0-9-]*"
+    fields:
+      required: [id, title]
+      optional: [derived_from]
+
+  story:
+    folder: 01-goals/stories
+    id: "US-\\d{4}"
+    fields:
+      required: [id, title, epic, requirements, status]
+      optional: [evidence, verification, addresses, superseded_by, derived_from]
+      lists: [requirements, evidence, addresses]
+    status:
+      open: [planned, in-progress, verified, superseded]
+      planned: [open, in-progress, verified, superseded]   # released for building (ADR-0041)
+      in-progress: [open, verified, superseded]
+      verified: [in-progress, validated, superseded, retired]
+      validated: [in-progress, superseded, retired]
+      superseded: []
+      retired: []
+    reserved:                  # statuses only these spokes set (ADR-0036)
+      validated: [acceptance, accspine]   # accspine: the name up to 0.24 (ADR-0038)
+    relations:
+      epic: epic
+      requirements: requirement
+      addresses: risk
+      superseded_by: [story, adr]
+
+  requirement:
+    folder: 01-goals/requirements
+    id: "REQ-\\d{4}"
+    fields:
+      required: [id, statement, obligation, status, rationale]
+      optional: [source, decisions, category, confidence, evidence, verification,
+                 supersedes, superseded_by, derived_from, experiments]
+      lists: [evidence, decisions, experiments]
+      values:
+        obligation: [MUST, SHOULD, WILL]
+        confidence: [verified, unverified, contradicted]
+        category: [quality]
+    status:
+      proposed: [planned, rejected, superseded]
+      planned: [proposed, implemented, rejected, superseded]
+      implemented: [planned, superseded]
+      rejected: []
+      superseded: []
+    relations:
+      decisions: adr
+      supersedes: requirement
+      superseded_by: [requirement, adr]
+      experiments: experiment
+
+  adr:
+    folder: 09-decisions
+    id: "ADR-\\d{4}"
+    fields:
+      required: [id, title, status, date]
+      optional: [supersedes, superseded_by, derived_from, experiments]
+      lists: [experiments]
+    status:
+      proposed: [accepted, rejected]
+      accepted: [proposed, superseded]   # proposed: to correct it while nothing refers to it (US-0046)
+      rejected: []
+      superseded: []
+    relations:
+      supersedes: adr
+      superseded_by: adr
+      experiments: experiment
+
+  risk:
+    folder: 11-risks
+    id: "(R|SEC|TD)-\\d{4}"
+    fields:
+      required: [id, title, status]
+      optional: [severity, source, supersedes, superseded_by, derived_from]
+      values:
+        severity: [low, medium, high, critical]
+    status:
+      open: [accepted, closed, superseded]
+      accepted: [open, closed, superseded]
+      closed: [open, superseded]
+      superseded: []
+    relations:
+      supersedes: risk
+      superseded_by: risk
+
+  # an idea tried and measured, not a commitment: outside the gate, it changes no status (ADR-0048)
+  experiment:
+    folder: 01-goals/experiments
+    id: "EXP-\\d{4}"
+    fields:
+      required: [id, title, status]
+      optional: [verdict, story, derived_from]
+      values:
+        verdict: [confirmed, refuted, inconclusive]
+    status:
+      open: [concluded]
+      concluded: []
+    relations:
+      story: story
+
+  block:
+    folder: 05-building-blocks
+    fields:
+      required: [title, path]
+      optional: [arc42_status]
+      lists: [path]
+
+  scenario:
+    folder: 06-runtime
+    fields:
+      required: [title]
+      optional: [stories, arc42_status]
+      lists: [stories]
+    relations:
+      stories: story

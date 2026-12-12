@@ -1,0 +1,37 @@
+---
+id: E-GENERATOR
+title: Prüfen und Erzeugen per CLI
+---
+
+# E-GENERATOR — Prüfen und Erzeugen per CLI
+
+Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generierte Bereiche und Ansichten, mit optionaler Anbindung an den Build und an Testergebnisse.
+
+## Stories
+
+<!-- generated:stories -->
+- [US-0004](../stories/US-0004.md) — CLI-Kern mit check und render
+- [US-0005](../stories/US-0005.md) — Neue Prüfungen und generierte Bereiche
+- [US-0006](../stories/US-0006.md) — Testergebnisse anbinden, Beispiel Maven und JUnit 5
+- [US-0015](../stories/US-0015.md) — Veraltete Diagrammbilder erkennen
+- [US-0019](../stories/US-0019.md) — Bausteine zeigen nur gültige Requirements
+- [US-0020](../stories/US-0020.md) — Risiken und Schulden mit ID
+- [US-0021](../stories/US-0021.md) — Akzeptanz als Vollständigkeitsprobe
+- [US-0022](../stories/US-0022.md) — Requirements nennen ihre Entscheidung
+- [US-0023](../stories/US-0023.md) — Akzeptanzkriterien mit Kennung
+- [US-0024](../stories/US-0024.md) — Fortschritt eines Risikos sichtbar
+- [US-0026](../stories/US-0026.md) — Akzeptanzkriterien und Akzeptanztests ohne Rauschen und ohne Verstecke
+- [US-0027](../stories/US-0027.md) — Gerissene Glieder der Kette melden
+- [US-0044](../stories/US-0044.md) — Protokoll der Abnahme in der Spalte „Abnahme“ verlinken
+- [US-0045](../stories/US-0045.md) — Neue ID bei geändertem Inhalt durchsetzen
+- [US-0051](../stories/US-0051.md) — Durchführung eines Tests als eigenes Feld (automatisiert oder manuell)
+- [US-0062](../stories/US-0062.md) — Kriterien-IDs ohne Bindestrich im Testnamen
+- [US-0063](../stories/US-0063.md) — Befehle weisen Argumente ab, die sie nicht verarbeiten
+- [US-0065](../stories/US-0065.md) — Die erreichte Teststufe in der Übersicht
+- [US-0067](../stories/US-0067.md) — Woher ein Nachweis stammt
+- [US-0069](../stories/US-0069.md) — Parallel arbeiten ohne Kollisionen
+- [US-0070](../stories/US-0070.md) — Testberichte anderer Repositories, auch aus einem Worktree
+- [US-0071](../stories/US-0071.md) — Render hängt nur an eingecheckten Daten
+- [US-0072](../stories/US-0072.md) — Beinahe-Treffer im Nachweis
+- [US-0073](../stories/US-0073.md) — Verweise auf entfernte Kriterien
+<!-- /generated -->

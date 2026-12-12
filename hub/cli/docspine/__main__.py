@@ -1,0 +1,178 @@
+"""Command line: `spine [--root DIR] check|render|renumber|diagram|version|explain|query|next-id|migrate|modules|journal|proof`."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import List, Optional
+
+from . import __version__, api, check, diagram, journal, migrate, modules, project, proof, render, renumber, rules, version
+
+
+# the commands that take IDs or other arguments after the command
+WITH_IDS = {"renumber", "explain", "query", "next-id", "journal", "diagram", "proof"}
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(prog="spine", description="Check and render documentation after spine.")
+    parser.add_argument("--root", default=".", help="repository root containing .spine/PROFILE.md (default: .)")
+    parser.add_argument("--version", action="version", version=f"spine {__version__}")
+    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof"])
+    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; diagram: source files "
+                             "(default: every diagram source whose image is not current)")
+    parser.add_argument("--without-tests", action="store_true",
+                        help="check: skip what needs test results (errors 8, 9, 10)")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="migrate: list the changes without writing anything")
+    parser.add_argument("--now", action="store_true",
+                        help="version: look for a newer version now instead of at most once a day")
+    args = parser.parse_args(argv)
+    with_tests = not args.without_tests
+    if args.ids and args.command not in WITH_IDS:  # US-0063
+        print(f"spine: {args.command} takes no IDs ({' '.join(args.ids)}); it always works on the whole "
+              f"project", file=sys.stderr)
+        return 2
+
+    if args.command == "explain":
+        if len(args.ids) != 1:
+            print("spine: explain needs the name or number of a rule, e.g. explain status-behind-result",
+                  file=sys.stderr)
+            return 2
+        rule = rules.find(args.ids[0])
+        if rule is None:
+            names = ", ".join(r.name for r in rules.all_rules().values())
+            print(f"spine: no rule '{args.ids[0]}'; rules: {names}", file=sys.stderr)
+            return 2
+        print(f"{rule.name} (error {rule.number}): {rule.short}\n\n{rule.long}")
+        return 0
+
+    if args.command == "version":
+        try:
+            lines = version.report(Path(args.root), now=args.now)
+        except version.VersionError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        print("\n".join(lines))
+        return 0
+
+    if args.command == "modules":
+        # set up the skills and manifests of the spokes the profile names (ADR-0044); works
+        # without a profile, right after the installation
+        try:
+            lines = modules.setup(Path(args.root))
+        except modules.ModulesError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        print("\n".join(lines))
+        return 0
+
+    if args.command == "journal":
+        # works without loading the project: a session notes where spine did not suffice (US-0057)
+        if not args.ids:
+            print("\n\n".join(journal.entries(Path(args.root))) or "the journal is empty")
+            return 0
+        try:
+            path = journal.add(Path(args.root), args.ids[0], args.ids[1:])
+        except journal.JournalError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        print(f"noted in {path.relative_to(Path(args.root)).as_posix()}")
+        return 0
+
+    if args.command == "migrate":
+        # before loading: the project may still have its profile in the old place
+        try:
+            changes = migrate.run(Path(args.root), dry_run=args.dry_run)
+        except (migrate.MigrateError, ValueError) as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        if not changes:
+            print(f"nothing to migrate: the project has model {migrate.recorded(Path(args.root))}")
+            return 0
+        for text in changes:
+            print(("would " if args.dry_run else "") + text)
+        if not args.dry_run:
+            print("run 'render' and 'check' next; review the changes with 'git status' "
+                  "and commit them on their own")
+        return 0
+
+    try:
+        proj = project.load(Path(args.root), with_tests=with_tests)
+    except project.ProjectError as exc:
+        print(f"spine: {exc}", file=sys.stderr)
+        return 2
+
+    if args.command in ("query", "next-id"):
+        if len(args.ids) != 1:
+            print(f"spine: {args.command} needs one argument, e.g. "
+                  f"{'query story' if args.command == 'query' else 'next-id SEC'}", file=sys.stderr)
+            return 2
+        try:
+            print(api.query(proj, args.ids[0]) if args.command == "query" else api.next_id(proj, args.ids[0]))
+        except api.ApiError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "renumber":
+        if len(args.ids) != 2:
+            print("spine: renumber needs OLD and NEW, e.g. renumber REQ-0005 REQ-0007", file=sys.stderr)
+            return 2
+        try:
+            changed, elsewhere = renumber.run(proj, *args.ids)
+        except renumber.RenumberError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        for path in changed:
+            print(f"changed: {path}")
+        for path in elsewhere:
+            print(f"still contains {args.ids[0]}, adjust by hand: {path}")
+        print("run 'render' and 'check' next")
+        return 0
+
+    if args.command == "diagram":
+        targets = [Path(p) if Path(p).is_absolute() else Path(args.root) / p for p in args.ids]
+        if not targets:
+            targets = [source for source, _ in diagram.stale(proj)]
+            if not targets:
+                print("all diagram images are current")
+                return 0
+        try:
+            for source in targets:
+                print(f"written: {proj.rel(diagram.render(source.resolve()))}")
+        except diagram.DiagramError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "proof":  # US-0067
+        if len(args.ids) != 1:
+            print("spine: proof needs one story, e.g. proof US-0001", file=sys.stderr)
+            return 2
+        try:
+            print("\n".join(proof.lines(proj, args.ids[0])))
+        except proof.ProofError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        return 0
+
+    if args.command == "render":
+        for path in render.run(proj):
+            print(f"written: {path}")
+        return 0
+
+    findings = check.run(proj, with_tests=with_tests)
+    for warning in proj.warnings:
+        print(f"warning: {warning}")
+    for finding in findings:
+        print(finding)
+    if findings:
+        print(f"{len(findings)} error(s)", file=sys.stderr)
+        return 1
+    print("OK" if with_tests else "OK (without test results: errors 8, 9 and 10 not checked)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

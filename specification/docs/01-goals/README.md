@@ -1,0 +1,56 @@
+# Ziele und Anforderungen
+
+<!-- generated:status -->
+| | Anzahl |
+|---|---|
+| Stories | ⚪ offen 2 · ✅ verifiziert 9 |
+| Requirements | umgesetzt 9 · abgelöst 1 |
+| [Entscheidungen](../09-decisions/) | angenommen 1 |
+
+## [E-ARBEITSWEISE](epics/E-ARBEITSWEISE.md) — Spezifizieren und entscheiden
+
+Status: 🟡 in Arbeit
+
+| Story | Titel | Status |
+|---|---|---|
+| [US-0008](stories/US-0008.md) | Methodik-Skills zusammenführen | ✅ verifiziert |
+| [US-0035](stories/US-0035.md) | Skills von specification an Beispielfällen nachweisen | ✅ verifiziert |
+| [US-0036](stories/US-0036.md) | Kriterien statt wiederholender Requirements | ✅ verifiziert |
+| [US-0037](stories/US-0037.md) | Kriterien als Tabelle schreiben | ✅ verifiziert |
+| [US-0038](stories/US-0038.md) | Entscheidungen mit Text und Wirkung vorlegen | ✅ verifiziert |
+| [US-0039](stories/US-0039.md) | Übernommene Kriterien neu begründen | ✅ verifiziert |
+| [US-0040](stories/US-0040.md) | ADR korrigieren statt ablösen | ✅ verifiziert |
+| [US-0041](stories/US-0041.md) | Ausprobieren, ohne zuzusagen | ✅ verifiziert |
+| [US-0042](stories/US-0042.md) | Parallele Sessions | ✅ verifiziert |
+| [US-0043](stories/US-0043.md) | Ein Bauplan für ein Vorhaben über mehrere Repositories | ⚪ offen · Stufe: ohne Test |
+| [US-0044](stories/US-0044.md) | Ein Worktree je Repository für das ganze Vorhaben | ⚪ offen · Stufe: ohne Test |
+
+## Offene Fragen
+
+_keine_
+
+## Offene Entscheidungen
+
+_keine_
+
+## Widersprüche
+
+_keine_
+
+## Kapitel ohne Inhalt
+
+- 02-constraints
+- 03-context
+- 04-strategy
+- 05-building-blocks
+- 06-runtime
+- 07-deployment
+- 08-concepts
+- 10-quality
+- 11-risks
+- 12-glossary
+
+## Teilweise gefüllte Kapitel
+
+_keine_
+<!-- /generated -->

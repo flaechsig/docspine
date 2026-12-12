@@ -1,0 +1,471 @@
+# The rules of the checker (ADR-0035): name, number, short text, long text.
+# The name is the stable key; the number is its short form. `docspine explain <name or number>`
+# prints the long text. Keep the table in STANDARD 11 in step with this file.
+
+- name: field-invalid
+  number: 1
+  short: required front-matter field missing, value not permitted, or a field no longer used
+  long: |
+    Meaning: the front matter of an artifact lacks a field the standard requires, has a value
+    the standard does not permit, or still carries a field that is no longer used (`requires`
+    in an ADR since 0.22). In the profile, a field such as `test_levels` or `neighbours` has a
+    form or value the standard does not permit; a neighbour's folder must hold a spine project.
+    Reason: the checker and every spoke read the front matter; a missing or unknown value makes
+    the artifact unreadable for them.
+    Typical cause: a file written by hand or by an older version; a typo in a status.
+    Remedy: add the field or correct the value as the message says; for `requires`, name the
+    ADR in `decisions` of each requirement instead (docspine-update does this).
+
+- name: id-mismatch
+  number: 2
+  short: ID does not match the file name, or is used twice
+  long: |
+    Meaning: the `id` in the front matter differs from the file name, or two artifacts carry the
+    same ID.
+    Reason: IDs are the links of the chain; every reference resolves by ID, and the file name is
+    how people and tools find an artifact.
+    Typical cause: a file copied as a template and not renamed; two branches that took the same
+    number.
+    Remedy: make `id` and file name agree; for a number taken twice, give your own new artifact a
+    free number with `renumber <old> <new>`.
+
+- name: unknown-reference
+  number: 3
+  short: reference to an ID that does not exist, here or in the neighbour it names
+  long: |
+    Meaning: a field or an acceptance criterion names an ID that no artifact has; or a reference
+    `<neighbour>:<ID>` in a reference field or in the text names a neighbour the profile does
+    not name under `neighbours`, a neighbour whose folder holds no spine project, or an ID that
+    does not exist there (STANDARD 4).
+    Reason: a reference into nothing breaks the chain; the overview and every spoke would follow
+    it and find nothing.
+    Typical cause: a typo in an ID; an artifact renamed or not yet created; a reference copied
+    from another project; a neighbour missing in the profile.
+    Remedy: correct the ID, or create the artifact the reference means; name the neighbour
+    under `neighbours` in the profile, with its folder relative to the project. Free text such
+    as "hub ADR-0043" is not checked.
+
+- name: source-not-in-profile
+  number: 4
+  short: "`source` not listed in the profile"
+  long: |
+    Meaning: a requirement names an external source that the profile does not list in `sources`.
+    Reason: the profile is the one place that says which norms a project follows; a source only
+    named in one requirement is easy to misspell and hard to find.
+    Typical cause: a new norm used before it was added to the profile.
+    Remedy: add the source to `sources` in `.docspine/PROFILE.md`, or correct its spelling.
+
+- name: story-verified-without-basis
+  number: 5
+  short: story `verified` without `requirements`, acceptance criteria and `evidence`
+  long: |
+    Meaning: a story is `verified`, but names neither requirements nor evidence that could
+    carry that status.
+    Reason: `verified` claims that the story is fulfilled; without requirements or evidence
+    there is nothing that shows it.
+    Typical cause: a status set by hand for a story that never got requirements.
+    Remedy: add the requirements of the story, or `evidence` that proves it, or set the story
+    back to `open` or `in-progress`.
+
+- name: story-verified-requirement-open
+  number: 6
+  short: story `verified` refers to a requirement that is not `implemented`
+  long: |
+    Meaning: a story is `verified`, but one of its requirements is not `implemented` (it is
+    planned, proposed, superseded or rejected).
+    Reason: a story is verified only when everything it demands is built and proven.
+    Typical cause: a requirement superseded after the story was verified; a status set too
+    early.
+    Remedy: build the requirement, or replace a superseded one by its successor in
+    `requirements`; otherwise set the story back to `in-progress`.
+
+- name: superseded-without-successor
+  number: 7
+  short: "`superseded` or `retired` without `superseded_by`"
+  long: |
+    Meaning: an artifact is `superseded` or `retired`, but does not say what replaced it.
+    Reason: the history stays readable only if every replaced artifact points to its
+    successor.
+    Typical cause: a status changed by hand without the second field.
+    Remedy: add `superseded_by` with the ID of the successor.
+
+- name: implemented-without-proof
+  number: 8
+  short: requirement `implemented` without a passing test result and without a proof by hand
+  long: |
+    Meaning: a requirement is `implemented`, but no test result passes for it, and it has no
+    proof by hand (`evidence` together with `verification`).
+    Reason: `implemented` is a claim; the proof is what makes it true.
+    Typical cause: the tests were not run before the check; the test name lacks the requirement
+    ID; a status set before the test was written; all its tests were skipped.
+    Remedy: run the tests and check again; put the ID into the test name; or add a proof by hand.
+    If neither exists, set the requirement back to `planned`.
+
+- name: status-behind-result
+  number: 9
+  short: requirement `planned` or `proposed`, but a passing test result exists
+  long: |
+    Meaning: a test with the requirement's ID passes, but the requirement is still `planned`
+    or `proposed`.
+    Reason: the documentation lags behind the code; the overview shows open work that is done.
+    Typical cause: built and tested, but the status was not changed in the same change.
+    Remedy: set the requirement to `implemented` and add the implementation paths to
+    `evidence`. If the requirement is not meant to be built yet, remove its ID from the test.
+
+- name: unknown-test-result
+  number: 10
+  short: test result for a requirement, story or acceptance criterion that does not exist, or test results that cannot be read
+  long: |
+    Meaning: a test result names an ID or an acceptance criterion the documentation does not
+    have, or a report or results file cannot be read.
+    Reason: a result that belongs to nothing proves nothing, and an unreadable report hides
+    results.
+    Typical cause: a typo in a test name; a renumbered or changed acceptance criterion whose
+    test was not adjusted; a report location in `test_reports` that does not exist.
+    Remedy: correct the test name, give the test the new criterion ID, or fix the report
+    location.
+
+- name: stale-generated-region
+  number: 11
+  short: generated region differs from what would be generated
+  long: |
+    Meaning: a region between `<!-- generated:… -->` and `<!-- /generated -->` no longer
+    matches what `render` would write.
+    Reason: generated regions are views of the chain; a stale one shows a state that is no
+    longer true.
+    Typical cause: `render` not run after a change; a generated region edited by hand.
+    Remedy: run `render`. Never edit a generated region by hand.
+
+- name: diagram-not-current
+  number: 12
+  short: diagram image missing, not produced with `diagram`, or produced from an older version of its source
+  long: |
+    Meaning: a diagram source (DOT, PlantUML) has no image, or its image does not carry the
+    checksum of the current source.
+    Reason: an image that does not match its source shows an architecture that no longer
+    exists.
+    Typical cause: the source changed without rendering the image; an image produced by
+    another tool.
+    Remedy: run `diagram` (needs Graphviz or PlantUML).
+
+- name: broken-link
+  number: 13
+  short: broken relative link
+  long: |
+    Meaning: a relative link in the documentation points to a file that does not exist.
+    Reason: readers and agents follow links; a dead one breaks the path through the
+    documentation.
+    Typical cause: a file moved or renamed without adjusting the links to it.
+    Remedy: correct the link target, or restore the file.
+
+- name: readme-version-mismatch
+  number: 14
+  short: "`README.md` was translated from a different docspine version than the installed `STANDARD.md`"
+  long: |
+    Meaning: the first line of `docs/README.md` names another docspine version than the
+    installed standard.
+    Reason: the README explains the standard in the project language; a translation of an older
+    version describes rules that have changed.
+    Typical cause: docspine was updated, but `docspine-update` was not run.
+    Remedy: run `docspine-update`; it translates the README again.
+
+- name: evidence-path-missing
+  number: 15
+  short: an `evidence` path does not exist
+  long: |
+    Meaning: an artifact names a file in `evidence` that is not there.
+    Reason: evidence that points into nothing proves nothing.
+    Typical cause: an implementation file moved or deleted; a screenshot or record removed.
+    Remedy: correct the path; if the evidence is gone, provide new evidence or set the status
+    back.
+
+- name: risk-closed-story-open
+  number: 16
+  short: risk `closed`, but a story that addresses it is neither `verified` nor `superseded`
+  long: |
+    Meaning: a risk is `closed`, but a story needed to close it is still open or in progress.
+    Reason: a risk is closed only when the work that removes it is done and proven.
+    Typical cause: a risk closed by hand after a fix that was not yet verified.
+    Remedy: verify the story, or set the risk back to `open`.
+
+- name: built-on-open-decision
+  number: 18
+  short: requirement `planned` or `implemented`, but an ADR in its `decisions` is `proposed` or `rejected`
+  long: |
+    Meaning: a requirement is released for building or built, but follows from a decision that
+    is not accepted.
+    Reason: code built against an open decision may have to change when the decision is made;
+    against a rejected one, it follows a path that was turned down.
+    Typical cause: a requirement released before its ADR was decided.
+    Remedy: decide the ADR (docspine-decide), or set the requirement back to `proposed`.
+
+- name: superseded-adr-not-accepted
+  number: 19
+  short: an ADR supersedes an ADR that is neither `accepted` nor `superseded`
+  long: |
+    Meaning: an ADR names in `supersedes` a decision that was never accepted.
+    Reason: only an accepted decision can be superseded; a proposed one is changed, a rejected
+    one stays rejected.
+    Typical cause: a new ADR written to replace a draft.
+    Remedy: change the proposed ADR instead, or remove `supersedes`.
+
+- name: criterion-id-invalid
+  number: 20
+  short: an acceptance criterion has no ID `AC-<n>`, or its ID occurs twice in the story
+  long: |
+    Meaning: an item in the acceptance criteria does not start with `AC-<n>:`, or two items
+    share an ID.
+    Reason: acceptance tests name the criterion they test by its ID; without a unique ID a
+    result cannot be matched.
+    Typical cause: an item added without an ID; a criterion copied within the story.
+    Remedy: give the item the next free ID of the story; IDs are never given again.
+
+- name: status-transition
+  number: 25
+  short: a story or requirement changed its status in a way the model does not permit
+  long: |
+    Meaning: since the main branch, commit by commit and then in the working tree, a story or
+    requirement changed to a status that the model does not permit after its previous one
+    (`model.yaml`, standard 3), for example a requirement that went from `proposed` straight
+    to `implemented`.
+    Reason: a status is a claim with a history; skipping a step skips what that step stands
+    for, such as the release for building between `proposed` and `planned`.
+    Typical cause: a status set by hand; work started without a release; a status changed back
+    in a way that is not foreseen.
+    Remedy: go through the permitted statuses, each as a commit of its own, for example
+    release the requirement first (`planned`, commit), then build. The message names the
+    commit and lists what the model permits from the previous status.
+
+- name: validated-without-acceptance
+  number: 26
+  short: story `validated`, but an acceptance criterion has neither a passing acceptance test nor a proof by hand
+  long: |
+    Meaning: a story is `validated`, but one of its acceptance criteria has no passing
+    acceptance result, and the story has no proof by hand (`evidence` and `verification`).
+    Reason: `validated` means accepted; without acceptance it would only be another word for
+    `verified` (ADR-0034).
+    Typical cause: the status set before the acceptance tests ran; an acceptance test that
+    does not name its criterion (`US-0012 AC-3`); a new criterion added after acceptance.
+    Remedy: run the acceptance tests and name the criterion in each test, or record the
+    acceptance by hand in `evidence` and `verification`; otherwise set the story back to
+    `verified`.
+
+- name: not-a-git-repository
+  number: 29
+  short: the project is not inside a Git repository
+  long: |
+    Meaning: the folder of the project is not inside a Git repository.
+    Reason: docspine needs the history: decisions are superseded rather than rewritten, status
+    changes are compared with the main branch, and IDs on branches are reservations
+    (standard 2.6, 2.7).
+    Typical cause: a new folder, or a copy of a project without its `.git`.
+    Remedy: run `git init -b main` and commit the project; docspine-init proposes this.
+
+- name: story-names-superseded
+  number: 21
+  short: a story in work names a superseded or rejected requirement
+  long: |
+    Meaning: a story that is open or in progress names, in `requirements` or in an acceptance
+    criterion, a requirement that is superseded or rejected.
+    Reason: the story waits for something that will never be built; its status stays where it
+    is although the function may have been delivered through the successor.
+    Typical cause: a requirement superseded without updating the stories that name it.
+    Remedy: name the successor (listed in the message) instead, or remove the requirement from
+    the story; then check whether the story is done.
+
+- name: verified-with-open-question
+  number: 22
+  short: story `verified` or `validated`, but an acceptance criterion is still an open question
+  long: |
+    Meaning: a story is `verified` or `validated`, but one of its acceptance criteria still
+    starts with `UNKNOWN` after its ID.
+    Reason: an open question is not fulfilled; a story with one is not done.
+    Typical cause: the status set when all requirements were built, without looking at the
+    acceptance criteria.
+    Remedy: answer the question (docspine-require) and name the requirement that demands it,
+    or set the story back to `in-progress`.
+
+- name: unknown-field
+  number: 23
+  short: a field or value that neither the model nor a spoke defines
+  long: |
+    Meaning: the front matter of an artifact has a field the model does not define for its kind
+    and no spoke has registered, or an optional field has a value neither knows.
+    Reason: unknown fields pass unnoticed otherwise: a typo, or a field that suggests a meaning
+    it does not have. Spokes register what they add (ADR-0034).
+    Typical cause: a typo; a field from another tool; a spoke whose manifest is missing in
+    `.spine/spokes/`.
+    Remedy: correct or remove the field; if a spoke adds it, install the spoke so that its
+    manifest is present.
+
+- name: risk-closed-without-story
+  number: 24
+  short: risk `closed`, but no story addresses it
+  long: |
+    Meaning: a risk is `closed`, but no story names it in `addresses`.
+    Reason: closed means resolved, and the story that resolved it is the proof. Without a story
+    the rule that every addressing story is verified holds vacuously.
+    Typical cause: a risk taken over as "fixed on …" from an older table; a risk closed by hand.
+    Remedy: name the story that fixed it in its `addresses`; if the risk simply no longer
+    applies, set it to `accepted` or `superseded`.
+
+- name: spoke-model-mismatch
+  number: 27
+  short: a spoke manifest names model versions that exclude the project's model
+  long: |
+    Meaning: a manifest in `.spine/spokes/` says the spoke works with model versions that do not
+    include the model version of the project.
+    Reason: a spoke built for another model writes fields and references the checker does not
+    understand or forbids.
+    Typical cause: the spoke or docspine updated, the other not.
+    Remedy: update the spoke, or docspine, so that their versions fit.
+
+- name: model-too-new
+  number: 28
+  short: the profile records a model version newer than the checker's
+  long: |
+    Meaning: `model` in the profile names a version of the model that this checker does not
+    know yet.
+    Reason: an older checker can only check a newer model wrongly; it says so instead of
+    guessing (ADR-0037).
+    Typical cause: someone migrated the project with a newer docspine, and this copy of the
+    checker is older.
+    Remedy: install the newer docspine, the one the project was migrated with.
+
+- name: spoke-out-of-scope
+  number: 30
+  short: a commit of a spoke changes something outside the write scope in its manifest
+  long: |
+    Meaning: a commit since the main branch carries the trailer `Spoke: <name>`, and it creates
+    an artifact, changes a front-matter field or sets a status that the spoke's manifest does not
+    allow under `writes`; or it changes the text of the specification: a row of the acceptance
+    criteria of a story (the column Text, or a row added or removed) or the text of an ADR outside
+    its generated regions, where `writes.text` does not allow it; or no manifest of that name
+    exists. The statement of a requirement is a field and falls under the first case.
+    Reason: a spoke works on its own, but only in the place agreed with the hub (ADR-0036);
+    otherwise it can change what another spoke or a person is responsible for. The text of
+    requirements, criteria and decisions is what the person decided; a spoke that builds or
+    checks against it must not change it on the way (implementation US-0042).
+    Typical cause: a skill of a spoke that edits a field it should leave alone, for example the
+    severity of a confirmed finding or the statement of a requirement; a building agent that
+    rewords a criterion so that its code fits; a manifest that is missing or too narrow.
+    Remedy: undo the change in a new commit, or have it made without the trailer by the person or
+    by whoever it belongs to (the specification: `spine-spec-require`, `spine-spec-decide`); if
+    the spoke really needs it, extend `writes` in its manifest.
+
+- name: reserved-status
+  number: 31
+  short: a status reserved for a spoke was set by someone else
+  long: |
+    Meaning: a story or requirement got a status that the model reserves for certain spokes
+    (for example `validated` for acceptance), in a commit without that spoke's trailer or in the
+    working tree, and the artifact has no proof by hand (`evidence` and `verification`).
+    Reason: some statuses are claims only one party can make; `validated` means accepted, which
+    building cannot decide (ADR-0034, ADR-0036).
+    Typical cause: a skill that builds sets a story to `validated`; a person sets it without
+    recording the acceptance.
+    Remedy: set the status back, let the responsible spoke set it, or record the acceptance by
+    hand in `evidence` and `verification`.
+
+- name: model-not-migrated
+  number: 32
+  short: the profile records no model version, or one older than the checker's
+  long: |
+    Meaning: `model` in the profile is missing or names an older version of the model than this
+    checker has.
+    Reason: the checker checks the rules of its own model; an unmigrated project would be checked
+    against rules it does not follow yet, and nobody would notice that the migration is missing
+    (ADR-0037).
+    Typical cause: docspine was updated, and the migration has not run yet; a profile written by
+    hand without `model`.
+    Remedy: run `migrate --dry-run` to see the changes, then `migrate` on a clean working tree, and
+    commit the result on its own. `docspine-update` does this.
+
+- name: old-layout
+  number: 33
+  short: the project still has the folder of docspine instead of .spine
+  long: |
+    Meaning: the profile is in `.docspine/PROFILE.md` and there is no `.spine/PROFILE.md`.
+    Reason: since the family is called spine, everything it delivers and the profile live below
+    `.spine/` (ADR-0038); the checker reads the old place only to tell you so.
+    Typical cause: spine was installed over a project that used docspine, and the update has not
+    been finished.
+    Remedy: run `spine-update`; it moves the profile and the manifests to `.spine/` and removes the
+    old folders and skills, as a commit of its own.
+
+- name: criterion-not-proven
+  number: 34
+  short: story `verified` or `validated`, but an acceptance criterion is not proven in the gate
+  long: |
+    Meaning: a story is `verified` or `validated`, but one of its acceptance criteria has no
+    passing test in the gate, or one of its tests failed, or a requirement it names is not
+    implemented and passed, or neither it nor a requirement it names has a passing test at level
+    system (ADR-0041, ADR-0043).
+    Reason: the acceptance criterion is the unit a story promises; `verified` means each of them is
+    proven, either by a test of its own (`US-0012 AC-3: …`) or by the requirements that refine it,
+    and at least once from outside, the way the user meets it.
+    Typical cause: a criterion without requirement and without a test of its own; a test that
+    does not name its criterion; a criterion added after the story was verified; tests only of
+    the parts behind the user interface, or `test_levels` missing in the profile.
+    Remedy: write a test whose name starts with story ID and criterion ID, name the requirement
+    that refines the criterion, write a system test and assign it in `test_levels`, or set the
+    story back to `in-progress`.
+
+- name: superseded-by-open-decision
+  number: 35
+  short: an artifact is superseded by an ADR that is neither `accepted` nor `superseded`
+  long: |
+    Meaning: a requirement, story, risk or ADR names in `superseded_by` a decision that is still
+    `proposed` or was `rejected`.
+    Reason: a decision that does not hold yet supersedes nothing; the old artifact would be gone
+    while its successor is still open.
+    Typical cause: requirements superseded in the same change that proposes the ADR replacing
+    them.
+    Remedy: accept the ADR, or set the superseded artifacts back until it is accepted.
+
+- name: manual-below-acceptance
+  number: 36
+  short: a manual test result at a level other than `acceptance`
+  long: |
+    Meaning: a test result carries `execution: manual` (in `req-results.json`, or as a property of
+    a JUnit test case or suite), but its level is not `acceptance`, or it has no level and so
+    counts in the gate.
+    Reason: level (what is tested) and execution (how) are separate fields, but a result by hand
+    never counts in the gate: a criterion is proven there by a test that runs in the build
+    (ADR-0043). A manual verdict belongs to the acceptance, such as a guided user acceptance test
+    with a protocol (US-0051).
+    Typical cause: a manual verdict written without `level: acceptance` outside
+    `acceptance/runs/`; a JUnit report with the property `execution` set to `manual`; a level
+    copied from an automated result.
+    Remedy: give the result `level: acceptance`, or remove `execution: manual` if a test in the
+    build produced it. A requirement proven by hand uses `evidence` and `verification` instead.
+
+- name: decision-reset-while-referred
+  number: 37
+  short: an ADR was set back from `accepted` to `proposed`, but something refers to it
+  long: |
+    Meaning: since the main branch, an ADR changed from `accepted` back to `proposed`, and it is
+    still `proposed`, while a requirement names it in `decisions`, an artifact names it in
+    `superseded_by`, or an artifact other than a proposed ADR names it in `supersedes` (STANDARD
+    3.5). The finding lists every such reference; errors 18, 19 and 35 are not reported again for
+    them.
+    Reason: an accepted ADR may be corrected only while nothing builds on it; otherwise the
+    correction would change, unnoticed, what other artifacts rely on, and it stays a supersession.
+    Typical cause: a decision corrected without first looking for references; a requirement
+    that names the decision, overlooked.
+    Remedy: set the ADR back to `accepted` with its accepted text, and propose a new ADR that
+    supersedes it; or, if a reference is itself wrong, remove that reference first.
+
+- name: correction-not-noted
+  number: 38
+  short: an ADR was set back to `proposed` and changed, but its consequences name no correction
+  long: |
+    Meaning: since the main branch, an ADR changed from `accepted` back to `proposed`, and its text
+    differs from the accepted version, but its section Consequences has no new line that names
+    the correction with its date, such as `Corrected on 2026-10-13: …` (German `Korrigiert am …`).
+    Reason: whoever read the accepted version must see that it changed and how; nobody reads the
+    Git history of a decision (STANDARD 3.5).
+    Typical cause: a correction written without the note; the note placed outside the section
+    Consequences, or without a date.
+    Remedy: add a line under the consequences with the date and content of the correction, in the
+    project language (`Corrected on YYYY-MM-DD: …`, German `Korrigiert am YYYY-MM-DD: …`).

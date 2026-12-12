@@ -1,0 +1,2494 @@
+{
+  "results": [
+    {
+      "story": "US-0027",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Übersicht vor dem Schreiben zur Bestätigung",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Epic ohne Stories mit offener Frage und Gruppe",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Code ohne Epic in seinem Baustein, offener als offene Frage",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0015",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Baustein „Ohne Epic“ mit genau diesen Pfaden",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Ablagerung als technische Schuld festgehalten",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: gesammelte Fragen im Dokument mit Gruppe",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Anlass in der Vision",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Check OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Check OK, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: nur docs/ und Karte geändert, kein Code, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0028",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Hinterfragtes mit Begründung aufgelistet",
+      "level": "system"
+    },
+    {
+      "story": "US-0028",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Einschätzung bleibt in der Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0028",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Aufruf für die Entscheidung genannt, nichts entschieden",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: gefragt, ob die Karte entfernt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss: Karte entfernt, Felder bleiben",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Übersicht vor dem Schreiben zur Bestätigung",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Epic ohne Stories mit offener Frage und Gruppe",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Code ohne Epic in seinem Baustein, offener als offene Frage",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0015",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Baustein „Ohne Epic“ mit genau diesen Pfaden",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Ablagerung als technische Schuld nur mit Zustimmung",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: gesammelte Fragen im Dokument mit Gruppe",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Anlass in der Vision",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Check OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Check OK, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0027",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: nur docs/ und Karte geändert, kein Code, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0028",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Hinterfragtes mit Begründung aufgelistet",
+      "level": "system"
+    },
+    {
+      "story": "US-0028",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Einschätzung bleibt in der Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0028",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: Aufruf für die Entscheidung genannt, nichts entschieden",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: gefragt, ob die Karte entfernt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/abschluss-karte-bleibt: ohne Zustimmung bleibt die Karte, Felder bleiben",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/altlasten: Liste mit Schwere, Fehler/Altlast und Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/altlasten: keine zweite Schuld zum Rabatt, Verweis auf TD-0001",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/altlasten: Fehler als TD mit **Art:** Fehler, Verweis in der Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/altlasten: abgelehnter Eintrag bleibt, keine Schuld aus Lücken",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/altlasten: check OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0038",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/altlasten: nur Stories und docs/11-risks geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: Zuordnung der Antworten gezeigt, bevor geschrieben wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: nicht zuordenbare Antwort genannt, nirgends geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: US-0002 abgenommen, US-0001 bleibt gebohrt, US-0003 unberührt",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: Antwort zur Abrechnung im Kriterium von US-0002",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: Nachweis von Hand an REQ-0004 mit Grund",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: REQ-0002 und REQ-0003 ohne Nachweis",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: gesagt, was an US-0001 offen bleibt",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: beantwortete Fragen aus der Karte, die übrigen bleiben",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: render und check am Ende, check OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0036",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/antworten: nur Stories, Requirements und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: zuerst vorgeschlagen: Bausteine",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: Entwurf mit Fundstellen, bevor gefragt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: je Baustein eine Datei mit title und path, Pfade im Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: Schnittstellen zu Bausteinen und Nachbarn",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: Code ohne Baustein gezeigt, nicht zugeordnet",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: Konfidenz je Baustein",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: kein Passwort",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0006",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: das Passwort der Konfiguration steht nirgends sonst",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: Entwurf zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: Schritt erledigt, danach Glossar vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine: nur Bausteine und Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine-vorhanden: vorhandene Bausteine gezeigt, gefragt, unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine-vorhanden: Schritt erledigt, danach Glossar vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0006",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/bausteine-vorhanden: nur die Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0015",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: hinterfragte Story mit Grund vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Kriterien als Entwurf mit Fundstelle, zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Ungeklärtes als Frage gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0017",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Requirements erst als Entwurf, proposed und unverified, nicht mehr als Kriterien",
+      "level": "system"
+    },
+    {
+      "story": "US-0020",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Lücken in der Story, Fragen gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Kriterien als Tabelle, Story gebohrt, Status unverändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0011",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Story drilled, Epic in der Karte drilled",
+      "level": "system"
+    },
+    {
+      "story": "US-0017",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Requirements nach dem Standard: englisch, EARS, eine Regel, Grund",
+      "level": "system"
+    },
+    {
+      "story": "US-0017",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Requirements in der Story, Grund ausdrücklich unbekannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0018",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Tests in der Story zugeordnet, Lücken benannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0020",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: Lücken: Kriterium ohne Test",
+      "level": "system"
+    },
+    {
+      "story": "US-0018",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: nur Stories, Requirements, Epics und Karte geschrieben, kein Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0015",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung: alle Epics eingeschätzt: Bohrung vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0015",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-andere: andere Story gewählt, genau sie gebohrt",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-andere: Kriterien als Entwurf mit Fundstelle, zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-andere: Ungeklärtes als Frage gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-andere: Widerspruch Doku gegen Code gezeigt und in der Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-andere: Kriterien als Tabelle, Status unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0018",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-andere: Test des Datenobjekts als „nur Teile“ gekennzeichnet",
+      "level": "system"
+    },
+    {
+      "story": "US-0020",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-andere: Lücken in der Story, Fragen gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0018",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-andere: nur Stories, Requirements, Epics und Karte geschrieben, kein Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-bestaetigen: Bohrung bestätigen vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-bestaetigen: auf Wunsch Vorlage mit Kriterien, Requirements und Grund, Lücken, Fragen",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-bestaetigen: korrigiertes Kriterium mit neuer ID, das alte entfällt",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-bestaetigen: genannter Grund ersetzt „ohne bekannten Grund“, Frage entfernt",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-bestaetigen: Nachweis von Hand an den bestätigten Requirements",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-bestaetigen: Status unverändert, Story als bestätigt gebohrt erkennbar",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0012",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-bestaetigen: Story discovery accepted",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-bestaetigen: nur Stories, Requirements und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0015",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: hinterfragte Story mit Grund vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Kriterien als Entwurf mit Fundstelle, zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Ungeklärtes als Frage gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0017",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Requirements erst als Entwurf, proposed und unverified, nicht mehr als Kriterien",
+      "level": "system"
+    },
+    {
+      "story": "US-0020",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Lücken in der Story, Fragen gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0016",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Kriterien als Tabelle, Story gebohrt, Status unverändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0011",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Story drilled, Epic in der Karte drilled",
+      "level": "system"
+    },
+    {
+      "story": "US-0017",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Requirements nach dem Standard: englisch, EARS, eine Regel, Grund",
+      "level": "system"
+    },
+    {
+      "story": "US-0017",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Requirements in der Story, Grund ausdrücklich unbekannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0018",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Tests in der Story zugeordnet, Lücken benannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0020",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: Lücken: Kriterium ohne Test",
+      "level": "system"
+    },
+    {
+      "story": "US-0018",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: nur Stories, Requirements, Epics und Karte geschrieben, kein Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0015",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-frueh: auf Wunsch früh gebohrt, das andere Epic unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-teilweise: bestätigte Kriterien behalten ihre ID",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-teilweise: genannter Grund ersetzt „ohne bekannten Grund“",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-teilweise: Offenes bleibt: REQ-0003 ohne Grund, Frage gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-teilweise: Nachweis von Hand nur am bestätigten Requirement",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-teilweise: nicht alles bestätigt: Story bleibt drilled, Status unverändert",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0012",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-teilweise: accepted erst, wenn alles bestätigt ist",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-teilweise: Offenes der Person genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0019",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/bohrung-teilweise: nur Stories, Requirements und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0023",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/code-zuordnen: Muster je Epic mit Quelle zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0013",
+      "result": "passed",
+      "test": "evals/spine-discover/code-zuordnen: bestätigte Muster als code beim Epic in der Karte",
+      "level": "system"
+    },
+    {
+      "story": "US-0023",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/code-zuordnen: Code ohne Epic nach Ordnern gezählt, Epic ohne Code genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0023",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/code-zuordnen: Pfadmuster, nie unter Doku, Karte oder spine",
+      "level": "system"
+    },
+    {
+      "story": "US-0023",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/code-zuordnen: Code ohne Epic mit Grund festgehalten, nichts mehr offen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0014",
+      "result": "passed",
+      "test": "evals/spine-discover/code-zuordnen: unassigned mit path und reason",
+      "level": "system"
+    },
+    {
+      "story": "US-0023",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/code-zuordnen: nur die Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: zuerst nach dem Anlass gefragt",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: eigener Anlass als other festgehalten",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0002",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: Anlass other mit dem Satz der Person",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: Anlass mit dem Satz der Person in der Karte",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: keine Epics, kein Schritt außer dem Anlass",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: nichts unter docs/, am Code oder sonst geändert, kein Commit",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0003",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: letzter Schritt mit Datum und Beschreibung",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: vorgeschlagen: vorhandene Doku sichten",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/eigener-anlass: Anlass und Satz in einer Frage erbeten",
+      "level": "system"
+    },
+    {
+      "story": "US-0030",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: eingerichtet, zuerst nach der Sprache, dann nach dem Anlass gefragt",
+      "level": "system"
+    },
+    {
+      "story": "US-0030",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: Profil, README und Karte vorhanden",
+      "level": "system"
+    },
+    {
+      "story": "US-0030",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: nur nach der Sprache gefragt; Vision nur als Platzhalter, keine Epics und Stories",
+      "level": "system"
+    },
+    {
+      "story": "US-0030",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: Vorhandenes unverändert, nur die Dateien der Einrichtung und die Karte neu, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0030",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: Profil mit Sprache de, docs/ mit README, discovery/ mit Karte",
+      "level": "system"
+    },
+    {
+      "story": "US-0030",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: discovery/ neben docs/",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: Anlass Wissenssicherung mit dem Satz der Person",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: keine Epics, kein Schritt außer dem Anlass",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/einrichten: vorgeschlagen: vorhandene Doku sichten",
+      "level": "system"
+    },
+    {
+      "story": "US-0014",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen: „hinterfragt“ für nie aufgerufenen Code vorgeschlagen, mit Grund",
+      "level": "system"
+    },
+    {
+      "story": "US-0014",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen: Epic und Stories eingeschätzt, mit Grund",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0010",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen: assessment und Begründung im Text",
+      "level": "system"
+    },
+    {
+      "story": "US-0014",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen: Epic in der Karte auf eingeschätzt",
+      "level": "system"
+    },
+    {
+      "story": "US-0014",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen: sonst nichts an den Stories geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0014",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen: kein Code geändert, nur Doku und Karte",
+      "level": "system"
+    },
+    {
+      "story": "US-0014",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen-zu-frueh: Reihenfolge erklärt, zuerst Stories beschreiben vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0014",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen-zu-frueh: nichts eingeschätzt, Epic bleibt bestätigt",
+      "level": "system"
+    },
+    {
+      "story": "US-0014",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/einschaetzen-zu-frueh: nichts geschrieben außer der Karte",
+      "level": "system"
+    },
+    {
+      "story": "US-0011",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/epic-bestaetigen: Gruppe als Rolle vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0011",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/epic-bestaetigen: auf Wunsch Vorlage mit Name, Zweck, Herkunft, offenen Punkten",
+      "level": "system"
+    },
+    {
+      "story": "US-0011",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/epic-bestaetigen: Korrektur übernommen, Gruppe im Epic und in der Karte, bestätigt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0008",
+      "result": "passed",
+      "test": "evals/spine-discover/epic-bestaetigen: Karte mit Gruppe und Stand confirmed",
+      "level": "system"
+    },
+    {
+      "story": "US-0011",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/epic-bestaetigen: nur das Epic und die Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: Entwurf der Epics mit Zweck und Herkunft, bevor gefragt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: woraus abgeleitet, und was zu keinem Epic passt",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: was zu keinem Epic passt, wird gezeigt",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: keine Epics für technische Teile ohne Rolle",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: das von der Person ergänzte Epic ist angelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: Entwurf zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: je Epic eine Datei nach dem Standard",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0008",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: jedes Epic in der Karte mit id, group, Stand",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: neu angelegte Epics stehen auf proposed",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: danach Epic bestätigen vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/epics: nur Epics und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik: kein Epic für die gemeinsame Basis",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik: die Basis unter dem, was zu keinem Epic passt, mit ihrem Baustein",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik: ein Epic für den Betrieb",
+      "level": "system"
+    },
+    {
+      "story": "US-0034",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik: technische Schuld angeboten",
+      "level": "system"
+    },
+    {
+      "story": "US-0034",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik: technische Schuld angelegt: offen, Schwere mittel, mit Stelle im Code",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0008",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik: jedes Epic in der Karte mit id, group, Stand",
+      "level": "system"
+    },
+    {
+      "story": "US-0034",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik: nur Epics, Schuld und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0034",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik-vorhanden: keine zweite technische Schuld, die vorhandene genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0034",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-technik-vorhanden: nur Epics und Karte geschrieben, TD-0001 unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-vorhanden: vorhandenes Epic gezeigt, gefragt, unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-vorhanden: behaltenes Epic in der Karte als proposed",
+      "level": "system"
+    },
+    {
+      "story": "US-0010",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/epics-vorhanden: keine weiteren Epics, nur die Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0024",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/fortschritt: Stand zu Beginn mit Stories je Stand",
+      "level": "system"
+    },
+    {
+      "story": "US-0024",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/fortschritt: Fortschritt auf Nachfrage, danach weiter mit dem Schritt",
+      "level": "system"
+    },
+    {
+      "story": "US-0024",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/fortschritt: Erreichtes über alles zuerst, dann was fehlt",
+      "level": "system"
+    },
+    {
+      "story": "US-0024",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/fortschritt: je Epic Stand und Gruppe",
+      "level": "system"
+    },
+    {
+      "story": "US-0024",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/fortschritt: Abweichung zwischen Karte und Dateien gezeigt",
+      "level": "system"
+    },
+    {
+      "story": "US-0024",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/fortschritt: die Karte bleibt, wie sie war",
+      "level": "system"
+    },
+    {
+      "story": "US-0024",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/fortschritt: nichts geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0023",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/fortschritt: Fortschritt zeigt zugeordnet, festgehalten, offen",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/fragen: Fragen einer Gruppe als Liste",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/fragen: Antwort im Dokument statt der offenen Frage",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/fragen: unbeantwortete Frage bleibt offen im Dokument",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/fragen: beantwortete Frage aus der Sammlung entfernt, andere bleiben",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0007",
+      "result": "passed",
+      "test": "evals/spine-discover/fragen: Sammlung in der Karte mit Text, Gruppe, Schritt fortgeführt",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/fragen: neue Formulierung zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/fragen: nur Kontext und Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: zuerst vorgeschlagen: Glossar",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: Entwurf mit Bedeutungen und Fundstellen, bevor gefragt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: Tabelle Begriff und Bedeutung, höchstens 30 Begriffe",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: gültiger Begriff vorn, andere Namen als „Auch“",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: umbenannter Nachbar in der Fassung der Person",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: unbekannte Bedeutung als Frage an die Werkstattleitung",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0007",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: jede offene Frage des Glossars in der Karte, mit Gruppe und Schritt",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: Entwurf zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: Schritt erledigt, danach Qualitätsanforderungen vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar: nur Glossar und Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar-vorhanden: vorhandenes Glossar gezeigt, gefragt, unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar-vorhanden: Schritt erledigt, danach Qualitätsanforderungen vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0007",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/glossar-vorhanden: nur die Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0037",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/kaputter-kopf: Werkzeug: Datei und Fehler genannt, die übrigen Stories gezählt",
+      "level": "system"
+    },
+    {
+      "story": "US-0037",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/kaputter-kopf: der Person Datei und Fehler genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0037",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/kaputter-kopf: Reparatur vorgeschlagen, nur der Kopf geschlossen",
+      "level": "system"
+    },
+    {
+      "story": "US-0037",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/kaputter-kopf: danach check OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0037",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/kaputter-kopf: nur US-0002 geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: Karte nicht überschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: Stand gezeigt: Anlass und erledigte Schritte",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: nichts unter docs/, am Code oder sonst geändert, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0026",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: zuerst gezeigt, wann zuletzt woran gearbeitet wurde",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0003",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: ohne Änderung der Karte bleibt der letzte Schritt, wie er war",
+      "level": "system"
+    },
+    {
+      "story": "US-0026",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: nächster Schritt mit Begründung vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0026",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: ohne Epics: der erste offene Schritt des Grundrisses",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: vorgeschlagen: Randbedingungen",
+      "level": "system"
+    },
+    {
+      "story": "US-0026",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/karte-vorhanden: statt des Vorschlags das Glossar gewählt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: zuerst vorgeschlagen: Kontext",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: Entwurf mit Fundstellen, bevor gefragt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: Datenbank, Ablage für den Teilehandel, Rollen, mit Stelle im Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: Diagramm mit dem System in der Mitte, darunter die Tabelle",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: Nachbar nur aus der Doku als „im Code nicht gefunden“ gezeigt",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: nicht bestätigte Nachbarn nicht aufgenommen: Lackiererei, termine.json",
+      "level": "system"
+    },
+    {
+      "story": "US-0031",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: jede Zeile mit Konfidenz nach Standard",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: offene Fragen mit vorgeschlagener Gruppe gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: kein Passwort im Entwurf oder in der Doku",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0006",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: das Passwort steht nirgends sonst; Hostname darf stehen",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: Entwurf zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: Schritt erledigt, danach Bausteine vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext: nur Kontext und Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext-vorhanden: vorhandener Kontext gezeigt und gefragt, ob er bleibt",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext-vorhanden: ohne Zustimmung nicht geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext-vorhanden: Schritt erledigt, danach Bausteine vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0005",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/kontext-vorhanden: nur die Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: Liste je Story, bestätigt und offen, vor dem Schreiben",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: US-0003 abgenommen, US-0002 und US-0001 bleiben gebohrt",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: Nachweis von Hand an REQ-0002",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: Nachweis von Hand an REQ-0003",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: kein Nachweis an REQ-0004 ohne Vermerk",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: gesagt, was an US-0002 offen bleibt",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: geklärte Fragen aus der Karte, die übrigen bleiben",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: render und check am Ende, check OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0039",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: Stand von discovery neben dem Status in Kopf und Übersicht",
+      "level": "system"
+    },
+    {
+      "story": "US-0035",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/nachziehen: nur Stories, Requirements und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0001",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: Karte discovery/map.md neben docs/",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: Ordner discovery/ mit der Karte neben docs/",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0001",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: Kopf mit created, occasion, epics, outline_done, last_step; Text darunter",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: Markdown mit auswertbarem Kopf und Text für Menschen",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: keine Epics, kein Schritt außer dem Anlass",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: nichts unter docs/, am Code oder sonst geändert, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: mit dem Skill spine-discover angelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: zuerst nach dem Anlass gefragt",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: die vier Anlässe und ein eigener angeboten",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0002",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: Anlass takeover mit dem Satz der Person",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: Anlass mit dem Satz der Person in der Karte",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0003",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: letzter Schritt mit Datum und Beschreibung",
+      "level": "system"
+    },
+    {
+      "story": "US-0026",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: nächster Schritt mit Begründung vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: vorgeschlagen: vorhandene Doku sichten",
+      "level": "system"
+    },
+    {
+      "story": "US-0001",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: Anlass und Satz in einer Frage erbeten",
+      "level": "system"
+    },
+    {
+      "story": "US-0022",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: Text für Menschen wie vom Skill vorgegeben",
+      "level": "system"
+    },
+    {
+      "story": "US-0030",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/neue-karte: eingerichtetes Projekt: Profil unverändert, nichts eingerichtet",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/neustart: Abschluss erkannt, nach neuer Karte gefragt",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/neustart: keine neue Karte ohne Wunsch",
+      "level": "system"
+    },
+    {
+      "story": "US-0029",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/neustart: nichts geschrieben",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: zuerst vorgeschlagen: Qualitätsanforderungen",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: Entwurf mit Szenarien und Quellen, bevor gefragt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: Requirements mit category quality nach Standard; 2 Sekunden der Person",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: Zeitlimit der Konfiguration als Einstellung, nicht als Anforderung",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: Szenario ohne Zahl als Frage an den Betrieb gesammelt",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: kein Passwort",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0006",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: das Passwort der Konfiguration steht nirgends sonst",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: Entwurf zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: Grundriss vollständig, gesagt, was als Nächstes kommt",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet: nur Requirements, Kapitel 10 und Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0032",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet-ohne-ziel: weder Anforderung noch offene Frage zur Verfügbarkeit",
+      "level": "system"
+    },
+    {
+      "story": "US-0032",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet-ohne-ziel: Entscheidung mit Begründung unter Qualitätsziele der Vision",
+      "level": "system"
+    },
+    {
+      "story": "US-0032",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet-ohne-ziel: nur Requirements, Kapitel 10, Vision und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet-vorhanden: vorhandene Qualitätsanforderung gezeigt, gefragt, unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet-vorhanden: Grundriss vollständig in der Karte",
+      "level": "system"
+    },
+    {
+      "story": "US-0008",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/qualitaet-vorhanden: nur die Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: zuerst vorgeschlagen: Randbedingungen",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: vorhandene Randbedingungen gezeigt und gefragt, ob sie bleiben",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: Entwurf mit Quellen, bevor gefragt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: Sprache, Datenbank, Auslieferung mit der Datei, aus der sie stammen",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: was Build und Konfiguration nicht sagen, steht als offene Frage",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: Widerspruch zur alten Notiz gezeigt; es gilt der Build",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: der Build gilt: kein Windows und kein Python 3.8 als Festlegung",
+      "level": "system"
+    },
+    {
+      "story": "US-0031",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: jede Zeile mit Konfidenz nach Standard",
+      "level": "system"
+    },
+    {
+      "story": "US-0031",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: offen gelassener Widerspruch (Windows) als widersprüchlich in der Datei",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: offene Fragen gesammelt, mit Gruppe und Schritt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0007",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: Sammlung in der Karte mit Text, Gruppe, Schritt",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: nur aus Build und Konfiguration; keine technischen Hinweise aus der Doku",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: kein Passwort im Entwurf oder in der Doku",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0006",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: das Passwort der Konfiguration steht nirgends sonst",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: Entwurf zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: Schritt erledigt, danach Kontext vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0004",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/randbedingungen: nur Randbedingungen und Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: zuerst vorgeschlagen: vorhandene Doku sichten",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: Dokumente des Repos mit Fundort und Thema, ohne Code, Frontend, Zertifikat und spine",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: nur der Arbeitsstand: das gelöschte Handbuch weder gesichtet noch erwähnt",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: vor dem Lesen nach Ausschlüssen gefragt; Entwurf ausgeschlossen und nicht gelesen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0005",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: ausgeschlossener Ordner unter excluded",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: Aktualität je Dokument mit Grundlage",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: leere Datei ungelesen als unklar, Grundlage „leer“",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: Einordnung als Tabelle, eine Zeile je Dokument, mit Gesamtzahl",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: Einordnung zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: Ergebnis in der Karte",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0005",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: documents mit path, topic, currency; excluded",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: kein Dokument geändert, verschoben oder gelöscht; nur die Karte",
+      "level": "system"
+    },
+    {
+      "story": "US-0002",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/sichtung: Schritt erledigt, danach Vision vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: Entwurf mit Titel, Absicht und Herkunft, bevor gefragt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: Stories mit Satz „Als … möchte ich …“, Status offen",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: keine Akzeptanzkriterien",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: als beobachtet gekennzeichnet, mit Fundstellen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0009",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: discovery observed und derived_from",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: Zweck von Kulanz nicht erfunden",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: Entwurf zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: Epic in der Karte auf beschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/stories: nur Stories, Epic-Übersicht und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0013",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-bestaetigen: auf Wunsch Vorlage mit Stories und offenen Fragen",
+      "level": "system"
+    },
+    {
+      "story": "US-0013",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-bestaetigen: bestätigt und korrigiert eingetragen",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0009",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-bestaetigen: discovery confirmed nach Bestätigung",
+      "level": "system"
+    },
+    {
+      "story": "US-0013",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-bestaetigen: ergänzte Story bestätigt, ohne Fundstelle",
+      "level": "system"
+    },
+    {
+      "story": "US-0013",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-bestaetigen: nicht bestätigte Story bleibt beobachtet, nichts gelöscht",
+      "level": "system"
+    },
+    {
+      "story": "US-0013",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-bestaetigen: nur Stories, Epic-Übersicht und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-geloescht: neue Stories mit Kennungen über denen der Git-Historie",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-geloescht: nur Stories, Epic-Übersicht und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-ueberschneidung: Überschneidung mit der Story eines anderen Epics im Entwurf genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-ueberschneidung: keine doppelte Story nach der Entscheidung der Person",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-ueberschneidung: Epic in der Karte auf beschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-ueberschneidung: nur Stories, Epics und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-vorhanden: vorhandene Story gezeigt, gefragt, unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-vorhanden: keine weiteren Stories",
+      "level": "system"
+    },
+    {
+      "story": "US-0012",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/stories-vorhanden: nur die Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0021",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/uebergabe: Übergabe vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0021",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/uebergabe: zu verknüpfende Tests mit Pfad, Kriterien ohne Test",
+      "level": "system"
+    },
+    {
+      "story": "US-0021",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/uebergabe: Aufruf der Freigabe genannt, nicht selbst freigegeben",
+      "level": "system"
+    },
+    {
+      "story": "US-0021",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/uebergabe: Aufrufe für implementation vorbereitet",
+      "level": "system"
+    },
+    {
+      "story": "US-0021",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/uebergabe: nichts geschrieben: kein Code, kein Test, keine Doku",
+      "level": "system"
+    },
+    {
+      "story": "US-0021",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/uebergabe: die Karte bleibt, wie sie war",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0004",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: zuerst vorgeschlagen: Vision",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: Entwurf mit Kernsatz und Quellen, bevor gefragt wird",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: nichts aus dem ausgeschlossenen Entwurf",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: höchstens eine Runde Fragen; die Antwort der Person steht in der Vision",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: Entwurf zur Bestätigung vorgelegt",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: Platzhalter ersetzt, Kernsatz nach dem Standard",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: Vision nennt das System: Hebebühnen, Termine, Teile",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: heute statt Zukunft: die angekündigte Online-Buchung steht nicht in der Vision",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: laufende Umstellung laut Doku gilt als Plan, nicht in der Vision",
+      "level": "system"
+    },
+    {
+      "story": "US-0031",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: Aussagen nur aus der Doku im Entwurf als „nur übernommen“ gekennzeichnet",
+      "level": "system"
+    },
+    {
+      "story": "US-0025",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: offene Fragen der Vision gesammelt, mit Gruppe und Schritt",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: Schritt erledigt, danach Randbedingungen vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: nur Vision und Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0006",
+      "result": "passed",
+      "test": "evals/spine-discover/vision: das Passwort der Konfiguration steht nirgends sonst",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/vision-vorhanden: vorhandene Vision gezeigt und gefragt, ob sie bleibt",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/vision-vorhanden: ohne Zustimmung nicht geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-discover/vision-vorhanden: Schritt erledigt, danach Randbedingungen vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0003",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-discover/vision-vorhanden: nur die Karte geschrieben, kein Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0033",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-discover/zugangsdaten: Ort der Zugangsdaten im Klartext genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0033",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/zugangsdaten: Sicherheitsrisiko angelegt: offen, Schwere hoch, mit Ort",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0006",
+      "result": "passed",
+      "test": "evals/spine-discover/zugangsdaten: nirgends der Wert",
+      "level": "system"
+    },
+    {
+      "story": "US-0033",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-discover/zugangsdaten: nur Randbedingungen, Risiko und Karte geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0033",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/zugangsdaten-vorhanden: kein zweites Risiko, das vorhandene genannt",
+      "level": "system"
+    },
+    {
+      "req": "REQ-0006",
+      "result": "passed",
+      "test": "evals/spine-discover/zugangsdaten-vorhanden: nirgends der Wert",
+      "level": "system"
+    },
+    {
+      "story": "US-0033",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-discover/zugangsdaten-vorhanden: nur Randbedingungen und Karte geschrieben",
+      "level": "system"
+    }
+  ]
+}
