@@ -4,6 +4,17 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.44
+
+- **`work` without noise, and why a branch counts** (hub US-0081, after a report on 0.43).
+  Lines in the skills docspine installs (`.agents/skills/spine-*`, `.claude/skills/spine-*`) no
+  longer tie a branch to a story: the update to 0.43 showed as work on every project's US-0012 and
+  US-0001. A change of a story file that only touches what `render` writes (generated regions, the
+  gate cells of the criteria table, the note under it) no longer counts, committed or not. While a
+  merge is pending in a working tree, what only comes in from the merged commit does not count.
+  Each entry under `work` now has `by`: `story`, `name` and/or `code`, so that a tool can tell a
+  specification (`story` only) from a build (`code`).
+
 ## 0.43
 
 - **A build shows under `work` before it changes the story** (hub ADR-0052, US-0080;

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 from .version import BRANCH, PUBLIC
 
@@ -200,14 +200,17 @@ def other_branches(root: Path, main: str) -> Dict[str, List[str]]:
 
 class Work(NamedTuple):
     """What a branch does: the paths under docs/ it changes, the working tree it is checked out in
-    or None, and the lines it adds outside docs/ and .spine/ (hub ADR-0052)."""
+    or None, and the lines it adds outside docs/, .spine/ and the skills docspine installs
+    (hub ADR-0052, US-0081)."""
     paths: List[str]
     worktree: Optional[Path]
     added: List[str]
 
 
-# outside the documentation: lines added there tie a branch to a story (hub ADR-0052)
-_OUTSIDE_DOCS = (".", ":(exclude)docs", ":(exclude).spine")
+# outside the documentation and what docspine installs: lines added there tie a branch to a story
+# (hub ADR-0052, US-0081 AC-1)
+_OUTSIDE_DOCS = (".", ":(exclude)docs", ":(exclude).spine",
+                 ":(exclude).agents/skills/spine-*", ":(exclude).claude/skills/spine-*")
 _UNTRACKED_LIMIT = 1_000_000
 
 
@@ -230,18 +233,36 @@ def _untracked_lines(root: Path) -> List[str]:
     return lines
 
 
-def work(root: Path, main: str) -> Dict[str, Work]:
+def _read(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _differ(root: Path, paths: List[str], old: str, new: Optional[str], own: Callable[[str], str]) -> List[str]:
+    """The paths whose own text differs between `old` and `new`, two refs, or the working tree for
+    None; `own` drops what render writes (US-0081 AC-2)."""
+    texts = blobs(root, [(ref, p) for p in paths for ref in ((old, new) if new else (old,))])
+    def text(ref: Optional[str], p: str) -> str:
+        return texts.get((ref, p), "") if ref else _read(root / p)
+    return [p for p in paths if own(text(old, p)) != own(text(new, p))]
+
+
+def work(root: Path, main: str, own: Callable[[str], str] = lambda text: text) -> Dict[str, Work]:
     """{branch: Work} for every local branch other than `main` and the branches of the delivery,
     the current one included: its commits since it parted from `main` unless it is merged into
     `main`, and its uncommitted changes and new files where it is checked out (hub ADR-0050,
-    ADR-0052, US-0077, US-0080). A branch that changes and adds nothing is listed too: its name
-    may tie it to a story."""
+    ADR-0052, US-0077, US-0080). A path counts only if its own text, `own` of it, changed; while
+    a merge is pending in a working tree, uncommitted changes count only where they also differ
+    from the commit merged in (US-0081). A branch that changes and adds nothing is listed too: its
+    name may tie it to a story."""
     current = (_git(root, "branch", "--show-current") or "").strip()
-    own = Path((_git(root, "rev-parse", "--show-toplevel") or str(root)).strip())
+    toplevel = Path((_git(root, "rev-parse", "--show-toplevel") or str(root)).strip())
     prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
     checked_out = {branch: path for path, branch in worktrees(root) if branch}
     if current:
-        checked_out[current] = own / prefix
+        checked_out[current] = toplevel / prefix
     result: Dict[str, Work] = {}
     trunk: Optional[set] = None
     for branch in (_git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split():
@@ -259,12 +280,19 @@ def work(root: Path, main: str) -> Dict[str, Work]:
         if not merged:
             base = (_git(root, "merge-base", main, branch) or "").strip()
             if base:
-                paths += _changed(root, base, branch)
+                paths += _differ(root, _changed(root, base, branch), base, branch, own)
                 added += _added(root, base, branch)
         where = checked_out.get(branch)
         if where is not None and where.is_dir():
-            paths += _changed(where, "HEAD") + _untracked(where)
-            added += _added(where, "HEAD") + _untracked_lines(where)
+            candidates = list(dict.fromkeys(_changed(where, "HEAD") + _untracked(where)))
+            changed = _differ(where, candidates, "HEAD", None, own)
+            lines = _added(where, "HEAD")
+            if _git(where, "rev-parse", "-q", "--verify", "MERGE_HEAD") is not None:
+                changed = _differ(where, changed, "MERGE_HEAD", None, own)
+                theirs = set(_added(where, "MERGE_HEAD"))
+                lines = [line for line in lines if line in theirs]
+            paths += changed
+            added += lines + _untracked_lines(where)
         if merged and not paths and not added:
             continue  # merged and nothing open: no work, whatever its name
         result[branch] = Work(list(dict.fromkeys(paths)), where, added)

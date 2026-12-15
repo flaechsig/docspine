@@ -201,10 +201,12 @@ class WorkOnStories(ParallelTest):
         super().setUp()
         self.commit({STORY_2_PATH: STORY_2})
 
-    def work(self, root: Path = None) -> dict:
+    def work(self, root: Path = None, by: bool = False) -> dict:
+        """{story: its entries under work}; without `by`, each entry without its reasons."""
         code, out, err = self.cli("query", "story", root=root)
         self.assertEqual(code, 0, err)
-        return {i["id"]: i["work"] for i in json.loads(out)}
+        return {i["id"]: [e if by else {k: v for k, v in e.items() if k != "by"} for e in i["work"]]
+                for i in json.loads(out)}
 
     def branch_with_change(self, branch: str, rel: str = STORY_PATH) -> None:
         self.run_git("switch", "-q", "-c", branch)
@@ -354,3 +356,114 @@ class WorkBeforeTheStoryFile(ParallelTest):
         self.git_in(other, "commit", "-q", "-m", "notes")
         self.add_line(other, "REQ-0001", "docs/more.md")
         self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+
+class WorkWithoutNoise(ParallelTest):
+    """work leaves out what docspine installs, what render writes and what a pending merge brings
+    in, and says why a branch counts (hub ADR-0052, US-0081)."""
+
+    def setUp(self):
+        super().setUp()
+        self.commit({STORY_PATH: STORY_WITH_CRITERIA, STORY_2_PATH: STORY_2})
+        render.run(project.load(self.root))
+        self.run_git("add", "-A")
+        self.run_git("commit", "-q", "-m", "rendered")
+
+    work = WorkOnStories.work
+    add_line = WorkBeforeTheStoryFile.add_line
+
+    def edit(self, where: Path, rel: str, old: str, new: str) -> None:
+        path = where / rel
+        text = path.read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+    @criterion("US-0081", "AC-1")
+    def test_skills_docspine_installs(self):
+        other = self.worktree("feat/update")
+        self.add_line(other, "Name it `feat/us-0001-search`.", ".agents/skills/spine-build-code/SKILL.md")
+        self.add_line(other, "US-0002", ".claude/skills/spine-init/SKILL.md")
+        self.git_in(other, "add", "-A")
+        self.git_in(other, "commit", "-q", "-m", "update")
+        self.add_line(other, "REQ-0001", ".agents/skills/spine-new/SKILL.md")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+    @criterion("US-0081", "AC-1")
+    def test_own_skills_still_count(self):
+        other = self.worktree("feat/skill")
+        self.add_line(other, "Handles US-0001.", ".agents/skills/own-skill/SKILL.md")
+        self.assertEqual(self.work()["US-0001"], [{"branch": "feat/skill", "worktree": str(other)}])
+
+    @criterion("US-0081", "AC-2")
+    def test_generated_regions_uncommitted(self):
+        other = self.worktree("feat/other")
+        for rel in (STORY_PATH, STORY_2_PATH):
+            path = other / rel
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("<!-- /generated -->", text)
+            path.write_text(text.replace("<!-- /generated -->", "Stale line.\n<!-- /generated -->", 1),
+                            encoding="utf-8")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+    @criterion("US-0081", "AC-2")
+    def test_gate_column_committed(self):
+        table = ("## Acceptance criteria\n\n| Criterion | Text | Refined by | Gate |\n| --- | --- | --- | --- |\n"
+                 "| AC-1 | Shows up. | REQ-0001 | |\n")
+        self.commit({STORY_PATH: STORY + "\n" + table})
+        self.run_git("switch", "-q", "-c", "feat/build")
+        self.edit(self.root, STORY_PATH, "| AC-1 | Shows up. | REQ-0001 | |", "| AC-1 | Shows up. | REQ-0001 | ✅ proven |")
+        self.add_line(self.root, "", STORY_PATH)
+        self.add_line(self.root, "_⚠️ AC-1 is proven below the level the profile asks for._", STORY_PATH)
+        self.run_git("commit", "-q", "-am", "render")
+        self.run_git("switch", "-q", "main")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+    @criterion("US-0081", "AC-2")
+    def test_own_text_still_counts(self):
+        other = self.worktree("feat/spec")
+        self.change(other, STORY_2_PATH, "\nA new paragraph.\n")
+        self.assertEqual(self.work(by=True)["US-0002"],
+                         [{"branch": "feat/spec", "worktree": str(other), "by": ["story"]}])
+
+    @criterion("US-0081", "AC-3")
+    def test_pending_merge_of_the_main_branch(self):
+        other = self.worktree("feat/other")
+        self.add_line(other, "x = 1", "src/x.py")
+        self.git_in(other, "add", "-A")
+        self.git_in(other, "commit", "-q", "-m", "other work")
+        self.change(self.root, STORY_PATH, "\nChanged on main.\n")
+        self.add_line(self.root, "def test_us_0002_ac1(): pass", "tests/test_main.py")
+        self.run_git("add", "-A")
+        self.run_git("commit", "-q", "-m", "main moves on")
+        self.git_in(other, "merge", "--no-commit", "--no-ff", "main")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+    @criterion("US-0081", "AC-3")
+    def test_own_change_during_a_merge_counts(self):
+        other = self.worktree("feat/other")
+        self.add_line(other, "x = 1", "src/x.py")
+        self.git_in(other, "add", "-A")
+        self.git_in(other, "commit", "-q", "-m", "other work")
+        self.add_line(self.root, "y = 2", "src/y.py")
+        self.run_git("add", "-A")
+        self.run_git("commit", "-q", "-m", "main moves on")
+        self.git_in(other, "merge", "--no-commit", "--no-ff", "main")
+        self.add_line(other, "# REQ-0001", "src/x.py")
+        self.assertEqual(self.work()["US-0001"], [{"branch": "feat/other", "worktree": str(other)}])
+
+    @criterion("US-0081", "AC-4")
+    def test_reasons_in_order(self):
+        other = self.worktree("story/US-0001")
+        self.assertEqual(self.work(by=True)["US-0001"], [{"branch": "story/US-0001", "worktree": str(other), "by": ["name"]}])
+        self.add_line(other, "def test_us_0001_ac1(): pass", "tests/test_search.py")
+        self.assertEqual(self.work(by=True)["US-0001"][0]["by"], ["name", "code"])
+        self.change(other, STORY_PATH, "\nBuilt.\n")
+        self.assertEqual(self.work(by=True)["US-0001"][0]["by"], ["story", "name", "code"])
+
+    @criterion("US-0081", "AC-4")
+    def test_specification_shows_story_only(self):
+        self.run_git("switch", "-q", "-c", "spec/search")
+        self.change(self.root, STORY_2_PATH, "\nAC refined.\n")
+        self.run_git("commit", "-q", "-am", "spec")
+        self.run_git("switch", "-q", "main")
+        self.assertEqual(self.work(by=True)["US-0002"], [{"branch": "spec/search", "worktree": None, "by": ["story"]}])

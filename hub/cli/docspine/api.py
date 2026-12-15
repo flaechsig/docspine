@@ -7,7 +7,7 @@ import json
 import re
 from typing import List, Optional
 
-from . import check, criteria, model, repo, spokes
+from . import check, criteria, model, render, repo, spokes
 from .project import Artifact, Project, artifacts_at
 from .text import NOT_FOREIGN
 
@@ -27,13 +27,18 @@ def _artifact(project: Project, a: Artifact, work: Optional[dict] = None) -> dic
                              "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text)}
                             for ac, text in check.acceptance_criteria(project, a)]
         if work is not None:
-            # where the story is worked on, apart from its status (hub ADR-0050, US-0077, US-0080)
+            # where the story is worked on, apart from its status, and why (hub ADR-0050, ADR-0052,
+            # US-0077, US-0080, US-0081)
             path = project.rel(a.path)
             story = _id_pattern(a.id) if a.id else None
             reqs = [_id_pattern(r) for c in item["criteria"] for r in c["requirements"]]
-            item["work"] = [{"branch": branch, "worktree": str(w.worktree) if w.worktree is not None else None}
-                            for branch, w in sorted(work.items())
-                            if path in w.paths or _belongs(branch, w.added, story, reqs)]
+            item["work"] = []
+            for branch, w in sorted(work.items()):
+                by = _reasons(path, branch, w, story, reqs)
+                if by:
+                    item["work"].append({"branch": branch,
+                                         "worktree": str(w.worktree) if w.worktree is not None else None,
+                                         "by": by})
     return item
 
 
@@ -45,13 +50,25 @@ def _id_pattern(artifact_id: str) -> re.Pattern:
     return re.compile(r"(?<![A-Za-z0-9])" + body + r"(?![0-9])", re.IGNORECASE)
 
 
-def _belongs(branch: str, added: List[str], story: Optional[re.Pattern], reqs: List[re.Pattern]) -> bool:
-    """Whether a branch belongs to a story by its name or by a line it adds that names the story
-    or a requirement one of its criteria names (hub ADR-0052)."""
+def _reasons(path: str, branch: str, w, story: Optional[re.Pattern], reqs: List[re.Pattern]) -> List[str]:
+    """Why a branch belongs to a story (US-0081 AC-4): "story", it changes the story's own text;
+    "name", its name names the story; "code", a line it adds names the story or a requirement one
+    of its criteria names (hub ADR-0052)."""
+    by = []
+    if path in w.paths:
+        by.append("story")
     if story is not None and story.search(branch):
-        return True
+        by.append("name")
     patterns = ([story] if story is not None else []) + reqs
-    return any(p.search(line) for line in added for p in patterns)
+    if any(p.search(line) for line in w.added for p in patterns):
+        by.append("code")
+    return by
+
+
+def _own_text(language: str):
+    """A story's text without what render writes: generated regions, the cells of the criteria
+    table it fills, the note under it (US-0081 AC-2)."""
+    return lambda text: criteria.compared(render.GENERATED.sub("", text), language)
 
 
 def query(project: Project, kind: str, at: Optional[str] = None) -> str:
@@ -68,7 +85,7 @@ def query(project: Project, kind: str, at: Optional[str] = None) -> str:
     work = None
     if kind == "story":
         main = repo.main_branch(project.root, project.profile)
-        work = repo.work(project.root, main) if main else {}
+        work = repo.work(project.root, main, _own_text(project.language)) if main else {}
     items = [_artifact(project, a, work) for a in sorted(artifacts, key=lambda a: (a.id or a.path.name))]
     return json.dumps(items, ensure_ascii=False, indent=2, default=str)
 
