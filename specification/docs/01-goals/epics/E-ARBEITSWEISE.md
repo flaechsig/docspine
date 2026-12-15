@@ -24,4 +24,5 @@ Die Skills der Speiche specification und ihre Arbeitsweise (`METHOD.md`), nachge
 - [US-0045](../stories/US-0045.md) — Werkzeuge, die für die Person Status schreiben
 - [US-0046](../stories/US-0046.md) — METHOD 3.4 nennt den Schritt, der nicht übersprungen wird, wie das Modell
 - [US-0047](../stories/US-0047.md) — METHOD 8.2 sagt, wann ein Bau den Status ändert
+- [US-0048](../stories/US-0048.md) — Voraussetzungen beim Spezifizieren und Freigeben
 <!-- /generated -->

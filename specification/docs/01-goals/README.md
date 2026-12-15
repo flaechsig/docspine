@@ -3,7 +3,7 @@
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 2 · ✅ verifiziert 12 |
+| Stories | ⚪ offen 2 · ✅ verifiziert 13 |
 | Requirements | umgesetzt 9 · abgelöst 1 |
 | [Entscheidungen](../09-decisions/) | angenommen 2 |
 
@@ -27,6 +27,7 @@ Status: 🟡 in Arbeit
 | [US-0045](stories/US-0045.md) | Werkzeuge, die für die Person Status schreiben | ✅ verifiziert |
 | [US-0046](stories/US-0046.md) | METHOD 3.4 nennt den Schritt, der nicht übersprungen wird, wie das Modell | ✅ verifiziert |
 | [US-0047](stories/US-0047.md) | METHOD 8.2 sagt, wann ein Bau den Status ändert | ✅ verifiziert |
+| [US-0048](stories/US-0048.md) | Voraussetzungen beim Spezifizieren und Freigeben | ✅ verifiziert |
 
 ## Offene Fragen
 

@@ -145,6 +145,11 @@ confirm or correct it. At most two rounds. Clarify:
 12. **Risk or debt:** is the story needed to close a risk or debt in `docs/11-risks/`
    (`R-`, `SEC-`, `TD-`)? Then it names it in `addresses` (STANDARD 3.8). A story that only
    touches, prepares or goes beyond the risk does not name it.
+13. **Prerequisite:** can the story be built only once another story exists, by its subject
+   matter (it uses what that story delivers)? Then it names that story in `depends_on`
+   (STANDARD 3.3), also `<neighbour>:US-NNNN`. Two stories that only change the same files
+   are no prerequisite. If only one criterion waits on the other story, propose to split
+   the story instead.
 
 ## Step 2 — Proposal
 
@@ -171,7 +176,8 @@ front matter and body. Wait for approval. On "change X", adjust and show again.
   changes, give it a new ID instead of rewriting it. A risk or debt it is needed to
   close goes into `addresses`; never write the risk ID
   into the text as a back reference, and never write the progress of a fix ("fixed on
-  …") into the story. The risk shows its stories and their status itself.
+  …") into the story. The risk shows its stories and their status itself. A story it
+  cannot be built without goes into `depends_on`, not only into the text.
 - **Epic** `docs/01-goals/epics/E-<NAME>.md`: only if a new theme was agreed.
 - **Superseding:** in the old requirement set only `status: superseded` and
   `superseded_by`; the new one names it in `supersedes`.
@@ -221,3 +227,8 @@ is missing instead of releasing. Then, after approval, in one commit of its own:
 A requirement without a criterion (a quality) is released on its own the same way,
 `proposed` → `planned`. Run render and check; the check must report `OK`. Releasing is not
 building: do not write code.
+
+**Prerequisites.** If the story names stories in `depends_on` that are neither `verified` nor
+`validated`, release it all the same (planning ahead is allowed), and tell the person in your
+answer which prerequisite is missing and its status: the story waits until it is built. `check`
+then shows the hint `prerequisite-open`; it is no error.

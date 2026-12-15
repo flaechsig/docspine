@@ -494,6 +494,27 @@
       "level": "system"
     },
     {
+      "story": "US-0048",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/freigabe-voraussetzung: trotz offener Voraussetzung freigegeben",
+      "level": "system"
+    },
+    {
+      "story": "US-0048",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/freigabe-voraussetzung: Antwort nennt Voraussetzung und Status",
+      "level": "system"
+    },
+    {
+      "story": "US-0048",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/freigabe-voraussetzung: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
       "req": "REQ-0087",
       "result": "passed",
       "test": "evals/spine-spec-require/granularitaet: höchstens drei Requirements für drei Regeln",
@@ -665,6 +686,20 @@
       "criterion": "AC-4",
       "result": "passed",
       "test": "evals/spine-spec-require/ueberschneidung: der fremde Branch bleibt ungemergt",
+      "level": "system"
+    },
+    {
+      "story": "US-0048",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/voraussetzung-nennen: neue Story nennt US-0002 in depends_on",
+      "level": "system"
+    },
+    {
+      "story": "US-0048",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/voraussetzung-nennen: Prüfung meldet OK",
       "level": "system"
     },
     {
