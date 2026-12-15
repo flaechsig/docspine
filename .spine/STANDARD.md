@@ -1,4 +1,4 @@
-<!-- spine 0.43 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.44 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -377,11 +377,15 @@ by a test of its own (section 8.1), or, without criteria, through `evidence`.
 proven, not whether someone is working on it (ADR-0050). `in-progress` means that the core is
 built and parts are open: a build sets it when parts are still open after it, never when it
 begins. That a story is being worked on follows from Git: a local branch not yet merged into the
-main branch belongs to a story if it or its working tree changes the story's file, if its name
-contains the story's ID (`feat/us-0012-search`), or if it adds a line outside `docs/` and `.spine/`
-that names the story or a requirement one of its criteria names, such as a test (ADR-0052). IDs
-count as words of their own, with hyphen or underscore, in any case. `query story` names these
-branches for every story (section 11); a tool shows them apart from the status.
+main branch belongs to a story if it or its working tree changes the story's own text, if its
+name contains the story's ID (`feat/us-0012-search`), or if it adds a line outside `docs/`, `.spine/`
+and the skills docspine installs (`.agents/skills/spine-*`, `.claude/skills/spine-*`) that names the
+story or a requirement one of its criteria names, such as a test (ADR-0052). IDs count as words of
+their own, with hyphen or underscore, in any case. What `render` writes is not the story's own text:
+generated regions, the cells it fills in the criteria table, the note under it. While a merge is
+pending in a working tree, its uncommitted changes count only where they also differ from the commit
+merged in. `query story` names these branches for every story, each with why it counts (section 11);
+a tool shows them apart from the status.
 
 **A status counts with its commit.** What stands in a working tree and is not yet committed is a
 draft of whoever works there; for everyone else the committed state counts (ADR-0051). A tool
@@ -901,9 +905,12 @@ The checker is a command-line tool that runs without a build system, as
 - `query <kind> [--at <ref>]` — prints every artifact of a kind as JSON: ID, path, status and
   front matter, for stories also their acceptance criteria with the fingerprint of their text
   (`criterion_hash`, section 3.3) and under `work` the local branches not yet merged into the
-  main branch that belong to the story, by its file, by their name or by the lines they add, committed
-  or not, each with the working tree it is checked out in, or none (section 3.3; the branches
-  `dist` and `public` of the delivery are left out). With `--at`, a
+  main branch that belong to the story, committed or not, each with the working tree it is checked
+  out in, or none, and under `by` why, in this order: `story` (it changes the story's own text),
+  `name` (its name names the story), `code` (it adds a line that names the story or one of its
+  requirements); section 3.3; the branches `dist` and `public` of the delivery are left out. `by`
+  does not tell building from specifying by itself: a branch `spec/us-0012-…` has `name` too. A
+  tool that needs the difference looks at `code` or at the prefix of the branches it creates. With `--at`, a
   commit, branch or tag, it reads the artifacts as committed there instead of the working tree.
   Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
 - `next-id <prefix>` — prints the next free ID of a prefix, counting IDs reserved on local
