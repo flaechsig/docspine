@@ -22,7 +22,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; diagram: source files "
                              "(default: every diagram source whose image is not current)")
     parser.add_argument("--without-tests", action="store_true",
-                        help="check: skip what needs test results (errors 8, 9, 10)")
+                        help="check: skip what needs test results (errors 8, 9, 10); render: read no test results and "
+                             "leave the columns gate and acceptance and the reached level as they are, "
+                             "whatever results lie in the folder")
     parser.add_argument("--dry-run", action="store_true",
                         help="migrate: list the changes without writing anything")
     parser.add_argument("--at", metavar="REF",
@@ -171,6 +173,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.command == "render":
         if stale:
             print(f"warning: {stale}")
+            proj.tests_loaded = False  # stale results count as none: cells and level stay (US-0083)
         for path in render.run(proj):
             print(f"written: {path}")
         return 0

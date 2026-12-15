@@ -41,4 +41,5 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0080](../stories/US-0080.md) — query zeigt einen Bau, bevor er die Story-Datei ändert
 - [US-0081](../stories/US-0081.md) — work trennt echte Arbeit von Lieferung, Erzeugtem und Merge und sagt, weshalb
 - [US-0082](../stories/US-0082.md) — Eine Story nennt ihre Voraussetzungen
+- [US-0083](../stories/US-0083.md) — render lässt Gate und Stufe bei veralteten Ergebnissen stehen
 <!-- /generated -->

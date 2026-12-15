@@ -273,8 +273,9 @@ def stale_results(project: Project) -> Optional[str]:
         return None
     stamp = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t))
     return (f"the test results are older than the working tree: the newest was written {stamp(written)}, "
-            f"{newest} was changed {stamp(changed)}; run the tests again, else the column gate and "
-            f"errors 8, 9 and 34 rest on an older state")
+            f"{newest} was changed {stamp(changed)}; run the tests again: until then render leaves the "
+            f"columns gate and acceptance and the reached level as they are, and errors 8, 9 and 34 "
+            f"rest on an older state")
 
 
 def _find_results(root: Path):
