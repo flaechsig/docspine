@@ -3,9 +3,9 @@
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 2 · ✅ verifiziert 9 |
+| Stories | ⚪ offen 2 · ✅ verifiziert 12 |
 | Requirements | umgesetzt 9 · abgelöst 1 |
-| [Entscheidungen](../09-decisions/) | angenommen 1 |
+| [Entscheidungen](../09-decisions/) | angenommen 2 |
 
 ## [E-ARBEITSWEISE](epics/E-ARBEITSWEISE.md) — Spezifizieren und entscheiden
 
@@ -24,6 +24,9 @@ Status: 🟡 in Arbeit
 | [US-0042](stories/US-0042.md) | Parallele Sessions | ✅ verifiziert |
 | [US-0043](stories/US-0043.md) | Ein Bauplan für ein Vorhaben über mehrere Repositories | ⚪ offen · Stufe: ohne Test |
 | [US-0044](stories/US-0044.md) | Ein Worktree je Repository für das ganze Vorhaben | ⚪ offen · Stufe: ohne Test |
+| [US-0045](stories/US-0045.md) | Werkzeuge, die für die Person Status schreiben | ✅ verifiziert |
+| [US-0046](stories/US-0046.md) | METHOD 3.4 nennt den Schritt, der nicht übersprungen wird, wie das Modell | ✅ verifiziert |
+| [US-0047](stories/US-0047.md) | METHOD 8.2 sagt, wann ein Bau den Status ändert | ✅ verifiziert |
 
 ## Offene Fragen
 

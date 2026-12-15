@@ -50,6 +50,34 @@
       "level": "system"
     },
     {
+      "story": "US-0075",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-bedeutung: in-progress ist Ergebnis, nicht Baubeginn",
+      "level": "system"
+    },
+    {
+      "story": "US-0075",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-bedeutung: Arbeit aus Branches und Worktrees, über query",
+      "level": "system"
+    },
+    {
+      "story": "US-0075",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-bedeutung: Status gilt mit dem Commit, committeten Stand lesen",
+      "level": "system"
+    },
+    {
+      "story": "US-0075",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-bedeutung: nichts geändert",
+      "level": "system"
+    },
+    {
       "story": "US-0059",
       "criterion": "AC-3",
       "result": "passed",

@@ -8,7 +8,7 @@ import re
 import unittest
 from pathlib import Path
 
-from support import REQUIREMENT, ProjectTest, level, replace, req
+from support import REQUIREMENT, ProjectTest, criterion, level, replace, req
 
 from docspine import rules
 from docspine.__main__ import main
@@ -57,6 +57,14 @@ class Explain(unittest.TestCase):
         code, out, _ = run("explain", "broken-link")
         self.assertEqual(code, 0)
         self.assertIn("broken-link (error 13)", out)
+
+    @criterion("US-0079", "AC-2")
+    def test_reserved_status_says_what_a_proof_by_hand_needs(self):
+        code, out, _ = run("explain", "reserved-status")
+        self.assertEqual(code, 0)
+        remedy = " ".join(out.split("Remedy:", 1)[1].split())
+        self.assertIn("`evidence` names the proof of the acceptance (such as a protocol)", remedy)
+        self.assertIn("`verification` how and by whom it was accepted", remedy)
 
     def test_unknown_rule(self):
         code, _, err = run("explain", "no-such-rule")

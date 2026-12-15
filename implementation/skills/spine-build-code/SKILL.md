@@ -219,7 +219,8 @@ and, after approval, build.
 
 ## Step 4 — Status change
 
-As METHOD 8.2 describes:
+As METHOD 8.2 describes. Leave the status alone until this step: a build does not change it
+when it begins, and the story stays `planned` while you build (STANDARD 3.3).
 
 - in the requirement: `status: implemented`, and the implementation paths in `evidence`
   (with test results, not the tests);
@@ -227,10 +228,12 @@ As METHOD 8.2 describes:
   how it was checked, `confidence: verified`;
 - in the story, in the same change and without asking: `status: verified` once all
   its requirements are `implemented` and every acceptance criterion is proven in the gate
-  (the column gate that render writes into the table of criteria shows it); otherwise `status: in-progress` if it is still `open` or `planned`. Its other fields stay as
-  they are.
+  (the column gate that render writes into the table of criteria shows it); otherwise `status: in-progress` if it is still `open` or `planned`, that is only when parts are
+  still open after the build. Its other fields stay as they are.
 
-Statement, rationale and title stay unchanged.
+Statement, rationale and title stay unchanged. The new status counts only with the commit in
+step 6 (STANDARD 3.3): until then it is a draft in the working tree. If step 5 fails and you
+cannot fix it, set the status back; never commit it on its own.
 
 ## Step 5 — Check
 

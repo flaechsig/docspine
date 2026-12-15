@@ -6,6 +6,7 @@ import fnmatch
 import json
 import os
 import re
+import time
 import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -113,6 +114,7 @@ class Project:
     spokes: list = field(default_factory=list)  # spoke manifests (spokes.Spoke)
     config_folder: str = CONFIG  # LEGACY_CONFIG while the project still has the old layout
     tests_loaded: bool = False  # test results were read (render keeps the criteria overview otherwise)
+    result_files: List[Path] = field(default_factory=list)  # the files the test results came from (US-0078)
     neighbour_cache: dict = field(default_factory=dict, repr=False)  # name -> Project or None (neighbours)
     memo: dict = field(default_factory=dict, repr=False)  # results several checks share (check._resets)
 
@@ -223,6 +225,58 @@ def load(root: Path, with_tests: bool = True) -> Project:
     return project
 
 
+def artifacts_at(project: Project, ref: str) -> List[Artifact]:
+    """The artifacts as committed on `ref`, a commit, branch or tag (hub ADR-0051, US-0076); an
+    artifact whose front matter cannot be read is left out, as check reports it in the working tree."""
+    from . import repo
+    wanted = []
+    for kind, folder in model.folders().items():
+        for name in repo.names_on(project.root, ref, f"docs/{folder}"):
+            if name.endswith(".md") and name != "README.md":
+                wanted.append((kind, f"docs/{folder}/{name}"))
+    content = repo.blobs(project.root, [(ref, path) for _, path in wanted])
+    found: List[Artifact] = []
+    for kind, path in wanted:
+        try:
+            fm, body = frontmatter.parse(content.get((ref, path), ""))
+        except frontmatter.FrontMatterError:
+            continue
+        if fm is not None:
+            found.append(Artifact(kind, project.root / path, fm, body))
+    return found
+
+
+def stale_results(project: Project) -> Optional[str]:
+    """A hint when every test result is older than the file changed last in the working tree
+    outside docs/, the configuration and the test results themselves, as after switching to
+    another branch; None otherwise (US-0078). Only files Git tracks or would track count."""
+    from . import repo
+    if not project.result_files:
+        return None
+    try:
+        written = max(path.stat().st_mtime for path in project.result_files)
+    except OSError:
+        return None
+    own = {path.resolve() for path in project.result_files}
+    newest, changed = None, 0.0
+    for rel in repo.files(project.root):
+        if rel.startswith(("docs/", f"{CONFIG}/", f"{LEGACY_CONFIG}/")) or Path(rel).name == RESULTS_FILE:
+            continue
+        path = project.root / rel
+        try:
+            mtime = path.stat().st_mtime
+        except OSError:  # deleted, not yet committed
+            continue
+        if mtime > changed and path.resolve() not in own:
+            newest, changed = rel, mtime
+    if newest is None or changed <= written:
+        return None
+    stamp = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t))
+    return (f"the test results are older than the working tree: the newest was written {stamp(written)}, "
+            f"{newest} was changed {stamp(changed)}; run the tests again, else the column gate and "
+            f"errors 8, 9 and 34 rest on an older state")
+
+
 def _find_results(root: Path):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
@@ -231,6 +285,7 @@ def _find_results(root: Path):
 
 
 def _load_results(project: Project, path: Path) -> None:
+    project.result_files.append(path)
     rel = project.rel(path)
     in_runs = rel.startswith(ACCEPTANCE_RUNS)
     try:
@@ -336,6 +391,7 @@ def _load_test_reports(project: Project) -> None:
 
 
 def _load_junit_xml(project: Project, path: Path) -> None:
+    project.result_files.append(path)
     rel = project.rel(path)
     try:
         root = ElementTree.parse(path).getroot()

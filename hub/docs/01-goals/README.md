@@ -6,9 +6,9 @@ leisten soll, heruntergebrochen in Epics, Stories und Requirements.
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 59 · ⛔ abgelöst 3 |
+| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 64 · ⛔ abgelöst 3 |
 | Requirements | vorgeschlagen 1 · umgesetzt 144 · abgelöst 23 |
-| [Entscheidungen](../09-decisions/) | angenommen 44 · verworfen 1 · abgelöst 4 |
+| [Entscheidungen](../09-decisions/) | angenommen 46 · verworfen 1 · abgelöst 4 |
 
 ## [E-GENERATOR](epics/E-GENERATOR.md) — Prüfen und Erzeugen per CLI
 
@@ -40,6 +40,10 @@ Status: 🟡 in Arbeit
 | [US-0071](stories/US-0071.md) | Render hängt nur an eingecheckten Daten | ⚪ offen · Stufe: ohne Test |
 | [US-0072](stories/US-0072.md) | Beinahe-Treffer im Nachweis | ⚪ offen · Stufe: ohne Test |
 | [US-0073](stories/US-0073.md) | Verweise auf entfernte Kriterien | ⚪ offen · Stufe: ohne Test |
+| [US-0076](stories/US-0076.md) | query liest einen committeten Stand | ✅ verifiziert |
+| [US-0077](stories/US-0077.md) | query zeigt, wo an einer Story gearbeitet wird | ✅ verifiziert |
+| [US-0078](stories/US-0078.md) | Hinweis auf veraltete Testergebnisse | ✅ verifiziert |
+| [US-0079](stories/US-0079.md) | Die Meldung zu reserved-status sagt, was eine Abnahme von Hand braucht | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 
@@ -117,6 +121,7 @@ Status: 🟡 in Arbeit
 | [US-0053](stories/US-0053.md) | Verweise über Modulgrenzen | ✅ verifiziert |
 | [US-0054](stories/US-0054.md) | Stufen aus dem Profil auch für req-results.json | ✅ verifiziert |
 | [US-0068](stories/US-0068.md) | Experiment festhalten | ✅ verifiziert |
+| [US-0075](stories/US-0075.md) | Der Standard sagt, was der Status festhält und ab wann er gilt | ✅ verifiziert |
 
 ## Offene Fragen
 

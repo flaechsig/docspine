@@ -54,4 +54,6 @@ Architekturentscheidungen (arc42 Kapitel 9): was entschieden wurde, warum und mi
 | [ADR-0047](ADR-0047.md) | discovery in der Familie, ein Skill ohne Verb | angenommen |
 | [ADR-0048](ADR-0048.md) | Experimente als eigene Art von Artefakt | angenommen |
 | [ADR-0049](ADR-0049.md) | Entwickelt wird privat in spine, veröffentlicht in docspine | angenommen |
+| [ADR-0050](ADR-0050.md) | Der Status hält das Ergebnis fest, nicht die Arbeit daran | angenommen |
+| [ADR-0051](ADR-0051.md) | Ein Status gilt mit seinem Commit | angenommen |
 <!-- /generated -->

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from support import REQUIREMENT, STORY, ProjectTest, replace, req
+from support import REQUIREMENT, STORY, ProjectTest, criterion, replace, req
 
 STORY_PATH = "docs/01-goals/stories/US-0001.md"
 REQ_PATH = "docs/01-goals/requirements/REQ-0001.md"
@@ -86,6 +86,14 @@ class ReservedStatus(SpokeTest):
         findings = self.findings(files)
         self.assertIn(31, [f.code for f in findings])
         self.assertIn("only acceptance, accspine may set it", next(f for f in findings if f.code == 31).message)
+
+    @criterion("US-0079", "AC-1")
+    def test_message_says_what_a_proof_by_hand_needs(self):
+        files = {**self.base, **self.validated()}
+        self.commit(files, "a tool writes the click of a person")
+        message = next(f for f in self.findings(files) if f.code == 31).message
+        self.assertIn("evidence names the proof of the acceptance (such as a protocol)", message)
+        self.assertIn("verification how and by whom it was accepted", message)
 
     def test_set_by_another_spoke(self):
         files = self.spoke_commit(self.validated(), spoke="secspine")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import io
 import tempfile
 from pathlib import Path
@@ -187,3 +188,72 @@ class HintIsNoError(ParallelTest):
         self.assertIn("also changed on branch 'feat/other'", out)
         self.assertEqual(code, 0)
         self.assertEqual(out.splitlines()[-1].split(" ")[0], "OK")
+
+
+STORY_2 = STORY.replace("US-0001", "US-0002").replace("First story", "Second story")
+STORY_2_PATH = "docs/01-goals/stories/US-0002.md"
+
+
+class WorkOnStories(ParallelTest):
+    """query story names where a story is worked on, apart from its status (ADR-0050, US-0077)."""
+
+    def setUp(self):
+        super().setUp()
+        self.commit({STORY_2_PATH: STORY_2})
+
+    def work(self, root: Path = None) -> dict:
+        code, out, err = self.cli("query", "story", root=root)
+        self.assertEqual(code, 0, err)
+        return {i["id"]: i["work"] for i in json.loads(out)}
+
+    def branch_with_change(self, branch: str, rel: str = STORY_PATH) -> None:
+        self.run_git("switch", "-q", "-c", branch)
+        self.change(self.root, rel)
+        self.run_git("commit", "-q", "-am", branch)
+        self.run_git("switch", "-q", "main")
+
+    @criterion("US-0077", "AC-1")
+    def test_unmerged_branch_with_its_working_tree(self):
+        other = self.worktree("feat/one")
+        self.change(other)
+        self.git_in(other, "commit", "-q", "-am", "build")
+        self.assertEqual(self.work(), {"US-0001": [{"branch": "feat/one", "worktree": str(other)}],
+                                       "US-0002": []})
+
+    @criterion("US-0077", "AC-1")
+    def test_branch_not_checked_out(self):
+        self.branch_with_change("feat/one", STORY_2_PATH)
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": [{"branch": "feat/one", "worktree": None}]})
+
+    @criterion("US-0077", "AC-1")
+    def test_merged_branch_is_no_work(self):
+        self.branch_with_change("feat/one")
+        self.run_git("merge", "-q", "--no-ff", "-m", "merge", "feat/one")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+    @criterion("US-0077", "AC-1")
+    def test_seen_from_the_working_tree_of_the_branch(self):
+        other = self.worktree("feat/one")
+        self.change(other)
+        self.git_in(other, "commit", "-q", "-am", "build")
+        self.assertEqual(self.work(root=other)["US-0001"], [{"branch": "feat/one", "worktree": str(other)}])
+
+    @criterion("US-0077", "AC-2")
+    def test_uncommitted_change_in_a_working_tree(self):
+        other = self.worktree("feat/one")
+        self.change(other, STORY_2_PATH)
+        self.assertEqual(self.work()["US-0002"], [{"branch": "feat/one", "worktree": str(other)}])
+
+    @criterion("US-0077", "AC-3")
+    def test_not_the_branches_of_the_delivery(self):
+        self.branch_with_change("dist")
+        self.branch_with_change("public")
+        self.branch_with_change("feat/one")
+        self.assertEqual(self.work()["US-0001"], [{"branch": "feat/one", "worktree": None}])
+
+    @criterion("US-0077", "AC-4")
+    def test_status_stays(self):
+        other = self.worktree("feat/one")
+        self.change(other, text="\nBuilding.\n")
+        items = json.loads(self.cli("query", "story")[1])
+        self.assertEqual([(i["id"], i["status"]) for i in items], [("US-0001", "open"), ("US-0002", "open")])

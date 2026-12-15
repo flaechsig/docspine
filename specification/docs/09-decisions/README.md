@@ -6,4 +6,5 @@ Architekturentscheidungen (arc42 Kapitel 9): was entschieden wurde, warum und mi
 | ADR | Titel | Status |
 |---|---|---|
 | [ADR-0037](ADR-0037.md) | Skills der Speiche doc über Beispielfälle nachweisen | angenommen |
+| [ADR-0038](ADR-0038.md) | Ein Werkzeug schreibt Entscheidungen der Person als ihr Schreiber | angenommen |
 <!-- /generated -->

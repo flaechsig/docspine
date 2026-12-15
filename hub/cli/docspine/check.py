@@ -1081,6 +1081,8 @@ def reserved_statuses(project: Project) -> List[Finding]:
             if status != previous and status in reserved and spoke not in reserved[status]:
                 where = f"in commit {sha[:7]}" + (f" (Spoke: {spoke})" if spoke else "") if sha else "in the working tree"
                 out.append(_f(project, 31, a, f"{a.id} set to {status} {where}; only {', '.join(reserved[status])} "
-                                              f"may set it, or a person with evidence and verification"))
+                                              f"may set it, or a person who accepted it by hand: then evidence names the proof "
+                                              f"of the acceptance (such as a protocol) and verification how and by whom "
+                                              f"it was accepted"))
             previous = status
     return out

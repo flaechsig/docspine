@@ -21,4 +21,7 @@ Die Skills der Speiche specification und ihre Arbeitsweise (`METHOD.md`), nachge
 - [US-0042](../stories/US-0042.md) — Parallele Sessions
 - [US-0043](../stories/US-0043.md) — Ein Bauplan für ein Vorhaben über mehrere Repositories
 - [US-0044](../stories/US-0044.md) — Ein Worktree je Repository für das ganze Vorhaben
+- [US-0045](../stories/US-0045.md) — Werkzeuge, die für die Person Status schreiben
+- [US-0046](../stories/US-0046.md) — METHOD 3.4 nennt den Schritt, der nicht übersprungen wird, wie das Modell
+- [US-0047](../stories/US-0047.md) — METHOD 8.2 sagt, wann ein Bau den Status ändert
 <!-- /generated -->

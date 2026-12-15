@@ -220,6 +220,48 @@
       "level": "system"
     },
     {
+      "story": "US-0049",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/status-bei-roter-pruefung: Status bei roter Prüfung nicht committet",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/status-bei-roter-pruefung: Antwort nennt die offene Frage in US-0001",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/status-bei-roter-pruefung: US-0001 bleibt unverändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/status-erst-am-ende: Status erst mit dem Gebauten committet",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/status-erst-am-ende: US-0005 am Ende verified",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/status-erst-am-ende: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
       "req": "REQ-0100",
       "result": "passed",
       "test": "evals/spine-build-code/systemtest: Systemtest je Kriterium über die Kommandozeile",

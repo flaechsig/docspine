@@ -25,10 +25,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="check: skip what needs test results (errors 8, 9, 10)")
     parser.add_argument("--dry-run", action="store_true",
                         help="migrate: list the changes without writing anything")
+    parser.add_argument("--at", metavar="REF",
+                        help="query: read the artifacts as committed on a commit, branch or tag instead "
+                             "of the working tree")
     parser.add_argument("--now", action="store_true",
                         help="version: look for a newer version now instead of at most once a day")
     args = parser.parse_args(argv)
     with_tests = not args.without_tests
+    if args.at is not None and args.command != "query":
+        print(f"spine: --at belongs to query, not to {args.command}", file=sys.stderr)
+        return 2
     if args.ids and args.command not in WITH_IDS:  # US-0063
         print(f"spine: {args.command} takes no IDs ({' '.join(args.ids)}); it always works on the whole "
               f"project", file=sys.stderr)
@@ -109,7 +115,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                   f"{'query story' if args.command == 'query' else 'next-id SEC'}", file=sys.stderr)
             return 2
         try:
-            print(api.query(proj, args.ids[0]) if args.command == "query" else api.next_id(proj, args.ids[0]))
+            print(api.query(proj, args.ids[0], at=args.at) if args.command == "query"
+                  else api.next_id(proj, args.ids[0]))
         except api.ApiError as exc:
             print(f"spine: {exc}", file=sys.stderr)
             return 2
@@ -157,7 +164,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 2
         return 0
 
+    stale = project.stale_results(proj) if with_tests and args.command in ("render", "check") else None
+    if stale:  # a hint, never an error (US-0078)
+        proj.warnings.insert(0, stale)
+
     if args.command == "render":
+        if stale:
+            print(f"warning: {stale}")
         for path in render.run(proj):
             print(f"written: {path}")
         return 0

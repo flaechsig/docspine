@@ -6,7 +6,7 @@ import contextlib
 import io
 import json
 
-from support import STORY, ProjectTest, req
+from support import STORY, ProjectTest, criterion, replace, req
 
 from docspine.__main__ import main
 from docspine.criteria import fingerprint
@@ -79,3 +79,55 @@ class NextId(CliTest):
         code, _, err = self.cli("next-id", "XYZ")
         self.assertEqual(code, 2)
         self.assertIn("XYZ", err)
+
+
+class QueryAt(CliTest):
+    """query on a committed state, not on the working tree (hub ADR-0051)."""
+
+    def setUp(self):
+        super().setUp()
+        self.commit()
+        # a build in progress: the working tree says verified, the commit still planned
+        self.write({STORY_PATH: replace(STORY, "status: open", "status: verified")})
+
+    def statuses(self, *argv):
+        code, out, err = self.cli("query", "story", *argv)
+        self.assertEqual(code, 0, err)
+        return [(i["id"], i["status"]) for i in json.loads(out)]
+
+    @criterion("US-0076", "AC-1")
+    def test_committed_state_of_a_branch(self):
+        self.assertEqual(self.statuses("--at", "main"), [("US-0001", "open")])
+
+    @criterion("US-0076", "AC-1")
+    def test_commit_and_tag(self):
+        self.run_git("tag", "v1")
+        sha = self.run_git("rev-parse", "HEAD").strip()
+        self.assertEqual(self.statuses("--at", "v1"), [("US-0001", "open")])
+        self.assertEqual(self.statuses("--at", sha), [("US-0001", "open")])
+
+    @criterion("US-0076", "AC-1")
+    def test_criteria_as_committed(self):
+        self.write({STORY_PATH: STORY + "\n## Acceptance criteria\n\n- AC-1: Shows up.\n"})
+        items = json.loads(self.cli("query", "story", "--at", "main")[1])
+        self.assertEqual(items[0]["criteria"], [])
+
+    @criterion("US-0076", "AC-2")
+    def test_without_a_state_the_working_tree(self):
+        self.assertEqual(self.statuses(), [("US-0001", "verified")])
+
+
+@criterion("US-0076", "AC-3")
+class QueryAtUnknownState(CliTest):
+    def test_unknown_state(self):
+        self.commit()
+        code, out, err = self.cli("query", "story", "--at", "no-such-branch")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(out, "")
+        self.assertIn("no-such-branch", err)
+
+    def test_only_for_query(self):
+        self.commit()
+        code, _, err = self.cli("check", "--at", "main")
+        self.assertEqual(code, 2)
+        self.assertIn("--at", err)

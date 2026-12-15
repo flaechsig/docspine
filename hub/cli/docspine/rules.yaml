@@ -365,7 +365,8 @@
     Typical cause: a skill that builds sets a story to `validated`; a person sets it without
     recording the acceptance.
     Remedy: set the status back, let the responsible spoke set it, or record the acceptance by
-    hand in `evidence` and `verification`.
+    hand: `evidence` names the proof of the acceptance (such as a protocol), `verification` how
+    and by whom it was accepted.
 
 - name: model-not-migrated
   number: 32

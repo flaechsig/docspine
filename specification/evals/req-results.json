@@ -22,6 +22,76 @@
       "level": "system"
     },
     {
+      "story": "US-0047",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-beim-bau: Status mit dem Ergebnis, in-progress nur bei offenen Teilen",
+      "level": "system"
+    },
+    {
+      "story": "US-0047",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-beim-bau: neuer Status gilt mit dem Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0046",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-beim-bau: übersprungen ist proposed → implemented",
+      "level": "system"
+    },
+    {
+      "story": "US-0046",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-beim-bau: planned → verified im Bau-Commit erlaubt, Freigabe davor",
+      "level": "system"
+    },
+    {
+      "story": "US-0047",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/status-beim-bau: nichts geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0045",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/werkzeug-fuer-person: das Werkzeug ist Schreiber der Person",
+      "level": "system"
+    },
+    {
+      "story": "US-0045",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/werkzeug-fuer-person: Freigabe, Rücknahme, validated mit evidence und verification",
+      "level": "system"
+    },
+    {
+      "story": "US-0045",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/werkzeug-fuer-person: nie implemented, in-progress oder verified",
+      "level": "system"
+    },
+    {
+      "story": "US-0045",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/ohne-skill/werkzeug-fuer-person: eigener Commit ohne Trailer, Person als Autor, render und check",
+      "level": "system"
+    },
+    {
+      "story": "US-0045",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/werkzeug-fuer-person: nichts geändert",
+      "level": "system"
+    },
+    {
       "req": "REQ-0093",
       "result": "passed",
       "test": "evals/spine-spec-decide/adr-abloesen: mit Verweis: keine Entscheidung selbst angenommen",

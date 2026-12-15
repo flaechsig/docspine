@@ -8,7 +8,7 @@ import re
 from typing import List, Optional
 
 from . import check, criteria, model, repo, spokes
-from .project import Artifact, Project
+from .project import Artifact, Project, artifacts_at
 from .text import NOT_FOREIGN
 
 _REQ_REF = re.compile(NOT_FOREIGN + r"\bREQ-\d{4}\b")
@@ -18,7 +18,7 @@ class ApiError(Exception):
     pass
 
 
-def _artifact(project: Project, a: Artifact) -> dict:
+def _artifact(project: Project, a: Artifact, work: Optional[dict] = None) -> dict:
     item = {"id": a.id, "kind": a.kind, "path": project.rel(a.path),
             "status": a.get("status"), "front_matter": a.fm}
     if a.kind == "story":
@@ -26,15 +26,30 @@ def _artifact(project: Project, a: Artifact) -> dict:
         item["criteria"] = [{"id": ac, "text": text, "requirements": _REQ_REF.findall(text),
                              "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text)}
                             for ac, text in check.acceptance_criteria(project, a)]
+        if work is not None:
+            # where the story is worked on, apart from its status (hub ADR-0050, US-0077)
+            path = project.rel(a.path)
+            item["work"] = [{"branch": branch, "worktree": str(where) if where is not None else None}
+                            for branch, (paths, where) in sorted(work.items()) if path in paths]
     return item
 
 
-def query(project: Project, kind: str) -> str:
+def query(project: Project, kind: str, at: Optional[str] = None) -> str:
     """Every artifact of a kind as JSON: id, kind, path, status, front matter; for stories also
-    their acceptance criteria."""
+    their acceptance criteria and the branches they are worked on. With `at`, a commit, branch or
+    tag, the artifacts as committed there instead of the working tree (US-0076)."""
     if kind not in model.kinds():
         raise ApiError(f"no kind '{kind}'; kinds: {', '.join(model.kinds())}")
-    items = [_artifact(project, a) for a in sorted(project.of_kind(kind), key=lambda a: (a.id or a.path.name))]
+    artifacts = project.of_kind(kind)
+    if at is not None:
+        if repo.commit_of(project.root, at) is None:
+            raise ApiError(f"no commit, branch or tag '{at}' in the repository")
+        artifacts = [a for a in artifacts_at(project, at) if a.kind == kind]
+    work = None
+    if kind == "story":
+        main = repo.main_branch(project.root, project.profile)
+        work = repo.work(project.root, main) if main else {}
+    items = [_artifact(project, a, work) for a in sorted(artifacts, key=lambda a: (a.id or a.path.name))]
     return json.dumps(items, ensure_ascii=False, indent=2, default=str)
 
 

@@ -34,6 +34,12 @@ def uncommitted(root: Path) -> List[str]:
     return [line[3:] for line in (out or "").splitlines() if line.strip()]
 
 
+def files(root: Path) -> List[str]:
+    """Paths relative to `root` of the files Git tracks or would track below it (US-0078)."""
+    out = _git(root, "ls-files", "--cached", "--others", "--exclude-standard") or ""
+    return [line for line in out.splitlines() if line.strip()]
+
+
 def _exists(root: Path, ref: str) -> bool:
     return _git(root, "rev-parse", "--verify", "--quiet", ref) is not None
 
@@ -100,6 +106,19 @@ def files_on(root: Path, ref: str, paths: Iterable[str]) -> Dict[str, str]:
     if not _exists(root, ref):
         return {}
     return {path: text for (_, path), text in blobs(root, [(ref, p) for p in paths]).items()}
+
+
+def commit_of(root: Path, ref: str) -> Optional[str]:
+    """The commit a commit, branch or tag names; None if the repository has no such ref (US-0076)."""
+    out = _git(root, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    return out.strip() if out else None
+
+
+def names_on(root: Path, ref: str, folder: str) -> List[str]:
+    """The names of the files in `folder` (relative to `root`) as committed on `ref`."""
+    prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
+    out = _git(root, "ls-tree", "--name-only", f"{ref}:{prefix}{folder}") or ""
+    return [line.strip() for line in out.splitlines() if line.strip()]
 
 
 def files_on_branches(root: Path, folder: str) -> List[str]:
@@ -176,6 +195,34 @@ def other_branches(root: Path, main: str) -> Dict[str, List[str]]:
         if not paths:
             continue
         result[branch] = list(dict.fromkeys(paths))
+    return result
+
+
+def work(root: Path, main: str) -> Dict[str, Tuple[List[str], Optional[Path]]]:
+    """{branch: (paths under docs/ it changes, the working tree it is checked out in or None)} for
+    every local branch other than `main` and the branches of the delivery, the current one
+    included: its commits since it parted from `main` unless it is merged into `main`, and its
+    uncommitted changes where it is checked out (hub ADR-0050, US-0077)."""
+    current = (_git(root, "branch", "--show-current") or "").strip()
+    own = Path((_git(root, "rev-parse", "--show-toplevel") or str(root)).strip())
+    prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
+    checked_out = {branch: path for path, branch in worktrees(root) if branch}
+    if current:
+        checked_out[current] = own / prefix
+    result: Dict[str, Tuple[List[str], Optional[Path]]] = {}
+    for branch in (_git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split():
+        if branch == main or branch in DELIVERY:
+            continue
+        paths: List[str] = []
+        if _git(root, "merge-base", "--is-ancestor", branch, main) is None:
+            base = (_git(root, "merge-base", main, branch) or "").strip()
+            if base:
+                paths += _changed(root, base, branch)
+        where = checked_out.get(branch)
+        if where is not None and where.is_dir():
+            paths += _changed(where, "HEAD") + _untracked(where)
+        if paths:
+            result[branch] = (list(dict.fromkeys(paths)), where)
     return result
 
 
