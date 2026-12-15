@@ -1,4 +1,4 @@
-<!-- spine 0.44 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.45 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -278,12 +278,23 @@ requirements: [REQ-NNNN]      # each must exist; [] is allowed
 status: open
 evidence: []                  # optional: paths that prove the story
 addresses: [SEC-NNNN]         # optional: risks and debts it is needed to close
+depends_on: [US-NNNN]         # optional: stories it cannot be built without
 superseded_by: ADR-NNNN       # only with superseded or retired
 ---
 ```
 
 Body: `As <role> I want <goal> so that <benefit>.`, then why, then acceptance criteria in
 the users' terms. A story contains no decisions (those are ADRs).
+
+**Prerequisites.** `depends_on` names the stories this story cannot be built without, by their
+subject matter, also in a neighbour (`<neighbour>:US-NNNN`, section 4) (ADR-0053). It is not for
+stories that only change the same files; that shows in Git (`work`, section 11). The dependency
+belongs to the story: if only one criterion waits, split the story. A story that names itself or
+closes a cycle is an error (`dependency-cycle`). A story may be released while a prerequisite is
+not yet built, to plan ahead; `check` then prints a hint, not an error: `prerequisite-open` when the
+story is `planned` or further and a prerequisite is neither `verified` nor `validated`,
+`prerequisite-gone` when a prerequisite is `superseded` or `retired`. The overview shows what a
+story that is not yet verified waits for.
 
 **Acceptance criteria.** A story may state its acceptance criteria under the heading
 `## Acceptance criteria` (in the project language, section 12). An acceptance criterion is a
@@ -651,6 +662,7 @@ Relations are stated **only in the front matter, in one direction**:
 | Story | `epic` | Epic |
 | Story | `requirements` | Requirements |
 | Story | `addresses` | Risks and debts |
+| Story | `depends_on` | Stories it cannot be built without |
 | Runtime scenario | `stories` | Stories |
 | Requirement | `decisions` | ADRs |
 | Requirement, ADR | `experiments` | Experiments |
@@ -692,8 +704,8 @@ Hand-written back references (for example "part of US-0042") must not be written
 
 **References to a neighbour.** A reference of the form `<neighbour>:<ID>`, such as
 `acceptance:US-0012`, names an artifact of a neighbour the profile names under `neighbours`
-(section 2.3). It is permitted in the fields `epic`, `requirements`, `decisions`, `supersedes`
-and `superseded_by` and in the text of a document. The checker resolves it in the neighbour,
+(section 2.3). It is permitted in the fields `epic`, `requirements`, `decisions`, `depends_on`,
+`supersedes` and `superseded_by` and in the text of a document. The checker resolves it in the neighbour,
 loaded without its test results, and reports `unknown-reference` if the profile does not name
 the neighbour, its folder holds no spine project, or the ID does not exist there; the rules
 that read the artifact behind a reference apply to it as to a local one. In particular,
@@ -892,7 +904,10 @@ The checker is a command-line tool that runs without a build system, as
   ID but is not read as one (section 8.1), where skills of spine are set up, an
   `AGENTS.md` without the region `skills`, and an artifact changed on the current branch that
   is also changed on another local branch not yet merged into the main branch, with the working
-  tree that branch is checked out in (parallel sessions, METHOD 2.7). When every test result
+  tree that branch is checked out in (parallel sessions, METHOD 2.7); a story that waits on a
+  prerequisite (section 3.3). A warning about a prerequisite starts with its fixed key,
+  `prerequisite-open` or `prerequisite-gone`, so that a tool can tell it apart without reading the
+  text. When every test result
   is older than the file changed last in the working tree outside `docs/`, `.spine/` and the
   results themselves, as after switching to another branch, `check` and `render` both say so,
   with both times and that file: run the tests again before trusting the column gate.
@@ -910,7 +925,10 @@ The checker is a command-line tool that runs without a build system, as
   `name` (its name names the story), `code` (it adds a line that names the story or one of its
   requirements); section 3.3; the branches `dist` and `public` of the delivery are left out. `by`
   does not tell building from specifying by itself: a branch `spec/us-0012-…` has `name` too. A
-  tool that needs the difference looks at `code` or at the prefix of the branches it creates. With `--at`, a
+  tool that needs the difference looks at `code` or at the prefix of the branches it creates.
+  For stories also `depends_on`, each prerequisite as `{id, status}` (`status` is null if it cannot
+  be read), and `waiting`, true if a prerequisite is neither `verified` nor `validated` or cannot
+  be read (section 3.3); with `--at`, on the same ref, a neighbour's from its working tree. With `--at`, a
   commit, branch or tag, it reads the artifacts as committed there instead of the working tree.
   Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
 - `next-id <prefix>` — prints the next free ID of a prefix, counting IDs reserved on local
@@ -1029,6 +1047,7 @@ number as its short form (ADR-0035). A finding names both:
 | 36 | `manual-below-acceptance` | a test result with `execution: manual` at a level other than `acceptance`, or without a level |
 | 37 | `decision-reset-while-referred` | since the main branch, an ADR was set back from `accepted` to `proposed` and is still `proposed`, but a requirement names it in `decisions`, an artifact in `superseded_by`, or an artifact other than a proposed ADR in `supersedes` |
 | 38 | `correction-not-noted` | since the main branch, an ADR was set back from `accepted` to `proposed` and its text changed, but its consequences name no new correction with its date |
+| 39 | `dependency-cycle` | a story names itself in `depends_on`, or the stories in `depends_on` form a cycle |
 
 **Generated views:**
 

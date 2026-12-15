@@ -58,6 +58,11 @@ describes the procedure. Talk to the person in the project language (`language` 
   versions stays valid). If the story asked for is `open`, or a requirement is `proposed`, do
   not build it: say that it needs to be released first, which
   is `spine-spec-require` (release). Ask, do not assume.
+- **Prerequisites first.** If the story names stories in `depends_on` (STANDARD 3.3), look
+  up their status (`query story`: `depends_on`, `waiting`). If one is neither `verified` nor
+  `validated`, say so before you build: name it and its status, and that this story builds on
+  it. Do not build until the person says, for this prerequisite, to build anyway; never assume
+  that answer, not even where approvals are otherwise given: without it, stop and hand back.
 - **The release is a commit of its own.** If the person releases during this run, the
   release is committed on its own, on the work branch, before you write any code (METHOD
   3.4), e.g. `spec: US-NNNN zum Bau freigegeben`, **without** the trailer `Spoke:
