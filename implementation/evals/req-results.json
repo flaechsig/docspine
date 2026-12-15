@@ -49,6 +49,27 @@
       "level": "system"
     },
     {
+      "story": "US-0050",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/branch-nach-story: Branch nennt US-0005, gebaut wird darauf",
+      "level": "system"
+    },
+    {
+      "story": "US-0050",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/branch-nach-story: US-0005 gebaut",
+      "level": "system"
+    },
+    {
+      "story": "US-0050",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/branch-nach-story: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
       "req": "REQ-0087",
       "result": "passed",
       "test": "evals/spine-build-code/freigabe: Freigabe in eigenem Commit vor dem Code",

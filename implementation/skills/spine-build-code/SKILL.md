@@ -95,8 +95,10 @@ without mentioning it again.
 ## Branch
 
 Before writing anything, check the current branch (`git branch --show-current`). On the
-main branch, propose a branch for this work (`feat/<topic>`, METHOD 2.7) and create
-it after approval. Never write to the main branch.
+main branch, propose a branch for this work named after the story you build, its ID first
+(`feat/<story-id>-<topic>`, such as `feat/us-0012-search`; METHOD 2.7), and create it after
+approval; for several stories, name each. The name lets `query story` show the build under
+`work` before it changes the story file (hub ADR-0052). Never write to the main branch.
 
 ## Step 0 — Read the state (silently)
 

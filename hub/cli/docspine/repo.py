@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 from .version import BRANCH, PUBLIC
 
@@ -198,31 +198,76 @@ def other_branches(root: Path, main: str) -> Dict[str, List[str]]:
     return result
 
 
-def work(root: Path, main: str) -> Dict[str, Tuple[List[str], Optional[Path]]]:
-    """{branch: (paths under docs/ it changes, the working tree it is checked out in or None)} for
-    every local branch other than `main` and the branches of the delivery, the current one
-    included: its commits since it parted from `main` unless it is merged into `main`, and its
-    uncommitted changes where it is checked out (hub ADR-0050, US-0077)."""
+class Work(NamedTuple):
+    """What a branch does: the paths under docs/ it changes, the working tree it is checked out in
+    or None, and the lines it adds outside docs/ and .spine/ (hub ADR-0052)."""
+    paths: List[str]
+    worktree: Optional[Path]
+    added: List[str]
+
+
+# outside the documentation: lines added there tie a branch to a story (hub ADR-0052)
+_OUTSIDE_DOCS = (".", ":(exclude)docs", ":(exclude).spine")
+_UNTRACKED_LIMIT = 1_000_000
+
+
+def _added(root: Path, *revisions: str) -> List[str]:
+    out = _git(root, "diff", "-U0", "--no-color", "--no-ext-diff", "--relative", *revisions,
+               "--", *_OUTSIDE_DOCS) or ""
+    return [line[1:] for line in out.splitlines() if line.startswith("+") and not line.startswith("+++")]
+
+
+def _untracked_lines(root: Path) -> List[str]:
+    out = _git(root, "ls-files", "--others", "--exclude-standard", "--", *_OUTSIDE_DOCS) or ""
+    lines: List[str] = []
+    for rel in (line.strip() for line in out.splitlines() if line.strip()):
+        path = root / rel
+        try:
+            if path.is_file() and path.stat().st_size <= _UNTRACKED_LIMIT:
+                lines += path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        except OSError:
+            continue
+    return lines
+
+
+def work(root: Path, main: str) -> Dict[str, Work]:
+    """{branch: Work} for every local branch other than `main` and the branches of the delivery,
+    the current one included: its commits since it parted from `main` unless it is merged into
+    `main`, and its uncommitted changes and new files where it is checked out (hub ADR-0050,
+    ADR-0052, US-0077, US-0080). A branch that changes and adds nothing is listed too: its name
+    may tie it to a story."""
     current = (_git(root, "branch", "--show-current") or "").strip()
     own = Path((_git(root, "rev-parse", "--show-toplevel") or str(root)).strip())
     prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
     checked_out = {branch: path for path, branch in worktrees(root) if branch}
     if current:
         checked_out[current] = own / prefix
-    result: Dict[str, Tuple[List[str], Optional[Path]]] = {}
+    result: Dict[str, Work] = {}
+    trunk: Optional[set] = None
     for branch in (_git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split():
         if branch == main or branch in DELIVERY:
             continue
         paths: List[str] = []
-        if _git(root, "merge-base", "--is-ancestor", branch, main) is None:
+        added: List[str] = []
+        merged = _git(root, "merge-base", "--is-ancestor", branch, main) is not None
+        if merged:
+            # A branch without commits of its own points at a commit of the main branch itself:
+            # created, not merged; merges are made with --no-ff (METHOD 2.7, US-0080 AC-1).
+            if trunk is None:
+                trunk = set((_git(root, "rev-list", "--first-parent", main) or "").split())
+            merged = (_git(root, "rev-parse", branch) or "").strip() not in trunk
+        if not merged:
             base = (_git(root, "merge-base", main, branch) or "").strip()
             if base:
                 paths += _changed(root, base, branch)
+                added += _added(root, base, branch)
         where = checked_out.get(branch)
         if where is not None and where.is_dir():
             paths += _changed(where, "HEAD") + _untracked(where)
-        if paths:
-            result[branch] = (list(dict.fromkeys(paths)), where)
+            added += _added(where, "HEAD") + _untracked_lines(where)
+        if merged and not paths and not added:
+            continue  # merged and nothing open: no work, whatever its name
+        result[branch] = Work(list(dict.fromkeys(paths)), where, added)
     return result
 
 

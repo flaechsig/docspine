@@ -257,3 +257,100 @@ class WorkOnStories(ParallelTest):
         self.change(other, text="\nBuilding.\n")
         items = json.loads(self.cli("query", "story")[1])
         self.assertEqual([(i["id"], i["status"]) for i in items], [("US-0001", "open"), ("US-0002", "open")])
+
+
+STORY_WITH_CRITERIA = STORY + "\n## Acceptance criteria\n\n- AC-1: Shows up (REQ-0001).\n"
+TEST_PATH = "tests/test_story.py"
+
+
+class WorkBeforeTheStoryFile(ParallelTest):
+    """A build shows under work before it changes the story file: by the name of its branch or by
+    the lines it adds outside docs/ (hub ADR-0052, US-0080)."""
+
+    def setUp(self):
+        super().setUp()
+        self.commit({STORY_PATH: STORY_WITH_CRITERIA, STORY_2_PATH: STORY_2,
+                     TEST_PATH: "def test_other():\n    pass\n"})
+
+    work = WorkOnStories.work
+
+    def add_line(self, where: Path, line: str, rel: str = TEST_PATH) -> None:
+        path = where / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        old = path.read_text(encoding="utf-8") if path.exists() else ""
+        path.write_text(old + line + "\n", encoding="utf-8")
+
+    @criterion("US-0080", "AC-1")
+    def test_name_of_a_new_branch(self):
+        other = self.worktree("feat/us-0001-search")
+        self.assertEqual(self.work(), {"US-0001": [{"branch": "feat/us-0001-search", "worktree": str(other)}],
+                                       "US-0002": []})
+
+    @criterion("US-0080", "AC-1")
+    def test_name_with_underscore_and_not_checked_out(self):
+        self.run_git("branch", "feat/US_0002")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": [{"branch": "feat/US_0002", "worktree": None}]})
+
+    @criterion("US-0080", "AC-1")
+    def test_name_names_the_id_as_a_word_of_its_own(self):
+        for name in ("feat/us-00011", "feat/us-00010", "feat/xus-0001", "feat/us0001"):
+            self.run_git("branch", name)
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+    @criterion("US-0080", "AC-1")
+    def test_merged_branch_with_the_name_is_no_work(self):
+        self.run_git("switch", "-q", "-c", "feat/us-0001")
+        self.add_line(self.root, "x = 1", "src/x.py")
+        self.run_git("add", "-A")
+        self.run_git("commit", "-q", "-m", "build")
+        self.run_git("switch", "-q", "main")
+        self.run_git("merge", "-q", "--no-ff", "-m", "merge", "feat/us-0001")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+    @criterion("US-0080", "AC-2")
+    def test_committed_line_names_the_story(self):
+        other = self.worktree("feat/search")
+        self.add_line(other, "def test_us_0002_ac1_finds():")
+        self.git_in(other, "commit", "-q", "-am", "test")
+        self.assertEqual(self.work()["US-0002"], [{"branch": "feat/search", "worktree": str(other)}])
+        self.assertEqual(self.work()["US-0001"], [])
+
+    @criterion("US-0080", "AC-2")
+    def test_committed_line_names_a_requirement_of_a_criterion(self):
+        self.run_git("switch", "-q", "-c", "feat/search")
+        self.add_line(self.root, "# REQ-0001: shows up", "src/search.py")
+        self.run_git("add", "-A")
+        self.run_git("commit", "-q", "-m", "code")
+        self.run_git("switch", "-q", "main")
+        self.assertEqual(self.work(), {"US-0001": [{"branch": "feat/search", "worktree": None}], "US-0002": []})
+
+    @criterion("US-0080", "AC-3")
+    def test_uncommitted_line(self):
+        other = self.worktree("feat/search")
+        self.add_line(other, '@DisplayName("US-0001 AC-1: shows up")')
+        self.assertEqual(self.work()["US-0001"], [{"branch": "feat/search", "worktree": str(other)}])
+
+    @criterion("US-0080", "AC-3")
+    def test_line_in_a_new_file(self):
+        other = self.worktree("feat/search")
+        self.add_line(other, "def test_REQ_0001_shows_up():", "tests/test_new.py")
+        self.assertEqual(self.work()["US-0001"], [{"branch": "feat/search", "worktree": str(other)}])
+
+    @criterion("US-0080", "AC-4")
+    def test_lines_already_on_the_main_branch(self):
+        self.commit({TEST_PATH: "def test_us_0001_ac1():\n    pass\n"})
+        other = self.worktree("feat/other")
+        self.add_line(other, "def test_more():")
+        self.git_in(other, "commit", "-q", "-am", "test")
+        self.add_line(other, "    pass")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})
+
+    @criterion("US-0080", "AC-4")
+    def test_lines_under_docs_and_spine(self):
+        other = self.worktree("feat/other")
+        self.add_line(other, "See US-0001 and REQ-0001.", "docs/notes.md")
+        self.add_line(other, "US-0001", ".spine/notes.txt")
+        self.git_in(other, "add", "-A")
+        self.git_in(other, "commit", "-q", "-m", "notes")
+        self.add_line(other, "REQ-0001", "docs/more.md")
+        self.assertEqual(self.work(), {"US-0001": [], "US-0002": []})

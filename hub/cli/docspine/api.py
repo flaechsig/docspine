@@ -27,11 +27,31 @@ def _artifact(project: Project, a: Artifact, work: Optional[dict] = None) -> dic
                              "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text)}
                             for ac, text in check.acceptance_criteria(project, a)]
         if work is not None:
-            # where the story is worked on, apart from its status (hub ADR-0050, US-0077)
+            # where the story is worked on, apart from its status (hub ADR-0050, US-0077, US-0080)
             path = project.rel(a.path)
-            item["work"] = [{"branch": branch, "worktree": str(where) if where is not None else None}
-                            for branch, (paths, where) in sorted(work.items()) if path in paths]
+            story = _id_pattern(a.id) if a.id else None
+            reqs = [_id_pattern(r) for c in item["criteria"] for r in c["requirements"]]
+            item["work"] = [{"branch": branch, "worktree": str(w.worktree) if w.worktree is not None else None}
+                            for branch, w in sorted(work.items())
+                            if path in w.paths or _belongs(branch, w.added, story, reqs)]
     return item
+
+
+def _id_pattern(artifact_id: str) -> re.Pattern:
+    """An ID as its own word, with hyphen or underscore, in any case: US-0005 finds us_0005 but
+    neither US-00051 nor XUS-0005 (hub ADR-0052, STANDARD 8.1)."""
+    prefix, sep, number = artifact_id.rpartition("-")
+    body = re.escape(prefix) + r"[-_]" + re.escape(number) if sep else re.escape(artifact_id)
+    return re.compile(r"(?<![A-Za-z0-9])" + body + r"(?![0-9])", re.IGNORECASE)
+
+
+def _belongs(branch: str, added: List[str], story: Optional[re.Pattern], reqs: List[re.Pattern]) -> bool:
+    """Whether a branch belongs to a story by its name or by a line it adds that names the story
+    or a requirement one of its criteria names (hub ADR-0052)."""
+    if story is not None and story.search(branch):
+        return True
+    patterns = ([story] if story is not None else []) + reqs
+    return any(p.search(line) for line in added for p in patterns)
 
 
 def query(project: Project, kind: str, at: Optional[str] = None) -> str:
