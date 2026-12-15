@@ -4,6 +4,31 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.42
+
+- **The status records the result, not the work** (hub ADR-0050, US-0075; specification US-0047;
+  implementation US-0049). STANDARD 3.3 says so: `in-progress` still means "core built, parts
+  open", and a build never sets it when it begins; a story stays `planned` while it is built.
+  That a story is being worked on follows from Git: `query story` now names under `work` the local
+  branches not yet merged into the main branch that change the story, each with its working tree
+  (US-0077). Tools such as a board show that apart from the status.
+- **A status counts with its commit** (hub ADR-0051, US-0075, US-0076). What stands uncommitted in
+  a working tree is a draft. `query <kind> --at <ref>` reads the artifacts as committed on a
+  commit, branch or tag, so that a tool need not read the working tree of a running session.
+  `spine-build-code` says in step 4 that its status change counts only with the commit in step 6.
+- **A tool that writes for the person** (specification ADR-0038, US-0045). METHOD 3.4 says what a
+  tool may write on a click of the person (the release, taking it back, `validated` by hand with
+  `evidence` and `verification`, decisions a spoke puts to the person) and in what form: a commit
+  of its own, without the trailer `Spoke:`. It never writes `implemented`, `in-progress` or
+  `verified`. The message of `reserved-status` (error 31) and `explain` say what `evidence` and
+  `verification` must hold (US-0079).
+- **Release and build** (specification US-0046). METHOD 3.4 no longer says that a story from
+  `planned` to `verified` in one change skips a step: a build commit may do that; the release is
+  a commit of its own before it.
+- **Stale test results** (US-0078). When every test result is older than the file changed last
+  outside `docs/` and `.spine/`, as after switching branches, `check` and `render` print a hint
+  with both times: run the tests again before trusting the column gate and errors 8, 9 and 34.
+
 ## 0.41
 
 - **Installed from flaechsig/docspine** (US-0074, ADR-0049, REQ-0174). Installation, update and

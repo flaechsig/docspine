@@ -75,9 +75,27 @@ decisions) writes no code. Building works only on released stories and requireme
 lets a project specify completely before building, or release and build each story right
 away.
 
-**The release is a change of its own.** It is committed before any code of the story; a
-single change that moves a requirement from `proposed` to `implemented`, or a story from
-`planned` to `verified`, skips a step and the check reports it (`status-transition`).
+**The release is a change of its own.** It is committed before any code of the story, never
+in the same commit as the build. A single change that moves a requirement from `proposed` to
+`implemented` skips a step, and the check reports it (`status-transition`). A build commit may
+move a story from `planned` to `verified`: the release came before it in a commit of its own.
+
+**A tool that writes for the person.** A tool that writes a decision of the person on an action
+of the person, such as a click on a board, is the person's scribe; its commit counts as the
+person's decision, not as the work of a spoke (ADR-0038). It writes only what the person may decide:
+
+- the release for building: the story from `open` to `planned`, and with it the requirements its
+  acceptance criteria name from `proposed` to `planned`, or a requirement without a criterion on
+  its own;
+- taking the release back (`planned` to `open` or `proposed`) while nothing is built;
+- `validated` as an acceptance by hand, only together with `evidence`, the proof of the
+  acceptance, and `verification`, how and by whom it was accepted (STANDARD 3.3);
+- other decisions that a spoke puts to the person, such as accepting an ADR.
+
+It does not write what a build or a check proves: `implemented`, `in-progress` and `verified`.
+Each decision is a commit of its own, without the trailer `Spoke:`, with the person as author,
+after `render` and with `check` reporting `OK`; the message says what was decided, such as
+`spec: US-NNNN released for building`.
 
 **Granularity.** The acceptance criterion is the unit that is tested (STANDARD 3.3). A
 requirement only refines a criterion: it adds a test condition the criterion does not
@@ -110,11 +128,19 @@ large feature can be entirely local.
 
 ### 8.2 Status change
 
+A build changes the status with its result, not when it begins: the status records what is
+built and proven, not that someone is working on it (STANDARD 3.3, hub ADR-0050). While the build
+runs, the story stays `planned`.
+
 When a requirement passes: set `status: implemented` and add the implementation paths
 to `evidence` (section 3.4). In the same change, set the story to `verified` once all its
 requirements are `implemented` and every acceptance criterion is proven in the gate (by a
 test of its own or by the requirements it names), otherwise to `in-progress` if it is still
-`open` or `planned`. Statement, rationale and title stay unchanged.
+`open` or `planned`: `in-progress` only when parts are still open after the build. Statement,
+rationale and title stay unchanged.
+
+The new status counts with the commit of the build, not before (STANDARD 3.3, hub ADR-0051).
+Until then it is a draft in the working tree; if the build or the check fails, set it back.
 
 Without test results, `evidence` and `verification` together prove the requirement, and
 `confidence` is set by hand.

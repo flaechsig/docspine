@@ -1,4 +1,4 @@
-<!-- spine 0.41 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.42 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -372,6 +372,18 @@ A story without the section stays valid.
 
 A story without requirements is allowed. It is proven through its acceptance criteria, each
 by a test of its own (section 8.1), or, without criteria, through `evidence`.
+
+**What the status records.** The status of a story or a requirement records what is built and
+proven, not whether someone is working on it (ADR-0050). `in-progress` means that the core is
+built and parts are open: a build sets it when parts are still open after it, never when it
+begins. That a story is being worked on follows from Git: a local branch not yet merged into the
+main branch, or a working tree, that changes its file. `query story` names them for every story
+(section 11); a tool shows them apart from the status.
+
+**A status counts with its commit.** What stands in a working tree and is not yet committed is a
+draft of whoever works there; for everyone else the committed state counts (ADR-0051). A tool
+reads the committed state, not the working tree of another session: `query <kind> --at <ref>`
+(section 11).
 
 The derived status of an epic: `verified` if all its stories are `verified` or `validated`, `open`
 if none has started, otherwise `in-progress`. Stories with `superseded` or `retired`
@@ -873,17 +885,23 @@ The checker is a command-line tool that runs without a build system, as
   ID but is not read as one (section 8.1), where skills of spine are set up, an
   `AGENTS.md` without the region `skills`, and an artifact changed on the current branch that
   is also changed on another local branch not yet merged into the main branch, with the working
-  tree that branch is checked out in (parallel sessions, METHOD 2.7).
+  tree that branch is checked out in (parallel sessions, METHOD 2.7). When every test result
+  is older than the file changed last in the working tree outside `docs/`, `.spine/` and the
+  results themselves, as after switching to another branch, `check` and `render` both say so,
+  with both times and that file: run the tests again before trusting the column gate.
 - `render` — writes generated regions and views.
 - `proof <story>` — lists for every acceptance criterion of the story the test results that
   count for it in the gate, its own and those of the requirements it names, with result,
   level and report; for a criterion without any it names the forms a test name must take.
 - `explain <name or number>` — prints what a rule means, why it exists, its typical cause
   and how to fix it.
-- `query <kind>` — prints every artifact of a kind as JSON: ID, path, status and front matter,
-  for stories also their acceptance criteria with the fingerprint of their text
-  (`criterion_hash`, section 3.3). Spokes read the documentation this way instead
-  of parsing it (ADR-0034).
+- `query <kind> [--at <ref>]` — prints every artifact of a kind as JSON: ID, path, status and
+  front matter, for stories also their acceptance criteria with the fingerprint of their text
+  (`criterion_hash`, section 3.3) and under `work` the local branches not yet merged into the
+  main branch that change the story, each with the working tree it is checked out in, or none
+  (section 3.3; the branches `dist` and `public` of the delivery are left out). With `--at`, a
+  commit, branch or tag, it reads the artifacts as committed there instead of the working tree.
+  Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
 - `next-id <prefix>` — prints the next free ID of a prefix, counting IDs reserved on local
   branches and files in other working trees of the repository, committed or not (METHOD 2.7).
   Spokes and skills number their artifacts this way.
