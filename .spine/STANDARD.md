@@ -1,4 +1,4 @@
-<!-- spine 0.46 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.47 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -341,7 +341,9 @@ result failed. A result without `criterion_hash` counts as before. A `validated`
 a criterion is `validated-without-acceptance` (error 26). `render` writes both into the columns **Gate** and,
 in projects with acceptance (the spoke installed, or a result at level `acceptance`),
 **Acceptance**; it changes no other cell, and without test results it leaves the cells as
-they are. The cell in **Acceptance** also names, as a word, how the results behind it came
+they are. Results older than the working tree (section 11) count as none: `render` leaves the
+cells and the reached level as they are until the tests run again. A criterion that fresh
+results say nothing about shows no test. The cell in **Acceptance** also names, as a word, how the results behind it came
 about (`execution`, section 8.1): `✅ proven · manual`, `· automated` or `· manual +
 automated`; when red, the kind that is red. It links the protocol of the result that decides
 the cell: a red one, otherwise the newest manual verdict, otherwise the newest automated run.
@@ -910,8 +912,12 @@ The checker is a command-line tool that runs without a build system, as
   text. When every test result
   is older than the file changed last in the working tree outside `docs/`, `.spine/` and the
   results themselves, as after switching to another branch, `check` and `render` both say so,
-  with both times and that file: run the tests again before trusting the column gate.
+  with both times and that file: run the tests again before trusting the column gate. Until then
+  `render` leaves the columns **Gate** and **Acceptance** and the reached level as they are.
 - `render` — writes generated regions and views.
+- `render --without-tests` — the same, but reads no test results: it leaves the columns
+  **Gate** and **Acceptance** and the reached level as they are, whatever results, fresh or old,
+  lie in the folder. For tools that change a status without running the tests.
 - `proof <story>` — lists for every acceptance criterion of the story the test results that
   count for it in the gate, its own and those of the requirements it names, with result,
   level and report; for a criterion without any it names the forms a test name must take.

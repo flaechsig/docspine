@@ -4,6 +4,15 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.47
+
+- **`render` keeps the gate on stale results** (hub US-0083, after a report on 0.46). When every
+  test result is older than the working tree, `render` leaves the columns Gate and Acceptance and
+  the reached level as they are, as without results, and the hint says so; before, a `render` in a
+  folder with old results wrote proven cells down again. `render --without-tests` is now
+  documented: it reads no results and leaves those cells as they are, whatever lies in the
+  folder. Use it in tools that change a status without running the tests.
+
 ## 0.46
 
 - **Prerequisites when specifying and releasing** (specification US-0048). `spine-spec-require`
