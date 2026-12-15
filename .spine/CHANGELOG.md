@@ -4,6 +4,13 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.46
+
+- **Prerequisites when specifying and releasing** (specification US-0048). `spine-spec-require`
+  asks whether a new story builds on another one and names it in `depends_on`; when it releases a
+  story whose prerequisite is not yet built, it releases it all the same and says which
+  prerequisite is missing and its status.
+
 ## 0.45
 
 - **A story names its prerequisites** (hub ADR-0053, US-0082; implementation US-0051). The new
