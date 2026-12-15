@@ -18,10 +18,14 @@ class ApiError(Exception):
     pass
 
 
-def _artifact(project: Project, a: Artifact, work: Optional[dict] = None) -> dict:
+def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, stories: Optional[dict] = None) -> dict:
     item = {"id": a.id, "kind": a.kind, "path": project.rel(a.path),
             "status": a.get("status"), "front_matter": a.fm}
     if a.kind == "story":
+        # the stories it cannot be built without, with their status, on the same state (ADR-0053)
+        prereqs = check.prerequisites(project, a, stories)
+        item["depends_on"] = [{"id": ref, "status": status} for ref, status in prereqs]
+        item["waiting"] = bool(check.waiting_on(prereqs))
         # criterion_hash: the fingerprint a verdict of the acceptance carries (US-0045)
         item["criteria"] = [{"id": ac, "text": text, "requirements": _REQ_REF.findall(text),
                              "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text)}
@@ -86,7 +90,8 @@ def query(project: Project, kind: str, at: Optional[str] = None) -> str:
     if kind == "story":
         main = repo.main_branch(project.root, project.profile)
         work = repo.work(project.root, main, _own_text(project.language)) if main else {}
-    items = [_artifact(project, a, work) for a in sorted(artifacts, key=lambda a: (a.id or a.path.name))]
+    stories = {a.id: a for a in artifacts if a.kind == "story" and a.id} if kind == "story" else None
+    items = [_artifact(project, a, work, stories) for a in sorted(artifacts, key=lambda a: (a.id or a.path.name))]
     return json.dumps(items, ensure_ascii=False, indent=2, default=str)
 
 

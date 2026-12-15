@@ -3,7 +3,7 @@
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 4 · ✅ verifiziert 10 · ⛔ abgelöst 1 |
+| Stories | ⚪ offen 4 · ✅ verifiziert 11 · ⛔ abgelöst 1 |
 | Requirements | umgesetzt 20 |
 | [Entscheidungen](../09-decisions/) | angenommen 2 |
 
@@ -28,6 +28,7 @@ Status: 🟡 in Arbeit
 | [US-0048](stories/US-0048.md) | Ein neues Repository anbinden | ⚪ offen · Stufe: ohne Test |
 | [US-0049](stories/US-0049.md) | Der Bau-Skill sagt, wann sein Statuswechsel gilt | ✅ verifiziert |
 | [US-0050](stories/US-0050.md) | Der Bau-Skill nennt seinen Branch nach der Story | ✅ verifiziert |
+| [US-0051](stories/US-0051.md) | Der Bau-Skill sieht nach den Voraussetzungen einer Story | ✅ verifiziert |
 
 ## Offene Fragen
 

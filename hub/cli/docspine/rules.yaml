@@ -470,3 +470,16 @@
     Consequences, or without a date.
     Remedy: add a line under the consequences with the date and content of the correction, in the
     project language (`Corrected on YYYY-MM-DD: …`, German `Korrigiert am YYYY-MM-DD: …`).
+
+- name: dependency-cycle
+  number: 39
+  short: a story names itself in `depends_on`, or the stories in `depends_on` form a cycle
+  long: |
+    Meaning: a story names itself in `depends_on`, or following `depends_on` from a story leads
+    back to it; the message names the stories of the cycle in their order (ADR-0053).
+    Reason: `depends_on` names the stories a story cannot be built without; in a cycle none of
+    them can be built first, and a tool that orders stories by it cannot order them.
+    Typical cause: a dependency noted in both directions; a story split in two, each naming the
+    other.
+    Remedy: decide which story comes first and remove the other reference; if the stories truly
+    need each other, they are one story.

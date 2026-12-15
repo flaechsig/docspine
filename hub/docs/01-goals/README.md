@@ -6,9 +6,9 @@ leisten soll, heruntergebrochen in Epics, Stories und Requirements.
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 66 · ⛔ abgelöst 3 |
+| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 67 · ⛔ abgelöst 3 |
 | Requirements | vorgeschlagen 1 · umgesetzt 144 · abgelöst 23 |
-| [Entscheidungen](../09-decisions/) | angenommen 47 · verworfen 1 · abgelöst 4 |
+| [Entscheidungen](../09-decisions/) | angenommen 48 · verworfen 1 · abgelöst 4 |
 
 ## [E-GENERATOR](epics/E-GENERATOR.md) — Prüfen und Erzeugen per CLI
 
@@ -46,6 +46,7 @@ Status: 🟡 in Arbeit
 | [US-0079](stories/US-0079.md) | Die Meldung zu reserved-status sagt, was eine Abnahme von Hand braucht | ✅ verifiziert |
 | [US-0080](stories/US-0080.md) | query zeigt einen Bau, bevor er die Story-Datei ändert | ✅ verifiziert |
 | [US-0081](stories/US-0081.md) | work trennt echte Arbeit von Lieferung, Erzeugtem und Merge und sagt, weshalb | ✅ verifiziert |
+| [US-0082](stories/US-0082.md) | Eine Story nennt ihre Voraussetzungen | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from urllib.parse import unquote
 
 from . import criteria, diagram, frontmatter, model, modules, neighbours, render, repo, spokes
@@ -28,10 +28,12 @@ def run(project: Project, with_tests: bool = True) -> List[Finding]:
                   acceptance, open_decisions, superseded_decisions, git_repository,
                   status_transitions, validated_acceptance, spoke_models, superseded_references,
                   open_question_done, closed_risk_without_story, spoke_scope, reserved_statuses,
-                  model_version, criteria_proven, manual_execution, neighbour_text, corrected_decisions):
+                  model_version, criteria_proven, manual_execution, neighbour_text, corrected_decisions,
+                  dependency_cycles):
         if not with_tests and check.__name__ in TEST_CHECKS:
             continue
         findings.extend(check(project))
+    project.warnings.extend(prerequisite_hints(project))
     project.warnings.extend(overlaps(project))
     return sorted(findings, key=lambda f: (f.path, f.code, f.message))
 
@@ -189,6 +191,7 @@ def references(project: Project) -> List[Finding]:
             need(a, "epic", epics, "epic", "epic")
             need(a, "requirements", reqs, "requirement", "requirement")
             need(a, "addresses", risks, "risk")
+            need(a, "depends_on", stories, "story", "story")  # ADR-0053
         elif a.kind == "scenario":
             need(a, "stories", stories, "story")
         elif a.kind == "requirement":
@@ -1085,4 +1088,79 @@ def reserved_statuses(project: Project) -> List[Finding]:
                                               f"of the acceptance (such as a protocol) and verification how and by whom "
                                               f"it was accepted"))
             previous = status
+    return out
+
+
+# a prerequisite is done when it is built and proven; started stories wait on the others (ADR-0053)
+DONE = ("verified", "validated")
+GONE = ("superseded", "retired")
+STARTED = ("planned", "in-progress", "verified", "validated")
+
+
+def prerequisites(project: Project, story: Artifact, stories: Optional[dict] = None) -> List[Tuple[str, Optional[str]]]:
+    """(reference, status or None if it cannot be read) of every story in `depends_on`; local ones
+    from `stories` (default: the project's), those of a neighbour from its working tree (ADR-0053)."""
+    stories = project.by_id("story") if stories is None else stories
+    out = []
+    for ref in story.list("depends_on"):
+        ref = str(ref)
+        target = neighbours.lookup(project, ref, "story") if neighbours.split(ref) else stories.get(ref)
+        out.append((ref, str(target.get("status")) if target is not None and target.get("status") else None))
+    return out
+
+
+def waiting_on(prereqs: List[Tuple[str, Optional[str]]]) -> List[str]:
+    """The prerequisites a story waits on: neither verified nor validated, or unreadable."""
+    return [ref for ref, status in prereqs if status not in DONE]
+
+
+def prerequisite_hints(project: Project) -> List[str]:
+    """Hints, not errors, each starting with its fixed key (ADR-0053, US-0082 AC-3, AC-4):
+    prerequisite-open, a started story waits on a story not yet built; prerequisite-gone, a story
+    names a superseded or retired story in depends_on."""
+    hints = []
+    for story in project.of_kind("story"):
+        status = str(story.get("status"))
+        if status in GONE:
+            continue
+        for ref, state in prerequisites(project, story):
+            if state in GONE:
+                hints.append(f"prerequisite-gone: {project.rel(story.path)}: {story.id} depends on {ref}, "
+                             f"which is {state}; update depends_on")
+            elif status in STARTED and state is not None and state not in DONE:
+                hints.append(f"prerequisite-open: {project.rel(story.path)}: {story.id} is {status}, "
+                             f"but its prerequisite {ref} is {state}")
+    return sorted(hints)
+
+
+def dependency_cycles(project: Project) -> List[Finding]:
+    """Error 39: a story names itself in depends_on, or depends_on forms a cycle (ADR-0053).
+    Each cycle is reported once, at the story with the lowest ID, starting there."""
+    stories = project.by_id("story")
+    edges = {sid: [str(r) for r in a.list("depends_on") if str(r) in stories] for sid, a in stories.items()}
+    cycles = set()
+    out = []
+    state = {}  # absent: not seen; 1: on the current path; 2: done. Linear, every edge once.
+    path: List[str] = []
+
+    def visit(node: str) -> None:
+        state[node] = 1
+        path.append(node)
+        for nxt in edges.get(node, []):
+            if state.get(nxt) == 1:
+                cycle = path[path.index(nxt):]
+                start = cycle.index(min(cycle))
+                key = tuple(cycle[start:] + cycle[:start])
+                if key not in cycles:
+                    cycles.add(key)
+                    ring = " → ".join(key + (key[0],))
+                    out.append(_f(project, 39, stories[key[0]], f"depends_on forms a cycle: {ring}"))
+            elif nxt not in state:
+                visit(nxt)
+        path.pop()
+        state[node] = 2
+
+    for sid in sorted(edges):
+        if sid not in state:
+            visit(sid)
     return out

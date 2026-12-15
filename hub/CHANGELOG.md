@@ -4,6 +4,18 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.45
+
+- **A story names its prerequisites** (hub ADR-0053, US-0082; implementation US-0051). The new
+  optional field `depends_on: [US-NNNN]` names the stories a story cannot be built without, also
+  in a neighbour (`<neighbour>:US-NNNN`). `check` reports an unknown story (error 3) and a cycle
+  (new error 39, `dependency-cycle`). A story released while a prerequisite is not yet built gets a
+  hint, never an error, starting with a fixed key: `prerequisite-open`, or `prerequisite-gone` for a
+  prerequisite that is superseded or retired. `query story` gives `depends_on` with the status of
+  each prerequisite and `waiting`, on the same ref with `--at`. The overview shows "waits for".
+  `spine-build-code` says before building when a prerequisite is not yet built and builds only if
+  the person wants it anyway.
+
 ## 0.44
 
 - **`work` without noise, and why a branch counts** (hub US-0081, after a report on 0.43).

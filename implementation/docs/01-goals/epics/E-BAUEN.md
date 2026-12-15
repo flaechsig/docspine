@@ -26,4 +26,5 @@ Beispielfällen. Herausgelöst aus der Speiche doc nach hub ADR-0038 (2026-10-11
 - [US-0048](../stories/US-0048.md) — Ein neues Repository anbinden
 - [US-0049](../stories/US-0049.md) — Der Bau-Skill sagt, wann sein Statuswechsel gilt
 - [US-0050](../stories/US-0050.md) — Der Bau-Skill nennt seinen Branch nach der Story
+- [US-0051](../stories/US-0051.md) — Der Bau-Skill sieht nach den Voraussetzungen einer Story
 <!-- /generated -->

@@ -496,7 +496,14 @@ def story_status(project: Project, story: Artifact) -> str:
         return str(status)
     extra = spokes.shown(project.spokes, "story", story.fm, project.language)
     level = _reached(project, story)
-    return " · ".join([str(status), *extra, *([level] if level else [])])
+    return " · ".join([str(status), *extra, *_waiting(project, story), *([level] if level else [])])
+
+
+def _waiting(project: Project, story: Artifact) -> List[str]:
+    """`waits for: US-0003, US-0004`: the prerequisites not yet verified or validated (ADR-0053)."""
+    from .check import prerequisites, waiting_on  # check imports render
+    refs = waiting_on(prerequisites(project, story))
+    return [f"{texts(project)['waiting']}: {', '.join(refs)}"] if refs else []
 
 
 def _reached(project: Project, story: Artifact) -> Optional[str]:

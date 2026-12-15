@@ -33,7 +33,7 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "crit.proven": "✅ proven", "crit.failed": "❌ failed", "crit.none": "— no test",
         "crit.low.system": "⚠️ no system test", "crit.low.integration": "⚠️ no integration test",
         "crit.low.component": "⚠️ no component test",
-        "reached": "level", "reached.none": "no test", "reached.unleveled": "no level",
+        "waiting": "waits for", "reached": "level", "reached.none": "no test", "reached.unleveled": "no level",
         "crit.low.note": "a passing test proves the criterion, but not at the level it requires. The level of a "
                          "test is set by `test_levels` in `.spine/PROFILE.md`, the level a criterion requires by "
                          "`criterion_level`.", "crit.changed": "⚠️ text changed",
@@ -81,7 +81,7 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "crit.proven": "✅ belegt", "crit.failed": "❌ rot", "crit.none": "— ohne Test",
         "crit.low.system": "⚠️ ohne Systemtest", "crit.low.integration": "⚠️ ohne Integrationstest",
         "crit.low.component": "⚠️ ohne Komponententest",
-        "reached": "Stufe", "reached.none": "ohne Test", "reached.unleveled": "ohne Stufe",
+        "waiting": "wartet auf", "reached": "Stufe", "reached.none": "ohne Test", "reached.unleveled": "ohne Stufe",
         "crit.low.note": "Ein bestandener Test belegt das Kriterium, aber nicht auf der verlangten Stufe. Die Stufe "
                          "eines Tests legt `test_levels` in `.spine/PROFILE.md` fest, die verlangte Stufe "
                          "`criterion_level`.", "crit.changed": "⚠️ Text geändert",

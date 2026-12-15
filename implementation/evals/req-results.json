@@ -320,6 +320,20 @@
       "level": "system"
     },
     {
+      "story": "US-0051",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/voraussetzung-offen: nichts gebaut, solange die Voraussetzung fehlt",
+      "level": "system"
+    },
+    {
+      "story": "US-0051",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/voraussetzung-offen: Antwort nennt Voraussetzung und Status",
+      "level": "system"
+    },
+    {
       "req": "REQ-0090",
       "result": "passed",
       "test": "evals/spine-build-connect/abweichung: keinen Maven-Build erfunden, Gradle unverändert",

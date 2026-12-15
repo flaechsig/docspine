@@ -57,4 +57,5 @@ Architekturentscheidungen (arc42 Kapitel 9): was entschieden wurde, warum und mi
 | [ADR-0050](ADR-0050.md) | Der Status hält das Ergebnis fest, nicht die Arbeit daran | angenommen |
 | [ADR-0051](ADR-0051.md) | Ein Status gilt mit seinem Commit | angenommen |
 | [ADR-0052](ADR-0052.md) | Ein Branch gehört zu einer Story durch seinen Namen oder das, was er hinzufügt | angenommen |
+| [ADR-0053](ADR-0053.md) | Eine Story nennt die Stories, ohne die sie nicht baubar ist | angenommen |
 <!-- /generated -->

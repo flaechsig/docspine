@@ -25,8 +25,8 @@ kinds:
     id: "US-\\d{4}"
     fields:
       required: [id, title, epic, requirements, status]
-      optional: [evidence, verification, addresses, superseded_by, derived_from]
-      lists: [requirements, evidence, addresses]
+      optional: [evidence, verification, addresses, superseded_by, derived_from, depends_on]
+      lists: [requirements, evidence, addresses, depends_on]
     status:
       open: [planned, in-progress, verified, superseded]
       planned: [open, in-progress, verified, superseded]   # released for building (ADR-0041)
@@ -41,6 +41,7 @@ kinds:
       epic: epic
       requirements: requirement
       addresses: risk
+      depends_on: story          # stories it cannot be built without (ADR-0053)
       superseded_by: [story, adr]
 
   requirement:
