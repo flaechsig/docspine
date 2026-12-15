@@ -4,6 +4,16 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.43
+
+- **A build shows under `work` before it changes the story** (hub ADR-0052, US-0080;
+  implementation US-0050). A build changes the story file only at its end, so `query story` did
+  not name its branch while it ran. Now a local branch not yet merged belongs to a story also if
+  its name contains the story's ID (`feat/us-0012-search`), even before it changes anything, or if
+  it adds a line outside `docs/` and `.spine/` that names the story or a requirement one of its
+  criteria names, such as a test, committed or not. `spine-build-code` proposes a branch named
+  after the story it builds (`feat/<story-id>-<topic>`).
+
 ## 0.42
 
 - **The status records the result, not the work** (hub ADR-0050, US-0075; specification US-0047;
