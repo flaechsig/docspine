@@ -25,6 +25,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="check: skip what needs test results (errors 8, 9, 10); render: read no test results and "
                              "leave the columns gate and acceptance and the reached level as they are, "
                              "whatever results lie in the folder")
+    parser.add_argument("--complete", action="store_true",
+                        help="render: the test results come from a complete run: write the columns gate and "
+                             "acceptance down too, to no test or too low; without it render leaves a cell at "
+                             "proven that the results say nothing about, as after a partial run")
     parser.add_argument("--dry-run", action="store_true",
                         help="migrate: list the changes without writing anything")
     parser.add_argument("--at", metavar="REF",
@@ -169,6 +173,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     stale = project.stale_results(proj) if with_tests and args.command in ("render", "check") else None
     if stale:  # a hint, never an error (US-0078)
         proj.warnings.insert(0, stale)
+        proj.results_stale = True
+    proj.complete = args.complete
 
     if args.command == "render":
         if stale:
@@ -176,6 +182,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             proj.tests_loaded = False  # stale results count as none: cells and level stay (US-0083)
         for path in render.run(proj):
             print(f"written: {path}")
+        if proj.held:  # US-0084
+            stories = len({story for story, _, _ in proj.held})
+            print(f"warning: left {len(proj.held)} cell(s) in {stories} stories at proven, which the test results "
+                  f"do not prove, as after a partial test run; after a complete run, 'render --complete' "
+                  f"confirms them or writes them down")
         return 0
 
     findings = check.run(proj, with_tests=with_tests)

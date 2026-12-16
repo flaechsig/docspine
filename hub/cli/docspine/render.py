@@ -246,10 +246,37 @@ def fill_criteria(project: Project, story: Artifact, text: str) -> str:
     sources = acceptance_sources(project, story)
     for ac, state in status.items():
         state["acceptance_cell"] = acceptance_cell(project, story, dict(state, **sources.get(ac, {})), labels)
+    for (ac, column), cell in held_cells(project, story, text, status).items():
+        project.held[(story.id, ac, column)] = True
+        if column == "gate":
+            status[ac]["gate"] = "proven"
+        else:
+            status[ac]["acceptance_cell"] = cell
     # a criterion proven too low gets the sentence under the table that says why (US-0060 AC-4)
     low = any(state["gate"] == "low" for state in status.values())
     note = f"{labels['crit.low']}: {labels['crit.low.note']}" if low else None
     return criteria.fill(text, project.language, status, has_acceptance(project), labels, note)
+
+
+def held_cells(project: Project, story: Artifact, text: str, status: Optional[dict] = None) -> Dict[tuple, str]:
+    """(AC-n, column) -> the cell as it stands, for every cell that shows proven while the results say
+    no test, or in the gate too low: render leaves it, as the results may come from a partial run
+    (US-0084). Empty with render --complete. A red cell and a changed acceptance are written."""
+    if project.complete:
+        return {}
+    from .check import LOW, NO_TEST, criteria_status  # check imports render
+    proven = texts(project)["crit.proven"]
+    status = status if status is not None else criteria_status(project, story)
+    out = {}
+    for ac, written in criteria.current_cells(text, project.language).items():
+        state = status.get(ac)
+        if state is None:
+            continue
+        if written[:1] == [proven] and state["gate"] in (NO_TEST, LOW):
+            out[(ac, "gate")] = written[0]
+        if len(written) > 1 and written[1].startswith(proven) and state["acceptance"] == NO_TEST:
+            out[(ac, "acceptance")] = written[1]
+    return out
 
 
 def acceptance_cell(project: Project, story: Artifact, state: dict, labels: Dict[str, str]) -> str:
@@ -510,7 +537,9 @@ def _reached(project: Project, story: Artifact) -> Optional[str]:
     """The lowest level all criteria of the story reach and, if some reach more, the next level with
     how many of them reach it (US-0065): `Stufe: component, integration 2/5`."""
     from .check import REACHED, reached_levels  # check imports render
-    if not project.tests_loaded:  # without test results the level stays as it is, like the gate (ADR-0041)
+    # without test results the level stays as it is, like the gate (ADR-0041); so it does where render
+    # leaves a cell at proven that the results may not have reached (US-0084)
+    if not project.tests_loaded or held_cells(project, story, story.body):
         m = _LEVEL.search(_region("head").search(story.body).group(0)) if _region("head").search(story.body) else None
         return m.group(0)[len(" · "):] if m else None
     reached = reached_levels(project, story)

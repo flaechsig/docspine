@@ -16,7 +16,7 @@ STORY_DONE = ("verified", "validated")
 
 
 TEST_CHECKS = ("implemented_proof", "status_behind_result", "unknown_results", "validated_acceptance",
-               "criteria_proven", "manual_execution")
+               "criteria_proven", "manual_execution", "cells_ahead")
 
 
 def run(project: Project, with_tests: bool = True) -> List[Finding]:
@@ -29,7 +29,7 @@ def run(project: Project, with_tests: bool = True) -> List[Finding]:
                   status_transitions, validated_acceptance, spoke_models, superseded_references,
                   open_question_done, closed_risk_without_story, spoke_scope, reserved_statuses,
                   model_version, criteria_proven, manual_execution, neighbour_text, corrected_decisions,
-                  dependency_cycles):
+                  dependency_cycles, cells_ahead):
         if not with_tests and check.__name__ in TEST_CHECKS:
             continue
         findings.extend(check(project))
@@ -847,6 +847,31 @@ def reached_levels(project: Project, story: Artifact) -> List[int]:
         levels += [r.level for r in project.results if r.req in refs and r.in_gate and r.result == "passed"]
         known = [REACHED.index(lv) for lv in levels if lv in GATE_LEVELS]
         out.append(max(known) if known else 1 if levels else 0)
+    return out
+
+
+def cells_ahead(project: Project) -> List[Finding]:
+    """cell-ahead-of-results: a cell in gate or acceptance shows proven, but the fresh test results do
+    not prove the criterion, as when render left it after a partial run or a test was removed (US-0084).
+    Not with stale results or without any: they say nothing about the working tree."""
+    if not project.tests_loaded or project.results_stale:
+        return []
+    proven = TEXTS.get(project.language, TEXTS["en"])["crit.proven"]
+    out = []
+    for story in project.of_kind("story"):
+        status = criteria_status(project, story)
+        for ac, written in criteria.current_cells(story.body, project.language).items():
+            state = status.get(ac)
+            if state is None:
+                continue
+            columns = []
+            if written[:1] == [proven] and state["gate"] != PROVEN:
+                columns.append(("gate", state["gate"]))
+            if len(written) > 1 and written[1].startswith(proven) and state["acceptance"] != PROVEN:
+                columns.append(("acceptance", state["acceptance"]))
+            for column, says in columns:
+                out.append(_f(project, 40, story, f"{ac} shows proven in the column {column}, but the test results "
+                                                  f"say {says}; after a complete test run, run 'render --complete'"))
     return out
 
 

@@ -85,13 +85,16 @@ class RenderStale(ProjectTest):
 
     @criterion("US-0083", "AC-3")
     def test_fresh_results_write_the_cells(self):
+        path = self.root / STORY_PATH
+        path.write_text(self.story().replace("| AC-2 | Goes away. | — | ✅ proven |",
+                                             "| AC-2 | Goes away. | — | ✅ proven |\n| AC-3 | Is new. | — |"),
+                        encoding="utf-8")
         (self.root / "src/app.py").write_text("print('v2')\n", encoding="utf-8")
-        (self.root / "req-results.json").write_text(results(ac("AC-1")), encoding="utf-8")  # the tests ran
+        (self.root / "req-results.json").write_text(results(ac("AC-1", "failed")), encoding="utf-8")  # the tests ran
         self.cli("render")
         rows = self.rows(self.story())
-        self.assertIn("✅", rows[0])
-        self.assertNotIn("✅", rows[1])
-        self.assertNotEqual(rows, self.rows(self.proven))
+        self.assertIn("❌", rows[0])
+        self.assertIn("— no test", rows[2])  # says nothing about AC-3, which was not proven
 
     @criterion("US-0083", "AC-4")
     def test_without_tests_ignores_fresh_results(self):

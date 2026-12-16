@@ -6,7 +6,7 @@ leisten soll, heruntergebrochen in Epics, Stories und Requirements.
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 68 · ⛔ abgelöst 3 |
+| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 69 · ⛔ abgelöst 3 |
 | Requirements | vorgeschlagen 1 · umgesetzt 144 · abgelöst 23 |
 | [Entscheidungen](../09-decisions/) | angenommen 48 · verworfen 1 · abgelöst 4 |
 
@@ -48,6 +48,7 @@ Status: 🟡 in Arbeit
 | [US-0081](stories/US-0081.md) | work trennt echte Arbeit von Lieferung, Erzeugtem und Merge und sagt, weshalb | ✅ verifiziert |
 | [US-0082](stories/US-0082.md) | Eine Story nennt ihre Voraussetzungen | ✅ verifiziert |
 | [US-0083](stories/US-0083.md) | render lässt Gate und Stufe bei veralteten Ergebnissen stehen | ✅ verifiziert |
+| [US-0084](stories/US-0084.md) | render schreibt nach einem Teillauf der Tests keine Belege herunter | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 

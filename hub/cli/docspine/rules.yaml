@@ -483,3 +483,20 @@
     other.
     Remedy: decide which story comes first and remove the other reference; if the stories truly
     need each other, they are one story.
+
+- name: cell-ahead-of-results
+  number: 40
+  short: a cell in the column Gate or Acceptance shows proven, but the test results do not prove the criterion
+  long: |
+    Meaning: in the table of a story's acceptance criteria, the column Gate or Acceptance shows
+    proven, but the fresh test results say the criterion has no test, is too low or red, or, in
+    Acceptance, that its verdict was given for another text (US-0084). With results older than the
+    working tree, or without any, it is not checked.
+    Reason: `render` writes a cell down from proven only with `render --complete`, since it
+    cannot tell a partial test run from a complete one; a partial run must not write down the
+    proof of every story whose tests did not run. The check makes sure a cell that promises too
+    much does not stay.
+    Typical cause: `render` after a run of only some tests; a test removed or renamed; a test that
+    now fails, and no `render` since.
+    Remedy: run all tests, then `render --complete`; if the criterion should be proven, write or
+    fix its test.

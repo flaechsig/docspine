@@ -114,6 +114,9 @@ class Project:
     spokes: list = field(default_factory=list)  # spoke manifests (spokes.Spoke)
     config_folder: str = CONFIG  # LEGACY_CONFIG while the project still has the old layout
     tests_loaded: bool = False  # test results were read (render keeps the criteria overview otherwise)
+    results_stale: bool = False  # the test results are older than the working tree (US-0078)
+    complete: bool = False  # render --complete: the results are complete, cells may go down (US-0084)
+    held: Dict[tuple, bool] = field(default_factory=dict)  # (story, AC-n, column) render left at proven
     result_files: List[Path] = field(default_factory=list)  # the files the test results came from (US-0078)
     neighbour_cache: dict = field(default_factory=dict, repr=False)  # name -> Project or None (neighbours)
     memo: dict = field(default_factory=dict, repr=False)  # results several checks share (check._resets)

@@ -141,6 +141,17 @@ def fill(text: str, language: str, status: Dict[str, Dict[str, str]], with_accep
     return "\n".join(lines)
 
 
+def current_cells(text: str, language: str) -> Dict[str, List[str]]:
+    """AC-n -> the cells render wrote last: [gate] or [gate, acceptance], as they stand (US-0084)."""
+    lines = text.split("\n")
+    out: Dict[str, List[str]] = {}
+    for i in section_rows(lines, language)[2:]:
+        values = cells(lines[i])
+        if values and values[0]:
+            out[values[0]] = values[OWN_COLUMNS:]
+    return out
+
+
 def compared(text: str, language: str) -> str:
     """The text with the cells render writes removed, for the comparison of check (REQ-0147)."""
     lines = text.split("\n")

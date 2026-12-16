@@ -33,7 +33,7 @@ die Quelle des Standards und dokumentiert sich selbst danach.
   ```
   python3 cli/run_tests.py                          # Tests, schreibt cli/req-results.json
   python3 evals/run_evals.py grade                  # Beispielfälle bewerten (evals/README.md)
-  PYTHONPATH=cli python3 -m docspine render         # generierte Bereiche erneuern
+  PYTHONPATH=cli python3 -m docspine render --complete  # generierte Bereiche erneuern; die Tests liefen alle
   PYTHONPATH=cli python3 -m docspine check          # muss "OK" melden
   ```
 - `cli/`: die CLI in Python (nur Standardbibliothek, PyYAML eingepackt unter

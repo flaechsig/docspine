@@ -42,4 +42,5 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0081](../stories/US-0081.md) — work trennt echte Arbeit von Lieferung, Erzeugtem und Merge und sagt, weshalb
 - [US-0082](../stories/US-0082.md) — Eine Story nennt ihre Voraussetzungen
 - [US-0083](../stories/US-0083.md) — render lässt Gate und Stufe bei veralteten Ergebnissen stehen
+- [US-0084](../stories/US-0084.md) — render schreibt nach einem Teillauf der Tests keine Belege herunter
 <!-- /generated -->

@@ -4,6 +4,17 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.48
+
+- **A partial test run no longer writes the proof down** (hub US-0084, after a report on 0.47).
+  `render` leaves a cell in Gate or Acceptance at proven when the results say nothing about the
+  criterion, or in Gate prove it too low, and with it the reached level of the story, and says how
+  many cells it left. Before, `render` after running only the tests of one story wrote down the
+  cells of every other story. `render --complete` writes them down after a complete run. New error
+  40, `cell-ahead-of-results`: a cell shows proven that fresh results do not prove. Run
+  `render --complete` after the complete build; `spine-build-connect` and the Maven integration
+  put it into the workflow.
+
 ## 0.47
 
 - **`render` keeps the gate on stale results** (hub US-0083, after a report on 0.46). When every
