@@ -1,4 +1,4 @@
-<!-- spine 0.48 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.49 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -217,7 +217,10 @@ The `id` in the front matter must match the file name.
 - **Git.** The project is a Git repository; the checker reports `not-a-git-repository`
   otherwise. Decisions are superseded rather than rewritten, the history is part of the
   proof (section 10), and the checker checks every status change since the main branch,
-  commit by commit; releasing a requirement for building is therefore a commit of its own. The
+  commit by commit, each commit against its parents and the working tree against HEAD, so that
+  merging the main branch into a branch does not turn an older commit of the branch into a
+  change; a merge that keeps the status of one parent changes nothing. Releasing a requirement
+  for building is therefore a commit of its own. The
   main branch is `main_branch` in the profile, otherwise the target of `origin/HEAD`,
   otherwise `main`, otherwise `master`.
 - **Python 3.9 or later** for the checker (section 11).

@@ -43,4 +43,5 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0082](../stories/US-0082.md) — Eine Story nennt ihre Voraussetzungen
 - [US-0083](../stories/US-0083.md) — render lässt Gate und Stufe bei veralteten Ergebnissen stehen
 - [US-0084](../stories/US-0084.md) — render schreibt nach einem Teillauf der Tests keine Belege herunter
+- [US-0085](../stories/US-0085.md) — check vergleicht den Status eines Commits mit seinen Eltern
 <!-- /generated -->

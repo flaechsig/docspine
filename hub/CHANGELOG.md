@@ -4,6 +4,16 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.49
+
+- **Status changes after merging the main branch** (hub US-0085, after a report on 0.48). `check`
+  compares the status in each commit with its parents, and the working tree with HEAD. Before, it
+  read the main branch and every commit since in a row; after merging the main branch into a
+  branch, an older commit of the branch that never changed a status was reported as a change the
+  model does not permit (error 25), for example from verified back to planned. A merge that keeps
+  the status of one parent changes nothing. ADRs set back to proposed (errors 37 and 38) are found
+  the same way.
+
 ## 0.48
 
 - **A partial test run no longer writes the proof down** (hub US-0084, after a report on 0.47).

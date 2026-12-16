@@ -66,8 +66,9 @@ def merge_base(root: Path, branch: str) -> Optional[str]:
 
 def commits_since(root: Path, base: str, folders: Iterable[str]) -> List[Tuple[str, List[str]]]:
     """(commit, changed paths relative to `root`) of every commit after `base` up to HEAD that
-    touches the folders, oldest first."""
-    out = _git(root, "log", "--reverse", "--format=commit %H", "--name-only", "--relative",
+    touches the folders, oldest first. A merge names the paths that differ from every parent
+    (combined diff, US-0085)."""
+    out = _git(root, "log", "--reverse", "--format=commit %H", "--name-only", "-c", "--relative",
                f"{base}..HEAD", "--", *folders) or ""
     commits: List[Tuple[str, List[str]]] = []
     for line in out.splitlines():
@@ -76,6 +77,15 @@ def commits_since(root: Path, base: str, folders: Iterable[str]) -> List[Tuple[s
         elif line.strip() and commits:
             commits[-1][1].append(line.strip())
     return commits
+
+
+def parents(root: Path, commits: Iterable[str]) -> Dict[str, List[str]]:
+    """commit -> its parents, as recorded, without the simplification of a path-limited log (US-0085)."""
+    commits = list(dict.fromkeys(commits))
+    if not commits:
+        return {}
+    out = _git(root, "log", "--no-walk=unsorted", "--format=%H %P", *commits) or ""
+    return {parts[0]: parts[1:] for parts in (line.split() for line in out.splitlines()) if parts}
 
 
 def blobs(root: Path, wanted: Iterable[Tuple[str, str]]) -> Dict[Tuple[str, str], str]:

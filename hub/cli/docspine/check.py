@@ -535,9 +535,12 @@ def _status(text: Optional[str]) -> Optional[str]:
 
 
 def _history(project: Project, kinds: tuple) -> dict:
-    """{path: (artifact, [(content, where)])} for the artifacts of these kinds that have a status:
-    their content on the main branch and in every commit since that touches them, oldest first.
-    The working tree is the artifact itself. Empty outside Git or without a main branch."""
+    """{path: (artifact, steps)} for the artifacts of these kinds that have a status: one step
+    (content, where, contents in its parents) for every commit since the main branch that touches
+    them, oldest first, and last the working tree against HEAD. A commit is compared with its own
+    parents, not with the commit before it in the log: after the main branch was merged into a
+    branch, an older commit of the branch does not contain it (US-0085). Empty outside Git or
+    without a main branch."""
     if not repo.is_repository(project.root):
         return {}
     branch = repo.main_branch(project.root, project.profile)
@@ -547,54 +550,56 @@ def _history(project: Project, kinds: tuple) -> dict:
     artifacts = {project.rel(a.path): a for a in project.artifacts if a.kind in kinds and a.get("status")}
     folders = [f"docs/{model.folders()[k]}" for k in kinds]
     commits = [(c, [p for p in paths if p in artifacts]) for c, paths in repo.commits_since(project.root, base, folders)]
-    content = repo.blobs(project.root, [(base, p) for p in artifacts] + [(c, p) for c, paths in commits for p in paths])
+    parents = repo.parents(project.root, [c for c, paths in commits if paths])
+    wanted = [("HEAD", p) for p in artifacts]
+    wanted += [(ref, p) for c, paths in commits for p in paths for ref in [c, *parents.get(c, [])]]
+    content = repo.blobs(project.root, wanted)
     out = {}
     for path, a in artifacts.items():
-        steps = [(content.get((base, path)), f"on {branch}")]
-        steps += [(content.get((c, path)), f"in commit {c[:7]}") for c, paths in commits if path in paths]
+        steps = [(content.get((c, path)), f"in commit {c[:7]}", [content.get((p, path)) for p in parents.get(c, [])])
+                 for c, paths in commits if path in paths]
+        steps.append((None, "in the working tree", [content.get(("HEAD", path))]))
         out[path] = (a, steps)
     return out
 
 
+def _parent_statuses(parents: list) -> List[Tuple[str, Optional[str]]]:
+    return [(s, text) for s, text in ((_status(p), p) for p in parents) if s is not None]
+
+
 def status_transitions(project: Project) -> List[Finding]:
-    """status-transition: since the main branch, commit by commit and then in the working tree,
-    a story or requirement changed its status in a way the model does not permit."""
+    """status-transition: since the main branch, commit by commit against its parents and then in
+    the working tree against HEAD, a story or requirement changed its status in a way the model
+    does not permit. A merge that keeps the status of one of its parents changes nothing (US-0085)."""
     out = []
     for a, steps in _history(project, ("story", "requirement")).values():
-        steps = [(_status(text), where) for text, where in steps]
-        steps.append((str(a.get("status")), "in the working tree"))
         permitted = model.transitions(a.kind)
-        previous = None
-        for status, where in steps:
-            if status is None:
+        for text, where, parents in steps:
+            status = str(a.get("status")) if where == "in the working tree" else _status(text)
+            before = [s for s, _ in _parent_statuses(parents)]
+            if status is None or not before or status in before:
                 continue
-            if previous is not None and status != previous and previous in permitted \
-                    and status not in permitted[previous]:
-                allowed = ", ".join(permitted[previous]) or "none, it is final"
-                out.append(_f(project, 25, a, f"status changed from {previous} to {status} {where}, which the "
-                                              f"model does not permit; from {previous} it permits: {allowed}"))
-            previous = status
+            if any(p not in permitted or status in permitted[p] for p in before):
+                continue
+            previous = before[0]
+            allowed = ", ".join(permitted[previous]) or "none, it is final"
+            out.append(_f(project, 25, a, f"status changed from {previous} to {status} {where}, which the "
+                                          f"model does not permit; from {previous} it permits: {allowed}"))
     return out
 
 
 def _resets(project: Project) -> dict:
     """ADR ID -> (artifact, where, content of the accepted version before) for every ADR that was set
-    back from accepted to proposed since the main branch, to be corrected (US-0046). The last such
-    step counts."""
+    back from accepted to proposed since the main branch, to be corrected (US-0046), each step
+    against its parents (US-0085). The last such step counts."""
     if "resets" not in project.memo:
         found = {}
         for a, steps in _history(project, ("adr",)).values():
-            accepted, previous = None, None
-            steps = [(_status(text), text, where) for text, where in steps]
-            steps.append((str(a.get("status")), None, "in the working tree"))
-            for status, text, where in steps:
-                if status is None:
-                    continue
-                if previous == "accepted" and status == "proposed":
-                    found[a.id] = (a, where, accepted)
-                if status == "accepted":
-                    accepted = text
-                previous = status
+            for text, where, parents in steps:
+                status = str(a.get("status")) if where == "in the working tree" else _status(text)
+                accepted = [p for s, p in _parent_statuses(parents) if s == "accepted"]
+                if status == "proposed" and accepted:
+                    found[a.id] = (a, where, accepted[0])
         project.memo["resets"] = found
     return project.memo["resets"]
 
