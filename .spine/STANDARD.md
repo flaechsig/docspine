@@ -1,4 +1,4 @@
-<!-- spine 0.47 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.48 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -343,7 +343,11 @@ in projects with acceptance (the spoke installed, or a result at level `acceptan
 **Acceptance**; it changes no other cell, and without test results it leaves the cells as
 they are. Results older than the working tree (section 11) count as none: `render` leaves the
 cells and the reached level as they are until the tests run again. A criterion that fresh
-results say nothing about shows no test. The cell in **Acceptance** also names, as a word, how the results behind it came
+results say nothing about shows no test, unless its cell shows proven: since `render` cannot tell
+a partial test run from a complete one, it leaves a proven cell that the results say nothing
+about, or in **Gate** prove too low, and with it the reached level of the story, and says how many
+cells it left; only `render --complete` writes it down. A red cell is always written.
+`cell-ahead-of-results` (error 40) reports a proven cell that fresh results do not prove. The cell in **Acceptance** also names, as a word, how the results behind it came
 about (`execution`, section 8.1): `✅ proven · manual`, `· automated` or `· manual +
 automated`; when red, the kind that is red. It links the protocol of the result that decides
 the cell: a red one, otherwise the newest manual verdict, otherwise the newest automated run.
@@ -918,6 +922,10 @@ The checker is a command-line tool that runs without a build system, as
 - `render --without-tests` — the same, but reads no test results: it leaves the columns
   **Gate** and **Acceptance** and the reached level as they are, whatever results, fresh or old,
   lie in the folder. For tools that change a status without running the tests.
+- `render --complete` — the same, but the test results come from a complete run: it also
+  writes cells down from proven to no test or too low, and the reached level with them
+  (section 3.3). Without it, a `render` after running only some tests would write down the
+  proof of every story whose tests did not run.
 - `proof <story>` — lists for every acceptance criterion of the story the test results that
   count for it in the gate, its own and those of the requirements it names, with result,
   level and report; for a criterion without any it names the forms a test name must take.
@@ -958,7 +966,9 @@ The checker is a command-line tool that runs without a build system, as
   PlantUML; the other commands do not.
 
 **Order.** `render` runs any time before `check`; it does not need test results.
-`check` runs after the tests. Without a test run, `check` cannot know what is
+`check` runs after the tests. After a complete test run, `render --complete` brings the
+columns **Gate** and **Acceptance** up to it; `check` reports a cell it would write down
+(error 40). Without a test run, `check` cannot know what is
 implemented and reports it.
 
 **Integration with build and tests.** A project connects spine to its build so that
@@ -1054,6 +1064,7 @@ number as its short form (ADR-0035). A finding names both:
 | 37 | `decision-reset-while-referred` | since the main branch, an ADR was set back from `accepted` to `proposed` and is still `proposed`, but a requirement names it in `decisions`, an artifact in `superseded_by`, or an artifact other than a proposed ADR in `supersedes` |
 | 38 | `correction-not-noted` | since the main branch, an ADR was set back from `accepted` to `proposed` and its text changed, but its consequences name no new correction with its date |
 | 39 | `dependency-cycle` | a story names itself in `depends_on`, or the stories in `depends_on` form a cycle |
+| 40 | `cell-ahead-of-results` | a cell in the column Gate or Acceptance shows proven, but the test results do not prove the criterion |
 
 **Generated views:**
 

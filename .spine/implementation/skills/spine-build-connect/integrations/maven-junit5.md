@@ -166,7 +166,12 @@ Workflow:
 ```
 python3 .spine/spine.pyz render
 mvn verify
+python3 .spine/spine.pyz render --complete
 ```
+
+`render --complete` after the complete build brings the columns Gate and Acceptance up to its
+results. After `mvn test -Dtest=…`, plain `render` leaves proven cells of the stories whose tests
+did not run as they are; `check` reports a proven cell the results do not prove (error 40).
 
 Verified: with correct documentation the build succeeds and `check` reports `OK`; an
 unknown epic (error 3) and a hand-edited generated region (error 11) each fail the build.

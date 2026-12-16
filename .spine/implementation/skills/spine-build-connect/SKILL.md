@@ -130,7 +130,9 @@ explanation:
 3. **Profile** — nothing to do, the check finds the reports itself. Set `test_reports`
    only if the search must be limited (STANDARD 8.1).
 4. **AGENTS.md** — the workflow in this order: `python3 .spine/spine.pyz render`,
-   then the integration's `test_command`.
+   then the integration's `test_command`, then `python3 .spine/spine.pyz render --complete`,
+   which brings the columns Gate and Acceptance up to the complete run (STANDARD 11). After
+   running only some tests, plain `render` leaves proven cells as they are.
 5. **Constraints** — in `docs/02-constraints.md`, the language, build tool and test
    framework of the integration as a constraint of the project, and the prerequisites from
    `requires` that are new for it.
