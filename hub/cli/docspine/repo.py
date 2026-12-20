@@ -58,6 +58,22 @@ def main_branch(root: Path, profile: dict) -> Optional[str]:
     return None
 
 
+def current_branch(root: Path) -> str:
+    return (_git(root, "branch", "--show-current") or "").strip()
+
+
+def uncommitted(root: Path) -> List[str]:
+    """Paths (relative to the repository) that are changed and not committed, or new and not
+    ignored (hub US-0088)."""
+    out = _git(root, "status", "--porcelain", "--untracked-files=all") or ""
+    return [line[3:] for line in out.splitlines() if line.strip()]
+
+
+def contains(root: Path, ancestor: str) -> bool:
+    """HEAD contains `ancestor`."""
+    return _git(root, "merge-base", "--is-ancestor", ancestor, "HEAD") is not None
+
+
 def merge_base(root: Path, branch: str) -> Optional[str]:
     """The commit where HEAD left `branch`; HEAD itself on the branch."""
     out = _git(root, "merge-base", "HEAD", branch)
@@ -211,10 +227,40 @@ def other_branches(root: Path, main: str) -> Dict[str, List[str]]:
 class Work(NamedTuple):
     """What a branch does: the paths under docs/ it changes, the working tree it is checked out in
     or None, and the lines it adds outside docs/, .spine/ and the skills docspine installs
-    (hub ADR-0052, US-0081)."""
+    (hub ADR-0052, US-0081); the remote of a remote-tracking branch or None, and the author and
+    date of its last commit (US-0087)."""
     paths: List[str]
     worktree: Optional[Path]
     added: List[str]
+    remote: Optional[str] = None
+    author: Optional[str] = None
+    date: Optional[str] = None
+
+
+def _branches(root: Path, main: str) -> List[Tuple[str, Optional[str], str, str]]:
+    """(name, remote or None, author, date) of every local branch and every remote-tracking branch,
+    without <remote>/HEAD, the main branch of a remote and the branches of the delivery (US-0087).
+    Only what lies in the repository: nothing is fetched."""
+    remotes = set((_git(root, "remote") or "").split())
+    out = _git(root, "for-each-ref", "--format=%(refname)%00%(authorname)%00%(authordate:iso-strict)%00%(symref)",
+               "refs/heads", "refs/remotes") or ""
+    found = []
+    for line in out.splitlines():
+        ref, author, date, symref = (line.split("\0") + ["", "", ""])[:4]
+        if ref.startswith("refs/heads/"):
+            found.append((ref[len("refs/heads/"):], None, author, date))
+            continue
+        if symref or not ref.startswith("refs/remotes/"):
+            continue
+        name = ref[len("refs/remotes/"):]
+        remote = next((r for r in sorted(remotes, key=len, reverse=True) if name.startswith(r + "/")), None)
+        if remote is None:
+            continue
+        short = name[len(remote) + 1:]
+        if short in ("HEAD", main) or short in DELIVERY:
+            continue
+        found.append((name, remote, author, date))
+    return found
 
 
 # outside the documentation and what docspine installs: lines added there tie a branch to a story
@@ -275,7 +321,7 @@ def work(root: Path, main: str, own: Callable[[str], str] = lambda text: text) -
         checked_out[current] = toplevel / prefix
     result: Dict[str, Work] = {}
     trunk: Optional[set] = None
-    for branch in (_git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split():
+    for branch, remote, author, date in _branches(root, main):
         if branch == main or branch in DELIVERY:
             continue
         paths: List[str] = []
@@ -292,7 +338,7 @@ def work(root: Path, main: str, own: Callable[[str], str] = lambda text: text) -
             if base:
                 paths += _differ(root, _changed(root, base, branch), base, branch, own)
                 added += _added(root, base, branch)
-        where = checked_out.get(branch)
+        where = checked_out.get(branch) if remote is None else None
         if where is not None and where.is_dir():
             candidates = list(dict.fromkeys(_changed(where, "HEAD") + _untracked(where)))
             changed = _differ(where, candidates, "HEAD", None, own)
@@ -305,7 +351,7 @@ def work(root: Path, main: str, own: Callable[[str], str] = lambda text: text) -
             added += lines + _untracked_lines(where)
         if merged and not paths and not added:
             continue  # merged and nothing open: no work, whatever its name
-        result[branch] = Work(list(dict.fromkeys(paths)), where, added)
+        result[branch] = Work(list(dict.fromkeys(paths)), where, added, remote, author, date)
     return result
 
 

@@ -7,19 +7,19 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, api, check, diagram, journal, migrate, modules, project, proof, render, renumber, rules, version
+from . import __version__, api, check, decide, diagram, journal, migrate, modules, project, proof, ready, render, renumber, rules, version
 
 
 # the commands that take IDs or other arguments after the command
-WITH_IDS = {"renumber", "explain", "query", "next-id", "journal", "diagram", "proof"}
+WITH_IDS = {"renumber", "explain", "query", "next-id", "journal", "diagram", "proof", "decide"}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="spine", description="Check and render documentation after spine.")
     parser.add_argument("--root", default=".", help="repository root containing .spine/PROFILE.md (default: .)")
     parser.add_argument("--version", action="version", version=f"spine {__version__}")
-    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof"])
-    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; diagram: source files "
+    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready"])
+    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, validate US-0001, confirm US-0001 AC-2; diagram: source files "
                              "(default: every diagram source whose image is not current)")
     parser.add_argument("--without-tests", action="store_true",
                         help="check: skip what needs test results (errors 8, 9, 10); render: read no test results and "
@@ -29,8 +29,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="render: the test results come from a complete run: write the columns gate and "
                              "acceptance down too, to no test or too low; without it render leaves a cell at "
                              "proven that the results say nothing about, as after a partial run")
+    parser.add_argument("--evidence", nargs="+", default=[], metavar="PATH",
+                        help="decide validate: the paths that prove the acceptance")
+    parser.add_argument("--verification", metavar="TEXT",
+                        help="decide validate: how and by whom the story was accepted")
     parser.add_argument("--dry-run", action="store_true",
-                        help="migrate: list the changes without writing anything")
+                        help="migrate, decide: list the changes without writing anything")
     parser.add_argument("--at", metavar="REF",
                         help="query: read the artifacts as committed on a commit, branch or tag instead "
                              "of the working tree")
@@ -157,6 +161,49 @@ def main(argv: Optional[List[str]] = None) -> int:
         except diagram.DiagramError as exc:
             print(f"spine: {exc}", file=sys.stderr)
             return 2
+        return 0
+
+    if args.command == "decide":  # US-0086: a decision of the person, written as its scribe
+        if len(args.ids) < 2:
+            print("spine: decide needs an action and an ID, e.g. decide release US-0001", file=sys.stderr)
+            return 2
+        try:
+            changed, message, notes = decide.run(proj, args.ids[0], args.ids[1], args.ids[2:],
+                                                 args.evidence, args.verification, args.dry_run)
+        except decide.DecideError as exc:
+            print(f"spine: {exc}; nothing written", file=sys.stderr)
+            return 2
+        if args.dry_run:
+            for path in changed:
+                print(f"would write: {proj.rel(path)}")
+            for note in notes:
+                print(f"warning: {note}")
+            print(f"commit message: {message}")
+            return 0
+        for path in changed:
+            print(f"written: {proj.rel(path)}")
+        after = project.load(Path(args.root), with_tests=with_tests)
+        for path in render.run(after):
+            print(f"written: {path}")
+        for note in notes:
+            print(f"warning: {note}")
+        findings = check.run(project.load(Path(args.root), with_tests=with_tests), with_tests=with_tests)
+        for finding in findings:
+            print(finding)
+        print(f"commit message: {message}")
+        if findings:
+            print(f"{len(findings)} error(s); do not commit before check reports OK", file=sys.stderr)
+            return 1
+        return 0
+
+    if args.command == "ready":  # US-0088
+        found = ready.reasons(proj)
+        if found:
+            print("not ready")
+            for line in found:
+                print(f"- {line}")
+            return 1
+        print("ready")
         return 0
 
     if args.command == "proof":  # US-0067

@@ -219,10 +219,23 @@ person decides so (step 6). Do not start building.
 
 The person releases a story for building, as in sprint planning. Check that the story is
 `open`, has acceptance criteria, and that no criterion is still an open question; name what
-is missing instead of releasing. Then, after approval, in one commit of its own:
+is missing instead of releasing. Then check that it is ready to be built:
+
+- **Provable from outside.** For each criterion: can a test prove it the way the person meets
+  the system, through its boundary (a system test, STANDARD 8.1)? Name each criterion that cannot,
+  with the reason (it speaks of internals, it has no observable result, it is not decidable), and
+  propose a wording that can.
+- **No contradiction.** Read the accepted ADRs (`query adr`). If a criterion contradicts one,
+  name both and do not release until the person decides: change the criterion, or supersede the
+  decision with `spine-spec-decide`.
+
+Then, after approval, in one commit of its own:
 
 - the story: `status: planned`;
 - every requirement its acceptance criteria name and that is `proposed`: `status: planned`.
+
+Where the project has the command, write it with `python3 .spine/spine.pyz decide release
+US-NNNN`, which enforces these rules.
 
 A requirement without a criterion (a quality) is released on its own the same way,
 `proposed` → `planned`. Run render and check; the check must report `OK`. Releasing is not

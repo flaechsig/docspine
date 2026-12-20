@@ -1,3 +1,3 @@
 """docspine — checker and generator for documentation that follows the docspine standard."""
 
-__version__ = "0.49"
+__version__ = "0.50"

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 from urllib.parse import unquote
 
-from . import criteria, diagram, frontmatter, model, modules, neighbours, render, repo, spokes
+from . import assumptions as assumption_lines, criteria, diagram, frontmatter, model, modules, neighbours, render, repo, spokes
 from .project import ACCEPTANCE, AUTOMATED, GATE_LEVELS, MANUAL, Artifact, Finding, Project
 from .text import NOT_FOREIGN, TEXTS, blank, blank_code, blank_fences, strip_code
 
@@ -29,11 +29,12 @@ def run(project: Project, with_tests: bool = True) -> List[Finding]:
                   status_transitions, validated_acceptance, spoke_models, superseded_references,
                   open_question_done, closed_risk_without_story, spoke_scope, reserved_statuses,
                   model_version, criteria_proven, manual_execution, neighbour_text, corrected_decisions,
-                  dependency_cycles, cells_ahead):
+                  dependency_cycles, cells_ahead, assumptions):
         if not with_tests and check.__name__ in TEST_CHECKS:
             continue
         findings.extend(check(project))
     project.warnings.extend(prerequisite_hints(project))
+    project.warnings.extend(assumption_hints(project))
     project.warnings.extend(overlaps(project))
     return sorted(findings, key=lambda f: (f.path, f.code, f.message))
 
@@ -76,6 +77,8 @@ def _profile_levels(project: Project, profile_rel: str) -> List[Finding]:
                 elif not isinstance(patterns, list):
                     out.append(Finding(1, profile_rel, f"field 'test_levels' must give a list of patterns "
                                                        f"for '{level}'"))
+    if str(project.profile.get("build_assumptions")).lower() not in ("none", "true", "false"):
+        out.append(Finding(1, profile_rel, "field 'build_assumptions' must be true or false"))
     level = project.profile.get("criterion_level")
     if level is not None and level not in GATE_LEVELS:
         out.append(Finding(1, profile_rel, f"field 'criterion_level' has value '{level}', permitted: {permitted}"))
@@ -1161,6 +1164,43 @@ def prerequisite_hints(project: Project) -> List[str]:
                 hints.append(f"prerequisite-open: {project.rel(story.path)}: {story.id} is {status}, "
                              f"but its prerequisite {ref} is {state}")
     return sorted(hints)
+
+
+def assumptions(project: Project) -> List[Finding]:
+    """Errors 41 and 42 (hub US-0089): an assumption that does not follow the form or names a
+    criterion the story does not have; any assumption while the profile does not set
+    build_assumptions (specification ADR-0039)."""
+    allowed = assumptions_allowed(project)
+    out = []
+    for story in project.of_kind("story"):
+        found, malformed = assumption_lines.read(story.body)
+        criteria_ids = {ac for ac, _ in acceptance_criteria(project, story) if ac}
+        for _, line in malformed:
+            out.append(_f(project, 41, story, f"the line '{line}' under assumptions does not follow the form "
+                                              f"'- AC-n (build, open): sentence' or '- AC-n (build): sentence'"))
+        for a in found:
+            if a.criterion not in criteria_ids:
+                out.append(_f(project, 41, story, f"an assumption names {a.criterion}, which the story does not have"))
+        if (found or malformed) and not allowed:
+            out.append(_f(project, 42, story, f"the story has assumptions, but the profile does not set "
+                                              f"'build_assumptions: true'"))
+    return out
+
+
+def assumptions_allowed(project: Project) -> bool:
+    """The profile switches the mode on (specification ADR-0039); front matter values are text."""
+    return str(project.profile.get("build_assumptions")).lower() == "true"
+
+
+def open_assumptions(project: Project) -> List[Tuple[Artifact, object]]:
+    """(story, assumption) for every open assumption (hub US-0089)."""
+    return [(story, a) for story in project.of_kind("story") for a in assumption_lines.read(story.body)[0] if a.open]
+
+
+def assumption_hints(project: Project) -> List[str]:
+    """Hints, not errors, with the fixed key assumption-open (hub US-0089 AC-3)."""
+    return sorted(f"assumption-open: {project.rel(story.path)}: {story.id} {a.criterion}: {a.text}"
+                  for story, a in open_assumptions(project))
 
 
 def dependency_cycles(project: Project) -> List[Finding]:

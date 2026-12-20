@@ -205,7 +205,8 @@ class WorkOnStories(ParallelTest):
         """{story: its entries under work}; without `by`, each entry without its reasons."""
         code, out, err = self.cli("query", "story", root=root)
         self.assertEqual(code, 0, err)
-        return {i["id"]: [e if by else {k: v for k, v in e.items() if k != "by"} for e in i["work"]]
+        return {i["id"]: [{k: v for k, v in e.items() if k in (("branch", "worktree", "by") if by else ("branch", "worktree"))}
+                             for e in i["work"]]  # remote, author and date: test_work_remote.py
                 for i in json.loads(out)}
 
     def branch_with_change(self, branch: str, rel: str = STORY_PATH) -> None:

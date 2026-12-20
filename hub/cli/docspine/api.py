@@ -7,7 +7,7 @@ import json
 import re
 from typing import List, Optional
 
-from . import check, criteria, model, render, repo, spokes
+from . import assumptions, check, criteria, model, render, repo, spokes
 from .project import Artifact, Project, artifacts_at
 from .text import NOT_FOREIGN
 
@@ -30,6 +30,9 @@ def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, storie
         item["criteria"] = [{"id": ac, "text": text, "requirements": _REQ_REF.findall(text),
                              "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text)}
                             for ac, text in check.acceptance_criteria(project, a)]
+        # what a build assumed, open or confirmed by the person (hub US-0089)
+        item["assumptions"] = [{"criterion": x.criterion, "text": x.text, "confirmed": not x.open}
+                               for x in assumptions.read(a.body)[0]]
         if work is not None:
             # where the story is worked on, apart from its status, and why (hub ADR-0050, ADR-0052,
             # US-0077, US-0080, US-0081)
@@ -42,6 +45,7 @@ def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, storie
                 if by:
                     item["work"].append({"branch": branch,
                                          "worktree": str(w.worktree) if w.worktree is not None else None,
+                                         "remote": w.remote, "author": w.author, "date": w.date,
                                          "by": by})
     return item
 

@@ -72,8 +72,13 @@ describes the procedure. Talk to the person in the project language (`language` 
   `proposed`, stop and hand over to `spine-spec-decide`; building against an open decision
   is `built-on-open-decision` (error 18).
 - **Flag, do not edit.** You never change the text of requirements, stories, decisions
-  or chapters. The one exception is the status change in step 4. A gap is reported and
-  handed back.
+  or chapters. The exceptions are the status change in step 4 and, where the profile allows it,
+  an open assumption in the story (below). A gap is reported and handed back.
+- **A prerequisite found while building.** If the build needs something another story is to
+  build and the main branch does not have it yet, stop: name that story and its status, and
+  propose to add it to this story's `depends_on` (with `spine-spec-require`) or to bring it in
+  early (METHOD 2.7). Do not change `depends_on` yourself, and do not build the other story's
+  part here.
 - **Every build commit carries the trailer.** Each commit of your build (code, tests, status
   change, what `render` regenerates) ends its message with the line `Spoke: implementation`.
   The check then verifies it against the write scope of implementation (STANDARD 11): a build
@@ -199,6 +204,15 @@ test of the capability would then be no honest proof; this is a requirement gap.
 Report a gap as a short finding with evidence: what is missing, why it blocks, where it
 goes. Do not guess, and do not interpret the requirement to fit.
 
+**With assumptions.** Only where `.spine/PROFILE.md` sets `build_assumptions: true` (METHOD 8.2):
+when an answer is missing that is neither a contradiction (with another story, an accepted ADR or
+a requirement) nor a question of the architecture, do not stop. Make the assumption you can
+defend, write it into the story under the heading Assumptions in the project language (German
+`## Annahmen`), one line `- AC-n (build, open): <sentence>` (German `- AC-n (Bau, offen): <Satz>`)
+for the criterion it concerns, build on it, and name every assumption in your answer: the person
+confirms it before the branch is merged. A contradiction or a question of the architecture still
+stops the build as above. Without the switch, stop and hand back; never write the section.
+
 If the plan is clean, show it briefly (test sketch, outline of the code, files touched)
 and, after approval, build.
 
@@ -210,6 +224,11 @@ and, after approval, build.
   Then the code. Follow the project's patterns.
 - After each change, compile and run the tests of the module: the existing ones stay
   green, the new one passes.
+- **A slow or flaky test: measure, do not guess.** Before you change anything because a test is
+  slow or fails now and then, measure: time it, run it several times, or record it with a
+  profiler (for the JVM the flight recorder, see the integration for Maven). Change the code only
+  once the measurement shows the cause, and say in your answer what you measured and what it
+  showed. Recordings are not committed.
 - **Without automated tests** (proof by hand, STANDARD 3.4): instead of the test,
   prepare the proof: what is checked, how, and what shows the result (a screenshot, a
   measurement). Produce it where you can, and say where the person has to check by hand.

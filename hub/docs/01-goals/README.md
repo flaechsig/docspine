@@ -6,7 +6,7 @@ leisten soll, heruntergebrochen in Epics, Stories und Requirements.
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 70 · ⛔ abgelöst 3 |
+| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 74 · ⛔ abgelöst 3 |
 | Requirements | vorgeschlagen 1 · umgesetzt 144 · abgelöst 23 |
 | [Entscheidungen](../09-decisions/) | angenommen 48 · verworfen 1 · abgelöst 4 |
 
@@ -50,6 +50,9 @@ Status: 🟡 in Arbeit
 | [US-0083](stories/US-0083.md) | render lässt Gate und Stufe bei veralteten Ergebnissen stehen | ✅ verifiziert |
 | [US-0084](stories/US-0084.md) | render schreibt nach einem Teillauf der Tests keine Belege herunter | ✅ verifiziert |
 | [US-0085](stories/US-0085.md) | check vergleicht den Status eines Commits mit seinen Eltern | ✅ verifiziert |
+| [US-0086](stories/US-0086.md) | decide schreibt Entscheidungen der Person nach den Regeln | ✅ verifiziert |
+| [US-0087](stories/US-0087.md) | query zeigt Arbeit auf Branches des Remote, mit Autor und Datum | ✅ verifiziert |
+| [US-0088](stories/US-0088.md) | ready sagt, ob ein Branch bereit zum Zusammenführen ist, und warum nicht | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 
@@ -128,6 +131,7 @@ Status: 🟡 in Arbeit
 | [US-0054](stories/US-0054.md) | Stufen aus dem Profil auch für req-results.json | ✅ verifiziert |
 | [US-0068](stories/US-0068.md) | Experiment festhalten | ✅ verifiziert |
 | [US-0075](stories/US-0075.md) | Der Standard sagt, was der Status festhält und ab wann er gilt | ✅ verifiziert |
+| [US-0089](stories/US-0089.md) | Annahmen im Bau stehen in der Story und warten auf die Person | ✅ verifiziert |
 
 ## Offene Fragen
 

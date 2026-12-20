@@ -33,3 +33,17 @@ class OlderVersions(Guide):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@criterion("US-0054", "AC-2")
+class MeasureWithTheFlightRecorder(Guide):
+    def test_records_a_test_run(self):
+        self.assertIn("## Measuring a slow or flaky test", self.text)
+        self.assertIn("-XX:StartFlightRecording=filename=target/jfr/test.jfr", self.text)
+
+    def test_reads_the_recording(self):
+        for command in ("jfr summary", "jfr view", "jfr print"):
+            self.assertIn(command, self.text)
+
+    def test_recordings_are_not_committed(self):
+        self.assertIn("Recordings are not committed", self.text)

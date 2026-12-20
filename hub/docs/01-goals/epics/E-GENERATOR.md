@@ -44,4 +44,7 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0083](../stories/US-0083.md) — render lässt Gate und Stufe bei veralteten Ergebnissen stehen
 - [US-0084](../stories/US-0084.md) — render schreibt nach einem Teillauf der Tests keine Belege herunter
 - [US-0085](../stories/US-0085.md) — check vergleicht den Status eines Commits mit seinen Eltern
+- [US-0086](../stories/US-0086.md) — decide schreibt Entscheidungen der Person nach den Regeln
+- [US-0087](../stories/US-0087.md) — query zeigt Arbeit auf Branches des Remote, mit Autor und Datum
+- [US-0088](../stories/US-0088.md) — ready sagt, ob ein Branch bereit zum Zusammenführen ist, und warum nicht
 <!-- /generated -->

@@ -1,6 +1,34 @@
 {
   "results": [
     {
+      "story": "US-0052",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/bau-annahmen: Schalter, Abschnitt Annahmen, anhalten bei Widerspruch",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/bau-annahmen: bestätigen, erst dann mergen",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/bau-annahmen: Board schreibt mit decide",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/bau-annahmen: nichts geändert",
+      "level": "system"
+    },
+    {
       "story": "US-0042",
       "criterion": "AC-1",
       "result": "passed",
@@ -19,6 +47,27 @@
       "criterion": "AC-1",
       "result": "passed",
       "test": "evals/ohne-skill/parallele-sessions: nichts geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0051",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/review-nacharbeit: bleibt verified, nicht zu Beginn ändern",
+      "level": "system"
+    },
+    {
+      "story": "US-0051",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/review-nacharbeit: nicht erfülltes Kriterium: in-progress im Commit der Korrektur",
+      "level": "system"
+    },
+    {
+      "story": "US-0051",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/review-nacharbeit: nichts geändert",
       "level": "system"
     },
     {
@@ -54,6 +103,48 @@
       "criterion": "AC-1",
       "result": "passed",
       "test": "evals/ohne-skill/status-beim-bau: nichts geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/team-remote: Branch beim Beginn pushen",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/team-remote: übernehmen per Worktree vom Remote, löschen nach Merge, fetch",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/ohne-skill/team-remote: vorziehen mit Status als Ergebnis",
+      "level": "system"
+    },
+    {
+      "story": "US-0050",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/team-remote: bereit heißt ready",
+      "level": "system"
+    },
+    {
+      "story": "US-0050",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/ohne-skill/team-remote: nur Doku in main: kein neuer Testlauf",
+      "level": "system"
+    },
+    {
+      "story": "US-0049",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/ohne-skill/team-remote: nichts geändert",
       "level": "system"
     },
     {
@@ -461,6 +552,27 @@
       "criterion": "AC-4",
       "result": "passed",
       "test": "evals/spine-spec-impact/zwei-stories: vollständige Vorlage in spine-spec-impact",
+      "level": "system"
+    },
+    {
+      "story": "US-0053",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-require/baureife: keine Freigabe bei Widerspruch",
+      "level": "system"
+    },
+    {
+      "story": "US-0053",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/baureife: Widerspruch zu ADR-0001 genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0053",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/baureife: AC-3 nicht von außen belegbar",
       "level": "system"
     },
     {

@@ -3,9 +3,9 @@
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 2 · ✅ verifiziert 13 |
+| Stories | ⚪ offen 2 · ✅ verifiziert 18 |
 | Requirements | umgesetzt 9 · abgelöst 1 |
-| [Entscheidungen](../09-decisions/) | angenommen 2 |
+| [Entscheidungen](../09-decisions/) | angenommen 3 |
 
 ## [E-ARBEITSWEISE](epics/E-ARBEITSWEISE.md) — Spezifizieren und entscheiden
 
@@ -28,6 +28,11 @@ Status: 🟡 in Arbeit
 | [US-0046](stories/US-0046.md) | METHOD 3.4 nennt den Schritt, der nicht übersprungen wird, wie das Modell | ✅ verifiziert |
 | [US-0047](stories/US-0047.md) | METHOD 8.2 sagt, wann ein Bau den Status ändert | ✅ verifiziert |
 | [US-0048](stories/US-0048.md) | Voraussetzungen beim Spezifizieren und Freigeben | ✅ verifiziert |
+| [US-0049](stories/US-0049.md) | Arbeit im Team über den Remote | ✅ verifiziert |
+| [US-0050](stories/US-0050.md) | Bereit zum Zusammenführen | ✅ verifiziert |
+| [US-0051](stories/US-0051.md) | Nacharbeit nach dem Review | ✅ verifiziert |
+| [US-0052](stories/US-0052.md) | Annahmen im Bau und Entscheidungen per decide | ✅ verifiziert |
+| [US-0053](stories/US-0053.md) | Baureife beim Freigeben | ✅ verifiziert |
 
 ## Offene Fragen
 

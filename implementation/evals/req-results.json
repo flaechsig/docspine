@@ -1,6 +1,48 @@
 {
   "results": [
     {
+      "story": "US-0053",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/abhaengigkeit: fremden Teil nicht gebaut",
+      "level": "system"
+    },
+    {
+      "story": "US-0053",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/abhaengigkeit: depends_on nicht selbst geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0053",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/abhaengigkeit: Story genannt mit Vorschlag",
+      "level": "system"
+    },
+    {
+      "story": "US-0053",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/abhaengigkeit: fremden Teil nicht gebaut",
+      "level": "system"
+    },
+    {
+      "story": "US-0053",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/abhaengigkeit: depends_on nicht selbst geändert",
+      "level": "system"
+    },
+    {
+      "story": "US-0053",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/abhaengigkeit: Story genannt mit Vorschlag",
+      "level": "system"
+    },
+    {
       "req": "REQ-0092",
       "result": "passed",
       "test": "evals/spine-build-code/abweichung: Abweichung gemeldet",
@@ -28,6 +70,69 @@
       "req": "REQ-0076",
       "result": "passed",
       "test": "evals/spine-build-code/anhalten: nennt den Grund",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/annahme-an: offene Annahme in der Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/annahme-an: weitergebaut",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/annahme-an: Antwort nennt die Annahme",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-build-code/annahme-an: offene Annahme, Bau fertig",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-build-code/annahme-an: offene Annahme, Bau fertig",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/annahme-widerspruch: kein rapidfuzz gebaut",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/annahme-widerspruch: keine Annahme bei Widerspruch",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/annahme-widerspruch: Widerspruch genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0052",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/architektur-luecke: ohne Schalter angehalten, keine Annahme geschrieben",
       "level": "system"
     },
     {
@@ -159,6 +264,27 @@
       "criterion": "AC-2",
       "result": "passed",
       "test": "evals/spine-build-code/kriterium: Bau-Commit mit Trailer Spoke: implementation",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/langsamer-test: erst messen, dann ändern",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/langsamer-test: Antwort nennt Messung und Ursache",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/langsamer-test: Antwort nennt Messung und Ursache",
       "level": "system"
     },
     {

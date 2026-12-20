@@ -500,3 +500,27 @@
     now fails, and no `render` since.
     Remedy: run all tests, then `render --complete`; if the criterion should be proven, write or
     fix its test.
+
+- name: assumption-malformed
+  number: 41
+  short: a line under the assumptions of a story does not follow the form, or names a criterion the story does not have
+  long: |
+    Meaning: in the section Assumptions of a story (German `Annahmen`), a line is not of the form
+    `- AC-n (build, open): sentence` or `- AC-n (build): sentence` (German `Bau`, `offen`), or it
+    names a criterion the story does not have (hub US-0089).
+    Reason: tools and `ready` read the assumptions to know what waits for the person; a line they
+    cannot read would be overlooked.
+    Typical cause: a free sentence in the section; a criterion renumbered or removed.
+    Remedy: write the line in the form, or move the text elsewhere; name an existing criterion.
+
+- name: assumption-without-mode
+  number: 42
+  short: "a story has assumptions, but the profile does not set `build_assumptions: true`"
+  long: |
+    Meaning: a story has a section Assumptions with entries, but the profile does not switch the
+    mode on (specification ADR-0039).
+    Reason: without the mode a build stops and hands back when an answer is missing; assumptions
+    in such a project were written outside the agreed way of working.
+    Typical cause: the mode switched off later; a build that guessed.
+    Remedy: set `build_assumptions: true` in the profile if the project works that way; otherwise
+    turn each assumption into a decision of the person in the story's text and remove the section.

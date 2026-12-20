@@ -3,7 +3,7 @@
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 4 · ✅ verifiziert 11 · ⛔ abgelöst 1 |
+| Stories | ⚪ offen 4 · ✅ verifiziert 14 · ⛔ abgelöst 1 |
 | Requirements | umgesetzt 20 |
 | [Entscheidungen](../09-decisions/) | angenommen 2 |
 
@@ -29,6 +29,9 @@ Status: 🟡 in Arbeit
 | [US-0049](stories/US-0049.md) | Der Bau-Skill sagt, wann sein Statuswechsel gilt | ✅ verifiziert |
 | [US-0050](stories/US-0050.md) | Der Bau-Skill nennt seinen Branch nach der Story | ✅ verifiziert |
 | [US-0051](stories/US-0051.md) | Der Bau-Skill sieht nach den Voraussetzungen einer Story | ✅ verifiziert |
+| [US-0052](stories/US-0052.md) | Bauen mit Annahmen, wenn das Profil es erlaubt | ✅ verifiziert |
+| [US-0053](stories/US-0053.md) | Eine entdeckte Abhängigkeit melden, nicht selbst eintragen | ✅ verifiziert |
+| [US-0054](stories/US-0054.md) | Messen statt raten bei einem langsamen oder wackeligen Test | ✅ verifiziert |
 
 ## Offene Fragen
 

@@ -25,4 +25,9 @@ Die Skills der Speiche specification und ihre Arbeitsweise (`METHOD.md`), nachge
 - [US-0046](../stories/US-0046.md) — METHOD 3.4 nennt den Schritt, der nicht übersprungen wird, wie das Modell
 - [US-0047](../stories/US-0047.md) — METHOD 8.2 sagt, wann ein Bau den Status ändert
 - [US-0048](../stories/US-0048.md) — Voraussetzungen beim Spezifizieren und Freigeben
+- [US-0049](../stories/US-0049.md) — Arbeit im Team über den Remote
+- [US-0050](../stories/US-0050.md) — Bereit zum Zusammenführen
+- [US-0051](../stories/US-0051.md) — Nacharbeit nach dem Review
+- [US-0052](../stories/US-0052.md) — Annahmen im Bau und Entscheidungen per decide
+- [US-0053](../stories/US-0053.md) — Baureife beim Freigeben
 <!-- /generated -->
