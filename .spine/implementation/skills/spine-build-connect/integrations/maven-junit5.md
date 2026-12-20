@@ -273,3 +273,25 @@ examples and are a different integration until they are tried.
 
 - JDK and Maven 3.8 or later
 - Python 3.9 or later for the checker; the build calls `python3`
+
+## Measuring a slow or flaky test
+
+Measure before you change anything (`spine-build-code`: measure, do not guess). The flight
+recorder of the JVM records a test run with little overhead:
+
+```
+mvn test -Dtest=OrderStoreTest \
+  -DargLine="-XX:StartFlightRecording=filename=target/jfr/test.jfr,settings=profile"
+```
+
+Read the recording with the `jfr` tool of the JDK:
+
+```
+jfr summary target/jfr/test.jfr                          # what was recorded, how many events
+jfr view hot-methods target/jfr/test.jfr                 # where the time goes
+jfr print --events jdk.ThreadSleep,jdk.JavaMonitorWait target/jfr/test.jfr   # waiting
+```
+
+If the project already sets `argLine` (for example for a coverage agent), append the option to it
+(`-DargLine="@{argLine} -XX:StartFlightRecording=…"`). Recordings are not committed: write them
+below `target/` or to a folder in `.gitignore`.

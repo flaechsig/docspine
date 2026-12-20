@@ -1,4 +1,4 @@
-<!-- spine 0.49 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.50 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -153,6 +153,7 @@ test_levels:                # optional: the level of a test by its name (section
   system: ["*.ui.*WindowTest"]
   integration: ["*.store.*Test"]
 criterion_level: system     # optional: the level an acceptance criterion needs, default system
+build_assumptions: false    # optional: a build may assume where an answer is missing (section 3.3)
 modules: [specification, implementation, acceptance]  # optional: the spokes in use (section 11)
 neighbours:                 # optional: other spine projects referred to as <name>:<ID> (section 4)
   hub: ../hub
@@ -298,6 +299,16 @@ not yet built, to plan ahead; `check` then prints a hint, not an error: `prerequ
 story is `planned` or further and a prerequisite is neither `verified` nor `validated`,
 `prerequisite-gone` when a prerequisite is `superseded` or `retired`. The overview shows what a
 story that is not yet verified waits for.
+
+**Assumptions.** Where the profile sets `build_assumptions: true`, a build that misses an answer
+may make an assumption it can defend and go on, instead of stopping (METHOD 8.2). It records the
+assumption in the story under the heading `## Assumptions` (in the project language, German
+`## Annahmen`), one line each: `- AC-n (build, open): <sentence>` (German `(Bau, offen)`). The
+person confirms it; the line then reads `- AC-n (build): <sentence>` (`decide confirm`, section 11).
+An open assumption is a hint of `check` (`assumption-open`), not an error, and a branch with one is
+not ready to be merged (`ready`). A line that does not follow the form or names a criterion the story
+does not have is `assumption-malformed`; assumptions in a project without the switch are
+`assumption-without-mode`.
 
 **Acceptance criteria.** A story may state its acceptance criteria under the heading
 `## Acceptance criteria` (in the project language, section 12). An acceptance criterion is a
@@ -943,11 +954,30 @@ The checker is a command-line tool that runs without a build system, as
   requirements); section 3.3; the branches `dist` and `public` of the delivery are left out. `by`
   does not tell building from specifying by itself: a branch `spec/us-0012-…` has `name` too. A
   tool that needs the difference looks at `code` or at the prefix of the branches it creates.
+  `work` also names the remote-tracking branches (`refs/remotes/<remote>/…`) that belong to the
+  story the same way, with `remote`, the name of the remote, and no working tree; a local branch has
+  `remote` null. The pointer `<remote>/HEAD` and the main branch of a remote are left out. Every
+  entry carries `author` and `date` of its last commit (ISO 8601). spine reads only the refs that
+  lie in the repository and fetches nothing: a tool that shows the work of a team fetches first.
+  For stories also `assumptions`, each with `criterion`, `text` and `confirmed`.
   For stories also `depends_on`, each prerequisite as `{id, status}` (`status` is null if it cannot
   be read), and `waiting`, true if a prerequisite is neither `verified` nor `validated` or cannot
   be read (section 3.3); with `--at`, on the same ref, a neighbour's from its working tree. With `--at`, a
   commit, branch or tag, it reads the artifacts as committed there instead of the working tree.
   Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
+- `decide <action> <ID>` — writes a decision of the person as its scribe (METHOD 3.4): `release`
+  a story (with the requirements its criteria name) or a requirement without a criterion,
+  `withdraw` such a release while nothing of it is built, `accept` an ADR, `validate` a verified
+  story with `--evidence <path> …` and `--verification <text>`, `confirm` the open assumptions of a
+  criterion (`decide confirm US-0001 AC-2`). A decision the rules do not permit changes nothing and
+  says why. It changes only the fields concerned in the front matter, then runs `render` and
+  `check`; it does not commit and prints the commit message. With `--dry-run` it writes nothing and
+  lists the files it would write.
+- `ready` — says whether the current branch is ready to be merged into the main branch (METHOD 2.7):
+  `ready`, or `not ready` with one line per reason, each starting with its key: `main-branch`,
+  `uncommitted`, `main-not-merged`, `no-results`, `stale-results`, `check`, `open-assumptions`.
+  Test results stay valid when the main branch changed only files under `docs/` since. It reads
+  only the repository and fetches nothing.
 - `next-id <prefix>` — prints the next free ID of a prefix, counting IDs reserved on local
   branches and files in other working trees of the repository, committed or not (METHOD 2.7).
   Spokes and skills number their artifacts this way.
@@ -1068,6 +1098,8 @@ number as its short form (ADR-0035). A finding names both:
 | 38 | `correction-not-noted` | since the main branch, an ADR was set back from `accepted` to `proposed` and its text changed, but its consequences name no new correction with its date |
 | 39 | `dependency-cycle` | a story names itself in `depends_on`, or the stories in `depends_on` form a cycle |
 | 40 | `cell-ahead-of-results` | a cell in the column Gate or Acceptance shows proven, but the test results do not prove the criterion |
+| 41 | `assumption-malformed` | a line under the assumptions of a story does not follow the form, or names a criterion the story does not have |
+| 42 | `assumption-without-mode` | a story has assumptions, but the profile does not set `build_assumptions: true` |
 
 **Generated views:**
 

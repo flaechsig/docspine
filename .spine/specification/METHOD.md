@@ -27,8 +27,17 @@ spine is designed for one person or a small team of up to about five people.
   scripted runs against the system) is a tool of the experiments, neither product code nor a test
   that proves a requirement; its commits carry no trailer `Spoke:`. The skill `spine-spec-explore`
   leads through this.
-- **Merge only when `check` reports `OK`**, with the tests run. A pull request or a merge
-  with `--no-ff` keeps the branch visible in the history.
+- **Merge only when the branch is ready.** A branch is ready to be merged when nothing is left
+  uncommitted, the main branch is merged into it, test results lie there that are not older than
+  the working tree, `check` reports `OK`, and no assumption is open (section 8.2).
+  `python3 .spine/spine.pyz ready` checks exactly this and names every reason it is not; merge
+  only when it says `ready`. When the main branch changed only documentation since the branch
+  parted from it, the test results stay valid: after merging it in, `render` and `check` suffice,
+  without a new test run. A pull request or a merge with `--no-ff` keeps the branch visible in
+  the history.
+- **Bringing a story in early.** A story may be merged into the main branch before it is
+  finished, for example because another story needs its work, when the branch is ready and the
+  story's status shows its result, such as `in-progress`; it is never set to `verified` for that.
 - **IDs become final on the main branch.** On a branch, a new ID takes the next free
   number and counts as a reservation. Before merging, bring the main branch into your
   branch. If two branches took the same number, Git reports a conflict on the file named
@@ -58,6 +67,15 @@ spine is designed for one person or a small team of up to about five people.
   - **After a merge into the main branch,** the session tells the other running sessions that the
     main branch moved on, so that they bring it into their branch before they merge. Where the
     tool can send messages between sessions, it sends one; otherwise it says so to the person.
+- **Working as a team on a remote.** Where the project has a remote, the branch of a story is
+  pushed when work on it begins, and every commit after: the pushed branch is the sign that
+  someone works on the story, `query story` shows it under `work` with author and date (STANDARD
+  11). spine reads only the refs in the repository, so a tool that shows the work of a team
+  fetches the remote (`git fetch`) before it asks. Whoever takes over the work of someone else
+  creates a working tree from the state on the remote:
+  `git worktree add ../<project>-<topic> -b <branch> origin/<branch>`. After the merge, the branch
+  is deleted locally and on the remote. A project without a remote is worked on by one person;
+  its local branches are the sign.
 - **A team shares a remote repository** as its meeting point. Where it lives and who has
   access is the team's decision. Connecting an existing project: create an empty
   repository at the provider, then `git remote add origin <url>` and
@@ -92,7 +110,14 @@ person's decision, not as the work of a spoke (ADR-0038). It writes only what th
   acceptance, and `verification`, how and by whom it was accepted (STANDARD 3.3);
 - other decisions that a spoke puts to the person, such as accepting an ADR.
 
+- confirming an assumption a build made (section 8.2).
+
 It does not write what a build or a check proves: `implemented`, `in-progress` and `verified`.
+Such a tool writes with `python3 .spine/spine.pyz decide <action> <ID>` (`release`, `withdraw`,
+`accept`, `validate`, `confirm`), which enforces these rules, and reads the artifacts with
+`query`, instead of changing front matter by itself or building paths and rules of its own. A
+branch with an open assumption is not merged until the person has confirmed it or the work has
+replaced it.
 Each decision is a commit of its own, without the trailer `Spoke:`, with the person as author,
 after `render` and with `check` reporting `OK`; the message says what was decided, such as
 `spec: US-NNNN released for building`.
@@ -144,6 +169,20 @@ Until then it is a draft in the working tree; if the build or the check fails, s
 
 Without test results, `evidence` and `verification` together prove the requirement, and
 `confidence` is set by hand.
+
+**Rework after a review.** When the person reviews a `verified` story and asks for rework, the
+story stays `verified` as long as every criterion is proven; the commit of the rework records the
+new result. The status is not changed when the rework begins. When the review finds that a
+criterion is not met, for example because its proof is hollow (section 8.3), the story is set to
+`in-progress` in the commit of that correction, as its result.
+
+**Assumptions while building.** By default a build that misses an answer stops and hands back.
+Where the profile sets `build_assumptions: true` (ADR-0039), it makes an assumption it can defend
+instead, writes it as an open assumption into the section Assumptions of the story
+(`- AC-n (build, open): <sentence>`, STANDARD 3.3), names it in its answer, and goes on. It still
+stops at a contradiction with another story, an accepted ADR or a requirement, and at anything that
+affects the architecture (section 6). The person confirms each assumption (section 3.4); one the
+person does not share becomes rework or a change of the story.
 
 ### 8.3 Is the proof honest?
 

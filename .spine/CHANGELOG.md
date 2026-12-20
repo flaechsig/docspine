@@ -4,6 +4,38 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.50
+
+Rules from a team that works with spine on a shared remote (after a report from deskspine).
+
+- **`decide`** (hub US-0086). `spine decide release|withdraw|accept|validate|confirm <ID>` writes a
+  decision of the person as its scribe, as a board or another tool does it: it changes only the
+  fields concerned, refuses what the rules do not permit and says why, then runs `render` and
+  `check`. It does not commit; it prints the commit message. `--dry-run` lists what it would write.
+- **`ready`** (hub US-0088). Says whether the current branch may be merged: not on the main
+  branch, nothing uncommitted, main merged in, test results there and fresh, `check` OK, no open
+  assumption. Each reason has a key. If the main branch changed only `docs/` since the branch
+  started, the test results stay valid (METHOD 2.7).
+- **Work on the remote** (hub US-0087). `query` lists under `work` the remote-tracking branches of
+  a story too, with `remote`, `author` and `date` of the last commit. Run `git fetch` first.
+- **Assumptions while building** (hub US-0089, specification ADR-0039, implementation US-0052).
+  With `build_assumptions: true` in the profile the build answers a small open point itself,
+  writes it as `- AC-n (build, open): …` under `## Assumptions` in the story and goes on; it still
+  stops at a contradiction, at architecture and at an open prerequisite. `check` errors 41
+  (`assumption-malformed`) and 42 (`assumption-without-mode`), hint `assumption-open`; `ready`
+  refuses the merge until `decide confirm` confirmed each one. Default is `false`: the build stops
+  as before.
+- **METHOD** (specification US-0049 to US-0052). 2.7: push a story's branch when work on it
+  starts, take over work with `git worktree add … origin/<branch>`, delete the branch after the
+  merge, bring a story in early with its real status, merge only when `ready`. 3.4: confirming an
+  assumption is a decision of the person. 8.2: rework after a review keeps `verified` unless a
+  criterion is no longer met; then `in-progress` in the commit of the correction.
+- **Skills.** `spine-spec-require` releases only criteria a test can prove from outside and that
+  do not contradict an accepted ADR (specification US-0053). `spine-build-code` stops at a
+  prerequisite another story is to build and names it instead of writing `depends_on`
+  (implementation US-0053), and measures a slow or flaky test before changing anything; the Maven
+  integration shows how with JFR (implementation US-0054).
+
 ## 0.49
 
 - **Status changes after merging the main branch** (hub US-0085, after a report on 0.48). `check`
