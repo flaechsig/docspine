@@ -4,6 +4,14 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.56
+
+- **`decide` writes both sides of a supersession** (hub US-0095, after a question from deskspine).
+  `decide accept ADR-n` sets each ADR that ADR-n names in `supersedes` to `superseded` with
+  `superseded_by: ADR-n`, as STANDARD section 5 asks; the commit message names them
+  (`spec: ADR-n accepted, supersedes ADR-m`). It refuses when one of them is neither accepted nor
+  superseded. `decide retire REQ-n --by REQ-m` adds REQ-n to `supersedes` of REQ-m.
+
 ## 0.55
 
 - **`export`** (hub US-0094, agreed with deskspine). `spine export` prints the documentation as
