@@ -37,7 +37,7 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "waiting": "waits for", "reached": "level", "reached.none": "no test", "reached.unleveled": "no level",
         "crit.low.note": "a passing test proves the criterion, but not at the level it requires. The level of a "
                          "test is set by `test_levels` in `.spine/PROFILE.md`, the level a criterion requires by "
-                         "`criterion_level`.", "crit.changed": "⚠️ text changed",
+                         "`criterion_level`.", "crit.changed": "⚠️ text changed", "crit.superseded": "↪ superseded by {by}",
         "exec.manual": "manual", "exec.automated": "automated", "exec.both": "manual + automated",
         "text_column": "Text", "open_question": "open question",
         "index.adr": "Architecture decisions", "index.requirement": "Requirements",
@@ -86,7 +86,7 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "waiting": "wartet auf", "reached": "Stufe", "reached.none": "ohne Test", "reached.unleveled": "ohne Stufe",
         "crit.low.note": "Ein bestandener Test belegt das Kriterium, aber nicht auf der verlangten Stufe. Die Stufe "
                          "eines Tests legt `test_levels` in `.spine/PROFILE.md` fest, die verlangte Stufe "
-                         "`criterion_level`.", "crit.changed": "⚠️ Text geändert",
+                         "`criterion_level`.", "crit.changed": "⚠️ Text geändert", "crit.superseded": "↪ abgelöst durch {by}",
         "exec.manual": "manuell", "exec.automated": "automatisiert", "exec.both": "manuell + automatisiert",
         "text_column": "Text", "open_question": "offene Frage",
         "index.adr": "Architekturentscheidungen", "index.requirement": "Requirements",

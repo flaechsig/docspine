@@ -57,4 +57,5 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0098](../stories/US-0098.md) — Überschneidungen für jede Datei der Doku, ohne erzeugte Bereiche
 - [US-0099](../stories/US-0099.md) — validate ohne Beleg von Hand, wenn jedes Kriterium in der Abnahme belegt ist
 - [US-0100](../stories/US-0100.md) — decide retire nimmt eine Entscheidung als Nachfolger einer Story
+- [US-0101](../stories/US-0101.md) — Einzelne Akzeptanzkriterien durch eine andere Story ablösen
 <!-- /generated -->

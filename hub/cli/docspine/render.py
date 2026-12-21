@@ -255,7 +255,7 @@ def held_cells(project: Project, story: Artifact, text: str, status: Optional[di
     out = {}
     for ac, written in criteria.current_cells(text, project.language).items():
         state = status.get(ac)
-        if state is None:
+        if state is None or state.get("superseded_by"):
             continue
         if written[:1] == [proven] and state["gate"] in (NO_TEST, LOW):
             out[(ac, "gate")] = written[0]

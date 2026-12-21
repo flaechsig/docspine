@@ -525,3 +525,17 @@
     Typical cause: the mode switched off later; a build that guessed.
     Remedy: set `build_assumptions: true` in the profile if the project works that way; otherwise
     turn each assumption into a decision of the person in the story's text and remove the section.
+
+- name: superseded-criterion-unknown
+  number: 43
+  short: "an entry of `supersedes_criteria` is not of the form `US-NNNN AC-n`, or names a criterion that does not exist or belongs to the story itself"
+  long: |
+    Meaning: a story names in `supersedes_criteria` the acceptance criteria of other stories whose
+    behaviour goes with it (hub US-0101). An entry is not of the form `US-NNNN AC-n`, the story or
+    its criterion does not exist, or it names a criterion of the story itself.
+    Reason: a superseded criterion needs no proof; an entry that names nothing would free nothing,
+    and one that names the wrong criterion would free the wrong one.
+    Typical cause: a typing error; a criterion renumbered; a story that names its own criterion
+    instead of giving it a new ID.
+    Remedy: name an existing criterion of another story; a criterion of the story itself whose
+    content changes gets a new ID instead (STANDARD 3.3).

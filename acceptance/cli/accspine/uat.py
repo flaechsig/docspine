@@ -190,7 +190,9 @@ def proven(entries: List[dict], key: str, hashes: Optional[Dict[str, str]] = Non
 
 
 def _open(criterion: dict) -> bool:
-    return bool(criterion.get("open")) or str(criterion.get("text", "")).startswith("UNKNOWN")
+    """An open question, or a criterion another story supersedes (hub US-0101): neither is accepted."""
+    return (bool(criterion.get("open")) or str(criterion.get("text", "")).startswith("UNKNOWN")
+            or bool(criterion.get("superseded_by")))
 
 
 # ---- plan --------------------------------------------------------------------------------------

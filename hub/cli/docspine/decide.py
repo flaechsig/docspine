@@ -96,6 +96,9 @@ def _release(project: Project, ident: str, change: Change) -> str:
     missing = [r for r in _named(project, story) if r not in reqs]
     if missing:
         raise DecideError(f"{ident} names {', '.join(missing)}, which do not exist")
+    wrong = [f.message for f in check.superseded_criteria_refs(project) if f.path == project.rel(story.path)]
+    if wrong:   # the criteria it supersedes must exist (US-0101)
+        raise DecideError("; ".join(wrong))
     change.set(story, status="planned")
     for r in _named(project, story):
         if reqs[r].get("status") == "proposed":
@@ -244,10 +247,11 @@ def _validate(project: Project, ident: str, change: Change, evidence: List[str],
 
 def _validate_by_acceptance(project: Project, ident: str, story: Artifact, change: Change) -> str:
     """validated without a proof by hand: only when every criterion is proven in acceptance (US-0099)."""
-    status = check.criteria_status(project, story)
-    missing = [ac for ac, _ in check.acceptance_criteria(project, story) if ac and status[ac]["acceptance"] != check.PROVEN]
+    missing, changed = check.acceptance_missing(project, story)
+    if not missing and not check.proven_in_acceptance(project, story):
+        raise DecideError(f"{ident} has no criterion that needs a proof; validate it by hand with --evidence "
+                          f"and --verification")
     if missing:
-        changed = [ac for ac in missing if status[ac]["acceptance"] == check.CHANGED]
         why = f" ({', '.join(changed)}: text changed since the verdict)" if changed else ""
         raise DecideError(f"{ident}: {', '.join(missing)} not proven in acceptance{why}; validate without "
                           f"--evidence and --verification needs every criterion proven in acceptance")

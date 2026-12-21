@@ -4,6 +4,21 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.62
+
+- **Single acceptance criteria superseded by another story** (hub US-0101, found by deskspine). A
+  story names in `supersedes_criteria: [US-NNNN AC-n, …]` the criteria of other stories whose
+  behaviour goes with it; the person decides it with the release. While the story is released
+  (`planned` or further, not gone), those criteria need no proof: no error 34, 26 or 22 for them,
+  and `render` writes `↪ superseded by US-NNNN` into their cells. They keep their row and ID, so the
+  old test may stay on the main branch until the build of the new story removes it. `decide
+  release` refuses an entry that names no criterion; `check` reports it as
+  `superseded-criterion-unknown` (error 43). `query story` gives `superseded_by` per criterion, and
+  `check` hints to retire a story whose criteria are all superseded.
+- **Fixed:** a story set to `validated` with `decide validate` without a proof by hand (0.60) was
+  reported as `reserved-status` (error 31). A validated story whose every criterion is proven in
+  acceptance is no longer reported.
+
 ## 0.61
 
 - **`decide retire` with a decision as successor** (hub US-0100, found by deskspine). A story can

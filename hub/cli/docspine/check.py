@@ -29,12 +29,13 @@ def run(project: Project, with_tests: bool = True) -> List[Finding]:
                   status_transitions, validated_acceptance, spoke_models, superseded_references,
                   open_question_done, closed_risk_without_story, spoke_scope, reserved_statuses,
                   model_version, criteria_proven, manual_execution, neighbour_text, corrected_decisions,
-                  dependency_cycles, cells_ahead, assumptions):
+                  dependency_cycles, cells_ahead, assumptions, superseded_criteria_refs):
         if not with_tests and check.__name__ in TEST_CHECKS:
             continue
         findings.extend(check(project))
     project.warnings.extend(prerequisite_hints(project))
     project.warnings.extend(assumption_hints(project))
+    project.warnings.extend(superseded_story_hints(project))
     project.warnings.extend(overlaps(project))
     return sorted(findings, key=lambda f: (f.path, f.code, f.message))
 
@@ -693,11 +694,8 @@ def validated_acceptance(project: Project) -> List[Finding]:
     for story in project.of_kind("story"):
         if story.get("status") != "validated" or (story.list("evidence") and story.get("verification")):
             continue
-        status = criteria_status(project, story)
-        missing = [ac for ac, _ in acceptance_criteria(project, story)
-                   if ac and status[ac]["acceptance"] != "proven"]
+        missing, changed = acceptance_missing(project, story)
         if missing:
-            changed = [ac for ac in missing if status[ac]["acceptance"] == CHANGED]
             why = f" ({', '.join(changed)}: text changed since the verdict)" if changed else ""
             out.append(_f(project, 26, story, f"story is validated, but {', '.join(missing)} has no passing "
                                               f"acceptance result{why}, and the story has no proof by hand "
@@ -727,6 +725,83 @@ def _in_acceptance(results: list, text: str) -> tuple:
         return CHANGED, stale
     wanted = {FAILED: "failed", PROVEN: "passed"}.get(outcome)
     return outcome, [r for r in valid if r.result == wanted]
+
+
+# a story that is released and not gone supersedes the criteria it names (US-0101)
+_CRITERION_REF = re.compile(r"^(US-\d{4}) (AC-\d+)$")
+SUPERSEDING = ("planned", "in-progress", "verified", "validated")
+
+
+def superseded_criteria(project: Project) -> dict:
+    """(story ID, AC-n) -> the ID of the story that supersedes the criterion: a story released for
+    building or further names it in `supersedes_criteria` (US-0101). Several: the first by ID."""
+    cached = getattr(project, "_superseded_criteria", None)
+    if cached is not None:
+        return cached
+    out: dict = {}
+    for story in sorted(project.of_kind("story"), key=lambda s: s.id):
+        if story.get("status") not in SUPERSEDING:
+            continue
+        for entry in story.list("supersedes_criteria"):
+            m = _CRITERION_REF.match(" ".join(entry.split()))
+            if m and m.group(1) != story.id:
+                out.setdefault((m.group(1), m.group(2)), story.id)
+    project._superseded_criteria = out
+    return out
+
+
+def superseded_criteria_refs(project: Project) -> List[Finding]:
+    """superseded-criterion-unknown: an entry of supersedes_criteria that names no criterion of
+    another story (US-0101)."""
+    out = []
+    stories = project.by_id("story")
+    for story in project.of_kind("story"):
+        for entry in story.list("supersedes_criteria"):
+            m = _CRITERION_REF.match(" ".join(entry.split()))
+            if not m:
+                why = "is not of the form 'US-NNNN AC-n'"
+            elif m.group(1) == story.id:
+                why = "names a criterion of the story itself; a criterion whose content changes gets a new ID"
+            elif m.group(1) not in stories:
+                why = f"names {m.group(1)}, which does not exist"
+            elif m.group(2) not in {ac for ac, _ in acceptance_criteria(project, stories[m.group(1)]) if ac}:
+                why = f"names {m.group(2)}, which {m.group(1)} does not have"
+            else:
+                continue
+            out.append(_f(project, 43, story, f"supersedes_criteria '{entry}' {why}"))
+    return out
+
+
+def superseded_story_hints(project: Project) -> List[str]:
+    """criteria-superseded: every criterion of a story that is not gone is superseded; it can be
+    retired (US-0101)."""
+    gone = superseded_criteria(project)
+    hints = []
+    for story in project.of_kind("story"):
+        if story.get("status") in (*GONE, "rejected"):
+            continue
+        acs = [ac for ac, _ in acceptance_criteria(project, story) if ac]
+        by = list(dict.fromkeys(gone[(story.id, ac)] for ac in acs if (story.id, ac) in gone))
+        if acs and all((story.id, ac) in gone for ac in acs):
+            hints.append(f"criteria-superseded: {project.rel(story.path)}: every criterion of {story.id} is "
+                         f"superseded (by {', '.join(by)}); retire it: decide retire {story.id} --by {by[0]}")
+    return sorted(hints)
+
+
+def acceptance_missing(project: Project, story: Artifact) -> Tuple[List[str], List[str]]:
+    """(criteria not proven in acceptance, those of them whose text changed since the verdict);
+    superseded criteria need no proof (US-0099, US-0101)."""
+    status = criteria_status(project, story)
+    missing = [ac for ac, _ in acceptance_criteria(project, story)
+               if ac and status[ac]["acceptance"] != PROVEN and not status[ac].get("superseded_by")]
+    return missing, [ac for ac in missing if status[ac]["acceptance"] == CHANGED]
+
+
+def proven_in_acceptance(project: Project, story: Artifact) -> bool:
+    """The story has criteria that need a proof, and each of them is proven in acceptance."""
+    gone = superseded_criteria(project)
+    needed = [ac for ac, _ in acceptance_criteria(project, story) if ac and (story.id, ac) not in gone]
+    return bool(needed) and not acceptance_missing(project, story)[0]
 
 
 def criteria_status(project: Project, story: Artifact) -> dict:
@@ -779,6 +854,9 @@ def criteria_status(project: Project, story: Artifact) -> dict:
         if gate == PROVEN and project.tests_loaded and ac not in own_high and not any(ref in high_reqs for ref in refs):
             gate = LOW
         out[ac] = {"gate": gate, "acceptance": _in_acceptance(accepted.get(ac, []), text)[0]}
+        by = superseded_criteria(project).get((story.id, ac))
+        if by:
+            out[ac]["superseded_by"] = by   # needs no proof (US-0101)
     return out
 
 
@@ -886,7 +964,7 @@ def cells_ahead(project: Project) -> List[Finding]:
         status = criteria_status(project, story)
         for ac, written in criteria.current_cells(story.body, project.language).items():
             state = status.get(ac)
-            if state is None:
+            if state is None or state.get("superseded_by"):
                 continue
             columns = []
             if written[:1] == [proven] and state["gate"] != PROVEN:
@@ -908,7 +986,8 @@ def criteria_proven(project: Project) -> List[Finding]:
             continue
         status = criteria_status(project, story)
         for ac, text in acceptance_criteria(project, story):
-            if ac and not text.startswith("UNKNOWN") and status[ac]["gate"] != PROVEN:
+            if ac and not text.startswith("UNKNOWN") and status[ac]["gate"] != PROVEN \
+                    and not status[ac].get("superseded_by"):
                 gate = status[ac]["gate"]
                 why = ("a test failed" if gate == FAILED
                        else f"it has no passing test at level {project.criterion_level()}, neither its own nor "
@@ -970,7 +1049,9 @@ def open_question_done(project: Project) -> List[Finding]:
     for story in project.of_kind("story"):
         if story.get("status") not in STORY_DONE:
             continue
-        open_ = [ac for ac, text in acceptance_criteria(project, story) if ac and text.startswith("UNKNOWN")]
+        gone = superseded_criteria(project)
+        open_ = [ac for ac, text in acceptance_criteria(project, story)
+                 if ac and text.startswith("UNKNOWN") and (story.id, ac) not in gone]
         if open_:
             out.append(_f(project, 22, story, f"story is {story.get('status')}, but {', '.join(open_)} "
                                               f"is still an open question"))
@@ -1124,6 +1205,8 @@ def reserved_statuses(project: Project) -> List[Finding]:
     for path, a in artifacts.items():
         if a.list("evidence") and a.get("verification"):
             continue  # accepted by hand
+        if a.kind == "story" and a.get("status") == "validated" and proven_in_acceptance(project, a):
+            continue  # every criterion proven in acceptance: the person's decision (US-0099)
         reserved = model.reserved(a.kind)
         previous = (_fm(content.get((base, path))) or {}).get("status")
         steps = [(sha, spoke) for sha, spoke, ch in commits if any(p == path for _, p in ch)]

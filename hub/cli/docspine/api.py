@@ -34,8 +34,11 @@ def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, storie
         item["depends_on"] = [{"id": ref, "status": status} for ref, status in prereqs]
         item["waiting"] = bool(check.waiting_on(prereqs))
         # criterion_hash: the fingerprint a verdict of the acceptance carries (US-0045)
+        # superseded_by: the story that supersedes the criterion, which then needs no proof (US-0101)
+        gone = check.superseded_criteria(project)
         item["criteria"] = [{"id": ac, "text": text, "requirements": _REQ_REF.findall(text),
-                             "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text)}
+                             "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text),
+                             "superseded_by": gone.get((a.id, ac))}
                             for ac, text in check.acceptance_criteria(project, a)]
         # what a build assumed, open or confirmed by the person (hub US-0089)
         item["assumptions"] = [{"criterion": x.criterion, "text": x.text, "confirmed": not x.open}

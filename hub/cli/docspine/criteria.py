@@ -128,6 +128,8 @@ def fill(text: str, language: str, status: Dict[str, Dict[str, str]], with_accep
         state = status.get(own[0])
         if state is None:
             generated = [""] * (2 if with_acceptance else 1)
+        elif state.get("superseded_by"):   # needs no proof (US-0101)
+            generated = [labels["crit.superseded"].format(by=state["superseded_by"])] * (2 if with_acceptance else 1)
         elif unescape(own[1]).startswith("UNKNOWN"):
             generated = [labels["open_question"]] * (2 if with_acceptance else 1)
         else:

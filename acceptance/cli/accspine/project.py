@@ -41,6 +41,8 @@ class Criterion:
     # the fingerprint of the text, as the checker of the hub gives it (hub US-0045); "" from an
     # older checker
     hash: str = ""
+    # the story that supersedes the criterion (hub US-0101): it needs no test case then
+    superseded_by: str = ""
 
     @property
     def key(self) -> str:
@@ -96,7 +98,8 @@ def query_stories(root: Path) -> List[dict]:
 
 def criteria(root: Path, stories: Optional[List[dict]] = None) -> List[Criterion]:
     """All acceptance criteria of all stories, in story order, as the checker of the hub reads them."""
-    return [Criterion(story["id"], c["id"], c["text"], str(c.get("criterion_hash") or ""))
+    return [Criterion(story["id"], c["id"], c["text"], str(c.get("criterion_hash") or ""),
+                      str(c.get("superseded_by") or ""))
             for story in (query_stories(root) if stories is None else stories)
             for c in story.get("criteria", []) if c.get("id")]
 

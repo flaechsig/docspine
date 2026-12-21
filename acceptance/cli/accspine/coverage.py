@@ -61,6 +61,8 @@ def run(root: Path) -> List[Finding]:
     tested = {t.key for t in tests}
     out: List[Finding] = []
     for c in criteria:
+        if c.superseded_by:
+            continue   # needs no test case; one that still names it is no error (hub US-0101)
         if c.unclear:
             out.append(Finding("unclear", c.key, "acceptance criterion is an open question; it cannot be tested yet"))
         elif c.key not in tested:

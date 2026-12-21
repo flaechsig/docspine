@@ -100,6 +100,13 @@ decisions) writes no code. Building works only on released stories and requireme
 lets a project specify completely before building, or release and build each story right
 away.
 
+**Behaviour that goes with a story.** Before the release, ask whether the story removes behaviour
+that a criterion of another story describes. If so, the story names those criteria in
+`supersedes_criteria` (`[US-NNNN AC-n, …]`, STANDARD 3.3), and the person decides it with the
+release. From the release on, those criteria need no proof; the build of the story removes their
+tests on its branch and leaves the other story's text alone. If the story replaces another story
+as a whole, retire that one instead (`decide retire --by`).
+
 **The release is a change of its own.** It is committed before any code of the story, never
 in the same commit as the build. A single change that moves a requirement from `proposed` to
 `implemented` skips a step, and the check reports it (`status-transition`). A build commit may

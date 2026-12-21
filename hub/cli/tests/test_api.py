@@ -39,9 +39,9 @@ class Query(CliTest):
         criteria = json.loads(self.cli("query", "story")[1])[0]["criteria"]
         self.assertEqual(criteria, [
             {"id": "AC-1", "text": "Shows up (REQ-0001).", "requirements": ["REQ-0001"], "open": False,
-             "criterion_hash": fingerprint("Shows up.")},
+             "criterion_hash": fingerprint("Shows up."), "superseded_by": None},
             {"id": "AC-2", "text": "UNKNOWN — open question: sorted?", "requirements": [], "open": True,
-             "criterion_hash": fingerprint("UNKNOWN — open question: sorted?")}])
+             "criterion_hash": fingerprint("UNKNOWN — open question: sorted?"), "superseded_by": None}])
 
     def test_unknown_kind(self):
         self.write({})

@@ -444,6 +444,20 @@ class ValidateByAcceptance(DecideTest):
         self.assertIn("hub US-0099", changelog[:changelog.index("## 0.59")])
 
 
+    @criterion("US-0101", "AC-7")
+    def test_validated_by_acceptance_is_no_reserved_status(self):
+        self.set_status(STORY_PATH, "verified")
+        self.run_git("switch", "-q", "-c", "feat/accept")   # error 31 looks at the commits since main
+        self.accepted(self.verdict("AC-1"), self.verdict("AC-2"))
+        _, out, _ = self.cli("decide", "validate", "US-0001")
+        self.assertNotIn("reserved-status", out)
+        self.run_git("add", "-A")
+        self.run_git("commit", "-q", "-m", "accept: US-0001 validated, every criterion proven in acceptance")
+        codes = [f.code for f in check.run(project.load(self.root))]
+        self.assertNotIn(31, codes)
+        self.accepted(self.verdict("AC-1"))   # no longer proven: the status needs the spoke or a proof by hand
+        self.assertIn(31, [f.code for f in check.run(project.load(self.root))])
+
 class RetireByDecision(DecideTest):
     """A story retired with a decision as its successor (US-0100)."""
 
