@@ -7,19 +7,19 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, api, check, decide, diagram, export, journal, migrate, modules, project, proof, ready, render, resolve, renumber, rules, version
+from . import __version__, api, check, decide, diagram, export, journal, migrate, modules, project, proof, ready, render, resolve, renumber, rules, version, worktree
 
 
 # the commands that take IDs or other arguments after the command
-WITH_IDS = {"renumber", "explain", "query", "next-id", "journal", "diagram", "proof", "decide"}
+WITH_IDS = {"renumber", "explain", "query", "next-id", "journal", "diagram", "proof", "decide", "worktree"}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="spine", description="Check and render documentation after spine.")
     parser.add_argument("--root", default=".", help="repository root containing .spine/PROFILE.md (default: .)")
     parser.add_argument("--version", action="version", version=f"spine {__version__}")
-    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready", "resolve", "export"])
-    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, reject ADR-0003, validate US-0001, confirm US-0001 AC-2, retire US-0001 [--by US-0002]; diagram: source files "
+    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready", "resolve", "export", "worktree"])
+    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, reject ADR-0003, validate US-0001, confirm US-0001 AC-2, retire US-0001 [--by US-0002]; worktree: add BRANCH or remove BRANCH; diagram: source files "
                              "(default: every diagram source whose image is not current)")
     parser.add_argument("--without-tests", action="store_true",
                         help="check: skip what needs test results (errors 8, 9, 10); render: read no test results and "
@@ -37,6 +37,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="export: write the document to this file instead of the standard output")
     parser.add_argument("--current", action="store_true",
                         help="export: leave out superseded, retired, rejected and closed artifacts")
+    parser.add_argument("--from", dest="start", metavar="REF",
+                        help="worktree add: start the new branch from this commit, branch or tag instead of "
+                             "the main branch")
     parser.add_argument("--by", metavar="ID",
                         help="decide retire: the successor, written to superseded_by")
     parser.add_argument("--dry-run", action="store_true",
@@ -50,6 +53,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     with_tests = not args.without_tests
     if args.at is not None and args.command not in ("query", "export"):
         print(f"spine: --at belongs to query and export, not to {args.command}", file=sys.stderr)
+        return 2
+    if args.start is not None and args.command != "worktree":
+        print(f"spine: --from belongs to worktree add, not to {args.command}", file=sys.stderr)
         return 2
     if args.ids and args.command not in WITH_IDS:  # US-0063
         print(f"spine: {args.command} takes no IDs ({' '.join(args.ids)}); it always works on the whole "
@@ -236,6 +242,35 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(f"- {line}")
             return 1
         print("ready")
+        return 0
+
+    if args.command == "worktree":  # US-0096: every working tree under .worktree/
+        if len(args.ids) != 2 or args.ids[0] not in ("add", "remove"):
+            print("spine: worktree needs add or remove and a branch, e.g. worktree add feat/export",
+                  file=sys.stderr)
+            return 2
+        action, branch = args.ids
+        if args.start is not None and action != "add":
+            print("spine: --from belongs to worktree add", file=sys.stderr)
+            return 2
+        from . import repo
+        main = repo.main_branch(proj.root, proj.profile)
+        try:
+            if action == "add":
+                path, folder, written = worktree.add(proj.root, branch, main, args.start)
+                for rel in written:
+                    print(f"written: {rel}")
+                print(f"worktree: {path}")
+                print(f"project: {folder}")
+            else:
+                path, hints = worktree.remove(proj.root, branch, main)
+                print(f"removed: {path}")
+                print(f"deleted branch: {branch}")
+                for hint in hints:
+                    print(f"hint: {hint}")
+        except worktree.WorktreeError as exc:
+            print(f"spine: {exc}; nothing changed", file=sys.stderr)
+            return 2
         return 0
 
     if args.command == "export":  # US-0094: the documentation as one document

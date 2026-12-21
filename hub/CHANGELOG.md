@@ -4,6 +4,16 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.57
+
+- **`worktree add` and `worktree remove`** (hub US-0096). Every working tree for parallel work
+  now lies in `.worktree/<branch>` in the root of the repository, named after its branch with `-`
+  for `/`; `worktree add` creates it (a new branch from the main branch, a local one checked out,
+  one only on `origin` taken over) and adds `.worktree/` to `.gitignore`; `worktree remove`
+  removes it wherever it lies and deletes the branch, once it is merged and nothing is
+  uncommitted. METHOD 2.7 uses both instead of `git worktree add ../…`. Working trees created
+  before stay where they are until their branch is merged.
+
 ## 0.56
 
 - **`decide` writes both sides of a supersession** (hub US-0095, after a question from deskspine).

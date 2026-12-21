@@ -52,4 +52,5 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0093](../stories/US-0093.md) — query nennt den Status eines Epics und die Überschneidungen
 - [US-0094](../stories/US-0094.md) — Die Doku als ein Dokument exportieren
 - [US-0095](../stories/US-0095.md) — decide schreibt beide Seiten einer Ablösung
+- [US-0096](../stories/US-0096.md) — Worktrees einheitlich unter .worktree
 <!-- /generated -->

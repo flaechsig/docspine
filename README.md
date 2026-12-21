@@ -1,3 +1,5 @@
+<img src="assets/docspine.svg" alt="" width="96">
+
 # docspine
 
 docspine ist eine Familie von Werkzeugen, mit denen KI-Agenten selbstständig an Software
@@ -104,9 +106,9 @@ Arbeitsweise ist noch in Bewegung; was sich bewährt, wandert in die Regeln der 
 - **IDs werden erst auf `main` endgültig.** Vergeben zwei Branches dieselbe Nummer, löst
   `spine.pyz renumber ALT NEU` das auf und zieht alle Verweise mit.
 - **Worktrees für parallele Aufgaben.** Wer an mehreren Dingen im selben Repo arbeitet, Mensch
-  oder Agent, legt je Aufgabe einen Worktree an (`git worktree add ../projekt-bau feat/…`).
-  Ein Branch kann nur in einem Worktree ausgecheckt sein; fertige Worktrees räumt
-  `git worktree remove` wieder auf. `next-id` zählt die IDs aller Worktrees mit, so vergeben
+  oder Agent, legt je Aufgabe einen Worktree an: `spine.pyz worktree add feat/…` legt ihn unter
+  `.worktree/feat-…` im Repo an, das in `.gitignore` steht. Ein Branch kann nur in einem Worktree
+  ausgecheckt sein; nach dem Merge räumt `spine.pyz worktree remove feat/…` ihn samt Branch auf. `next-id` zählt die IDs aller Worktrees mit, so vergeben
   parallele Sitzungen keine Nummer doppelt.
 
 ## Mitentwickeln

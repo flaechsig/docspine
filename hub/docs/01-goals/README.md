@@ -52,6 +52,7 @@ Status: 🟡 in Arbeit
 | [US-0093](stories/US-0093.md) | query nennt den Status eines Epics und die Überschneidungen | ✅ verifiziert |
 | [US-0094](stories/US-0094.md) | Die Doku als ein Dokument exportieren | ✅ verifiziert |
 | [US-0095](stories/US-0095.md) | decide schreibt beide Seiten einer Ablösung | ✅ verifiziert |
+| [US-0096](stories/US-0096.md) | Worktrees einheitlich unter .worktree | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 
