@@ -1,4 +1,4 @@
-<!-- spine 0.58 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.59 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -928,9 +928,11 @@ The checker is a command-line tool that runs without a build system, as
   and 10), for quick checks of the documentation alone.
   Besides errors, `check` prints warnings that do not fail it: a test name that looks like an
   ID but is not read as one (section 8.1), where skills of spine are set up, an
-  `AGENTS.md` without the region `skills`, and an artifact changed on the current branch that
-  is also changed on another local branch not yet merged into the main branch, with the working
-  tree that branch is checked out in (parallel sessions, METHOD 2.7); a story that waits on a
+  `AGENTS.md` without the region `skills`, and a file under `docs/` changed on the current branch
+  that is also changed on another local branch not yet merged into the main branch, with the
+  working tree that branch is checked out in (parallel sessions, METHOD 2.7); a file counts only
+  when its own text changed on both branches, without the generated regions and the cells
+  `render` writes into the table of acceptance criteria, which `resolve` merges; a story that waits on a
   prerequisite (section 3.3). A warning about a prerequisite starts with its fixed key,
   `prerequisite-open` or `prerequisite-gone`, so that a tool can tell it apart without reading the
   text. When every test result
@@ -976,6 +978,10 @@ The checker is a command-line tool that runs without a build system, as
   `overlaps`: each other local branch not yet merged into the main branch that changes it too,
   while this branch changes it, as `{branch, worktree}` (`worktree` null when it is not checked
   out), the same `check` names as hints; empty with `--at`.
+  `query overlaps` lists every file under `docs/` that overlaps so, chapters and concepts that
+  are no artifact included, one entry per branch with `path`, `id` and `kind` (null for a file
+  that is no artifact), `branch` and `worktree`; it does not take `--at`. A file overlaps only
+  when its own text changed on both branches, as for the hints of `check`.
   Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
 - `worktree add <branch> [--from <ref>]` — creates the working tree of a branch for parallel
   work (METHOD 2.7) in `.worktree/<branch>` in the root of the repository, `/` in the branch

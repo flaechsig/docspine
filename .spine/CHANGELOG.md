@@ -4,6 +4,16 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.59
+
+- **Overlaps for every file of the documentation, without generated parts** (hub US-0098, wishes
+  from deskspine). The hint of `check` and `overlaps` in `query` now cover every file under
+  `docs/`, chapters and concepts included, and name a file only when its own text changed on both
+  branches: generated regions and the cells `render` writes into the table of acceptance criteria
+  do not count, `resolve` merges them. Two stories of one epic no longer overlap on the epic's
+  table of stories. New: `query overlaps` lists every overlapping file with `path`, `id`, `kind`,
+  `branch` and `worktree`.
+
 ## 0.58
 
 - **`check` during a merge** (hub US-0097, found by deskspine). While a merge is not committed,
