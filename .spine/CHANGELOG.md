@@ -4,6 +4,14 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.51
+
+- **Free text under Assumptions stays allowed** (hub US-0090, after a report on 0.50). Under
+  `## Assumptions` only a line that begins with `- AC-n (build` (German `(Bau`) is an assumption of
+  the build. Before, `check` read every line of the section as one, and a project that kept text
+  of the specification there got errors 41 and 42 after the update to 0.50. Other text in the
+  section is now left alone; nothing to migrate.
+
 ## 0.50
 
 Rules from a team that works with spine on a shared remote (after a report from deskspine).
