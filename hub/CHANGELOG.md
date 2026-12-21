@@ -4,6 +4,15 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.55
+
+- **`export`** (hub US-0094, agreed with deskspine). `spine export` prints the documentation as
+  one Markdown document in the order of arc42, chapter names in the project language, an anchor
+  per page, links between pages as links to anchors, images with their path in the project folder,
+  generated regions without their comments, the fields of an artifact as a list under its title,
+  status words without symbols. `--current` leaves out what is superseded, retired, rejected or
+  closed; `--at` exports a tag or commit; `--output` writes a file. A tool sets the PDF from it.
+
 ## 0.54
 
 - **`query` gives the status of an epic and the overlaps** (hub US-0093, after a report on 0.50).

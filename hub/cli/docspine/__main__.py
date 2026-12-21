@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, api, check, decide, diagram, journal, migrate, modules, project, proof, ready, render, resolve, renumber, rules, version
+from . import __version__, api, check, decide, diagram, export, journal, migrate, modules, project, proof, ready, render, resolve, renumber, rules, version
 
 
 # the commands that take IDs or other arguments after the command
@@ -18,7 +18,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="spine", description="Check and render documentation after spine.")
     parser.add_argument("--root", default=".", help="repository root containing .spine/PROFILE.md (default: .)")
     parser.add_argument("--version", action="version", version=f"spine {__version__}")
-    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready", "resolve"])
+    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready", "resolve", "export"])
     parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, reject ADR-0003, validate US-0001, confirm US-0001 AC-2, retire US-0001 [--by US-0002]; diagram: source files "
                              "(default: every diagram source whose image is not current)")
     parser.add_argument("--without-tests", action="store_true",
@@ -33,19 +33,23 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="decide validate: the paths that prove the acceptance")
     parser.add_argument("--verification", metavar="TEXT",
                         help="decide validate: how and by whom the story was accepted")
+    parser.add_argument("--output", metavar="FILE",
+                        help="export: write the document to this file instead of the standard output")
+    parser.add_argument("--current", action="store_true",
+                        help="export: leave out superseded, retired, rejected and closed artifacts")
     parser.add_argument("--by", metavar="ID",
                         help="decide retire: the successor, written to superseded_by")
     parser.add_argument("--dry-run", action="store_true",
                         help="migrate, decide: list the changes without writing anything")
     parser.add_argument("--at", metavar="REF",
-                        help="query: read the artifacts as committed on a commit, branch or tag instead "
+                        help="query, export: read the artifacts as committed on a commit, branch or tag instead "
                              "of the working tree")
     parser.add_argument("--now", action="store_true",
                         help="version: look for a newer version now instead of at most once a day")
     args = parser.parse_args(argv)
     with_tests = not args.without_tests
-    if args.at is not None and args.command != "query":
-        print(f"spine: --at belongs to query, not to {args.command}", file=sys.stderr)
+    if args.at is not None and args.command not in ("query", "export"):
+        print(f"spine: --at belongs to query and export, not to {args.command}", file=sys.stderr)
         return 2
     if args.ids and args.command not in WITH_IDS:  # US-0063
         print(f"spine: {args.command} takes no IDs ({' '.join(args.ids)}); it always works on the whole "
@@ -232,6 +236,19 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(f"- {line}")
             return 1
         print("ready")
+        return 0
+
+    if args.command == "export":  # US-0094: the documentation as one document
+        try:
+            text = export.document(proj, current=args.current, at=args.at)
+        except export.ExportError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        if args.output:
+            Path(args.output).write_text(text, encoding="utf-8")
+            print(f"written: {args.output}")
+        else:
+            sys.stdout.write(text)
         return 0
 
     if args.command == "proof":  # US-0067

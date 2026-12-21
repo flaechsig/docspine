@@ -1,4 +1,4 @@
-<!-- spine 0.54 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.55 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -63,7 +63,7 @@ docs/                         the documentation
   README.md                   how to work with this documentation (translated from spine)
 
   01-goals/                   chapter 1: introduction and goals
-    README.md                 entry: counts, epics and stories, open questions, gaps (generated)
+    README.md                 entry: epics and stories, open questions, gaps (generated)
     vision.md
     epics/E-<NAME>.md
     stories/US-NNNN.md
@@ -976,6 +976,17 @@ The checker is a command-line tool that runs without a build system, as
   while this branch changes it, as `{branch, worktree}` (`worktree` null when it is not checked
   out), the same `check` names as hints; empty with `--at`.
   Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
+- `export [--current] [--at <ref>] [--output <file>]` — prints the documentation as one Markdown
+  document, for a tool that sets it as a PDF or otherwise: chapters 1 to 12 in the order of arc42,
+  each under its name in the project language; in a chapter its README first, then its files by
+  name, then its subfolders; `docs/README.md` (how to work with spine) is left out. Every page
+  starts with an anchor from its path alone (`<a id="page-01-goals-stories-us-0001">`); a link to a
+  page in the document points to its anchor, a link or image to another file of the project to its
+  path in the project folder; web addresses and inline code stay. Generated regions keep their
+  content without their comments; the front matter does not appear, an artifact lists its fields
+  under its title; the symbols in front of a status are dropped, the word stays; the headings of a
+  page stand one level under that of the chapter. `--current` leaves out superseded, retired,
+  rejected and closed artifacts, a link to one becomes text. `--at` exports a commit, branch or tag.
 - `decide <action> <ID>` — writes a decision of the person as its scribe (METHOD 3.4): `release`
   a story (with the requirements its criteria name) or a requirement without a criterion,
   `withdraw` such a release while nothing of it is built, `accept` an ADR, `reject` a proposed ADR,

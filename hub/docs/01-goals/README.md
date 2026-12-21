@@ -50,6 +50,7 @@ Status: 🟡 in Arbeit
 | [US-0091](stories/US-0091.md) | Mergen ohne Konflikte in erzeugten Bereichen | ✅ verifiziert |
 | [US-0092](stories/US-0092.md) | decide lehnt ab, legt still und verwirft | ✅ verifiziert |
 | [US-0093](stories/US-0093.md) | query nennt den Status eines Epics und die Überschneidungen | ✅ verifiziert |
+| [US-0094](stories/US-0094.md) | Die Doku als ein Dokument exportieren | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 
