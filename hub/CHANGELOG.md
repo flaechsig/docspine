@@ -4,6 +4,13 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.61
+
+- **`decide retire` with a decision as successor** (hub US-0100, found by deskspine). A story can
+  now be retired with `--by ADR-NNNN`, as STANDARD section 5 allows (`superseded_by: ADR-NNNN`):
+  an open story becomes `superseded`, a verified one `retired`. Until 0.60 only a story was
+  accepted as successor of a story.
+
 ## 0.60
 
 - **Verdicts per criterion without a Word protocol** (acceptance US-0013, hub US-0099, wish from

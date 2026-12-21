@@ -193,10 +193,10 @@ def _retire(project: Project, ident: str, by: Optional[str], change: Change) -> 
     if status in check.GONE or status == "rejected":
         raise DecideError(f"{ident} is already {status}")
     if kind == "story":
-        _successor(project, ident, by, ("story",))
+        _successor(project, ident, by, ("story", "adr"))   # a story or a decision (US-0100)
         if status in check.DONE:
             if not by:
-                raise DecideError(f"{ident} is {status}: retiring it needs its successor, --by US-NNNN")
+                raise DecideError(f"{ident} is {status}: retiring it needs its successor, --by US-NNNN or ADR-NNNN")
             change.set(item, status="retired", superseded_by=by)
             return f"spec: {ident} retired, superseded by {by}"
         if by:

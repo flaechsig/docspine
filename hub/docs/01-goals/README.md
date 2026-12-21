@@ -56,6 +56,7 @@ Status: 🟡 in Arbeit
 | [US-0097](stories/US-0097.md) | Statussprünge während eines Merges richtig prüfen | ✅ verifiziert |
 | [US-0098](stories/US-0098.md) | Überschneidungen für jede Datei der Doku, ohne erzeugte Bereiche | ✅ verifiziert |
 | [US-0099](stories/US-0099.md) | validate ohne Beleg von Hand, wenn jedes Kriterium in der Abnahme belegt ist | ✅ verifiziert |
+| [US-0100](stories/US-0100.md) | decide retire nimmt eine Entscheidung als Nachfolger einer Story | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 

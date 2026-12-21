@@ -43,7 +43,9 @@ None.
 """
 
 
-class Decide(ProjectTest):
+class DecideTest(ProjectTest):
+    """A small project with a story, two requirements and an ADR; no tests of its own."""
+
     def setUp(self):
         super().setUp()
         self.commit({STORY_PATH: OPEN, REQ_PATH: PROPOSED, REQ2_PATH: LONE, ADR_PATH: ADR})
@@ -68,6 +70,8 @@ class Decide(ProjectTest):
         self.run_git("add", "-A")
         self.run_git("commit", "-q", "-m", f"{rel} {value}")
 
+
+class Decide(DecideTest):
     @criterion("US-0086", "AC-1")
     def test_release_story_with_its_requirements(self):
         code, out, _ = self.cli("decide", "release", "US-0001")
@@ -369,7 +373,7 @@ class Decide(ProjectTest):
         self.assertIn("hub US-0095", changelog[:changelog.index("## 0.55")])
 
 
-class ValidateByAcceptance(Decide):
+class ValidateByAcceptance(DecideTest):
     """decide validate without a proof by hand, when every criterion is proven in acceptance (US-0099)."""
 
     RESULTS = "acceptance/runs/req-results.json"
@@ -438,3 +442,49 @@ class ValidateByAcceptance(Decide):
                       "criterion is proven in acceptance", flat("specification/standard/en/METHOD.md"))
         changelog = (ROOT / "hub/CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("hub US-0099", changelog[:changelog.index("## 0.59")])
+
+
+class RetireByDecision(DecideTest):
+    """A story retired with a decision as its successor (US-0100)."""
+
+    def field(self, rel: str, key: str):
+        return next((l.split(":", 1)[1].strip() for l in self.text(rel).split("---")[1].splitlines()
+                     if l.startswith(key + ":")), None)
+
+    @criterion("US-0100", "AC-1")
+    def test_open_story_superseded_by_a_decision(self):
+        self.set_status(ADR_PATH, "accepted")
+        code, out, err = self.cli("decide", "retire", "US-0001", "--by", "ADR-0001")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.status_of(STORY_PATH), "superseded")
+        self.assertEqual(self.field(STORY_PATH, "superseded_by"), "ADR-0001")
+        self.assertIn("commit message: spec: US-0001 superseded by ADR-0001", out)
+
+    @criterion("US-0100", "AC-1")
+    def test_verified_story_retired_by_a_decision(self):
+        self.set_status(ADR_PATH, "accepted")
+        self.set_status(STORY_PATH, "verified")
+        code, out, err = self.cli("decide", "retire", "US-0001", "--by", "ADR-0001")
+        self.assertNotEqual(code, 2, err)
+        self.assertEqual(self.status_of(STORY_PATH), "retired")
+        self.assertEqual(self.field(STORY_PATH, "superseded_by"), "ADR-0001")
+        self.assertIn("commit message: spec: US-0001 retired, superseded by ADR-0001", out)
+
+    @criterion("US-0100", "AC-2")
+    def test_other_successors_still_refused(self):
+        before = self.text(STORY_PATH)
+        for by, why in (("REQ-0002", "must be a story or adr"), ("ADR-0009", "no adr ADR-0009"),
+                        ("US-0009", "no story US-0009")):
+            with self.subTest(by=by):
+                code, _, err = self.cli("decide", "retire", "US-0001", "--by", by)
+                self.assertEqual(code, 2)
+                self.assertIn(why, err)
+                self.assertIn("nothing written", err)
+                self.assertEqual(self.text(STORY_PATH), before)
+
+    @criterion("US-0100", "AC-3")
+    def test_standard_and_changelog(self):
+        text = " ".join((ROOT / "hub/standard/en/STANDARD.md").read_text(encoding="utf-8").split())
+        self.assertIn("with `--by <successor>`, a story or an ADR,", text)
+        changelog = (ROOT / "hub/CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("hub US-0100", changelog[:changelog.index("## 0.60")])
