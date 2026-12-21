@@ -114,7 +114,11 @@ person's decision, not as the work of a spoke (ADR-0038). It writes only what th
   its own;
 - taking the release back (`planned` to `open` or `proposed`) while nothing is built;
 - `validated` as an acceptance by hand, only together with `evidence`, the proof of the
-  acceptance, and `verification`, how and by whom it was accepted (STANDARD 3.3);
+  acceptance, and `verification`, how and by whom it was accepted (STANDARD 3.3); or without
+  them, after the person's verdicts were transferred, when every acceptance criterion is proven
+  in acceptance. Verdicts per criterion that the tool collected itself it passes to
+  `python3 .spine/acceptance/acceptance.pyz uat-record` (acceptance US-0013), which writes the
+  protocol and the results; setting `validated` is a decision and a commit of its own;
 - other decisions that a spoke puts to the person, such as accepting an ADR.
 
 - confirming an assumption a build made (section 8.2).

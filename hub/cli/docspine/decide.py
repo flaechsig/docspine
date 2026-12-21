@@ -229,6 +229,8 @@ def _validate(project: Project, ident: str, change: Change, evidence: List[str],
     story = _get(project, ident, "story")
     if story.get("status") != "verified":
         raise DecideError(f"{ident} is {story.get('status')}, not verified")
+    if not evidence and not (verification or "").strip():
+        return _validate_by_acceptance(project, ident, story, change)
     if not evidence or not (verification or "").strip():
         raise DecideError("validate needs --evidence (the proof of the acceptance) and --verification "
                           "(how and by whom it was accepted)")
@@ -238,6 +240,19 @@ def _validate(project: Project, ident: str, change: Change, evidence: List[str],
     change.set(story, status="validated", evidence="[" + ", ".join(json.dumps(e) for e in evidence) + "]",
                verification=json.dumps(verification.strip(), ensure_ascii=False))
     return f"accept: {ident} validated by hand"
+
+
+def _validate_by_acceptance(project: Project, ident: str, story: Artifact, change: Change) -> str:
+    """validated without a proof by hand: only when every criterion is proven in acceptance (US-0099)."""
+    status = check.criteria_status(project, story)
+    missing = [ac for ac, _ in check.acceptance_criteria(project, story) if ac and status[ac]["acceptance"] != check.PROVEN]
+    if missing:
+        changed = [ac for ac in missing if status[ac]["acceptance"] == check.CHANGED]
+        why = f" ({', '.join(changed)}: text changed since the verdict)" if changed else ""
+        raise DecideError(f"{ident}: {', '.join(missing)} not proven in acceptance{why}; validate without "
+                          f"--evidence and --verification needs every criterion proven in acceptance")
+    change.set(story, status="validated")
+    return f"accept: {ident} validated, every criterion proven in acceptance"
 
 
 def _confirm(project: Project, ident: str, criterion: Optional[str], change: Change) -> str:

@@ -55,4 +55,5 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0096](../stories/US-0096.md) — Worktrees einheitlich unter .worktree
 - [US-0097](../stories/US-0097.md) — Statussprünge während eines Merges richtig prüfen
 - [US-0098](../stories/US-0098.md) — Überschneidungen für jede Datei der Doku, ohne erzeugte Bereiche
+- [US-0099](../stories/US-0099.md) — validate ohne Beleg von Hand, wenn jedes Kriterium in der Abnahme belegt ist
 <!-- /generated -->

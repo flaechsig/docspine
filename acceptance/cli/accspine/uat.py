@@ -100,6 +100,15 @@ class UatError(Exception):
     pass
 
 
+class TextChanged(UatError):
+    """Verdicts given for another text of a criterion than today's (US-0013 AC-4)."""
+
+    def __init__(self, changed: List[dict]):
+        self.changed = changed
+        super().__init__("the text of " + ", ".join(c["criterion"] for c in changed) + " is not the text the "
+                         "verdict was given for; show today's text and ask again; nothing written")
+
+
 def texts(root: Path) -> dict:
     return TEXTS.get(project.language(root), TEXTS["en"])
 
@@ -426,8 +435,9 @@ def _relative(root: Path, path: Path) -> str:
 _RANK = {NOT_OK: 3, UNSURE: 2, OK: 1}
 
 
-def transfer(root: Path, read_back: dict, environment: str) -> dict:
-    """Write the verdicts of a read protocol to acceptance/runs/req-results.json (ADR-0022 point 3)."""
+def transfer(root: Path, read_back: dict, environment: str, write: bool = True) -> dict:
+    """Write the verdicts of a read protocol to acceptance/runs/req-results.json (ADR-0022 point 3);
+    with `write` false only say what would be written (US-0013)."""
     rel = read_back["protocol"]
     if not rel:
         raise UatError("the protocol does not lie in the project; the filled document is the evidence and "
@@ -486,8 +496,10 @@ def transfer(root: Path, read_back: dict, environment: str) -> dict:
         new.append(entry)
     entries = sorted(kept + new, key=lambda e: (environment_of(e), str(e.get("story")), str(e.get("criterion")),
                                                 str(e.get("test"))))
-    (root / RESULTS).parent.mkdir(parents=True, exist_ok=True)
-    (root / RESULTS).write_text(json.dumps({"results": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if write:
+        (root / RESULTS).parent.mkdir(parents=True, exist_ok=True)
+        (root / RESULTS).write_text(json.dumps({"results": entries}, ensure_ascii=False, indent=2) + "\n",
+                                    encoding="utf-8")
 
     touched = list(dict.fromkeys(k.split(" ", 1)[0] for k in verdicts))
     ready, not_ready = [], {}

@@ -1,5 +1,5 @@
-"""Command line: `acceptance [--root DIR] coverage|protocol|uat-protocol|uat-read|uat-rehash` (ADR-0021,
-ADR-0022, hub US-0045)."""
+"""Command line: `acceptance [--root DIR] coverage|protocol|uat-protocol|uat-read|uat-rehash|uat-record`
+(ADR-0021, ADR-0022, hub US-0045, US-0013)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import project, spine_version, coverage, protocol, uat
+from . import project, spine_version, coverage, protocol, record, uat
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -46,6 +46,10 @@ def _main(argv: Optional[List[str]] = None) -> int:
     h.add_argument("story", metavar="US-NNNN", help="the story")
     h.add_argument("criteria", nargs="+", metavar="AC-n", help="its criteria whose wording was corrected")
     h.add_argument("--write", action="store_true", help="write today's fingerprint to those verdicts")
+    c = sub.add_parser("uat-record", help="verdicts per criterion as JSON, without a protocol document: write a "
+                                          "protocol in Markdown and transfer the verdicts (US-0013)")
+    c.add_argument("--input", required=True, metavar="FILE", help="the verdicts (JSON), - for standard input")
+    c.add_argument("--dry-run", action="store_true", help="say what would be written, write nothing")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
 
@@ -66,6 +70,9 @@ def _main(argv: Optional[List[str]] = None) -> int:
         print(f"written: {path.relative_to(root).as_posix()}")
         print(message)
         return 0
+
+    if args.command == "uat-record":
+        return _uat_record(root, args)
 
     try:
         if args.command == "uat-protocol":
@@ -103,6 +110,27 @@ def _uat_protocol(root: Path, args) -> int:
     rows = sum(len(s.get("rows", [])) for s in data.get("sections", []))
     print(f"written: {path.relative_to(root).as_posix()}")
     print(f"{rows} row(s); fill in the column of the result with ok, nicht ok, unsicher or nicht geprüft")
+    return 0
+
+
+def _uat_record(root: Path, args) -> int:
+    """Exit 2 and nothing written when the input is refused (US-0013 AC-4, AC-5)."""
+    try:
+        raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
+        data = json.loads(raw)
+    except (OSError, ValueError) as exc:
+        print(f"acceptance: {args.input}: cannot be read ({exc}); nothing written", file=sys.stderr)
+        return 2
+    try:
+        report = record.record(root, data, dry_run=args.dry_run)
+    except uat.TextChanged as exc:
+        print(json.dumps({"text_changed": exc.changed}, ensure_ascii=False, indent=2))
+        print(f"acceptance: {exc}", file=sys.stderr)
+        return 2
+    except uat.UatError as exc:
+        print(f"acceptance: {exc}; nothing written", file=sys.stderr)
+        return 2
+    print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
 

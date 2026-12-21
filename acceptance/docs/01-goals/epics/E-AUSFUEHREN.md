@@ -16,4 +16,5 @@ Akzeptanztests laufen gegen eine Umgebung, auf einem eigenen Branch je Lauf, mit
 - [US-0007](../stories/US-0007.md) — Ergebnisse an ein Testmanagement-Werkzeug übergeben
 - [US-0011](../stories/US-0011.md) — Abnahme als Teststufe
 - [US-0012](../stories/US-0012.md) — Geführter Benutzerabnahmetest
+- [US-0013](../stories/US-0013.md) — Urteile je Kriterium ohne Protokolldokument übernehmen
 <!-- /generated -->

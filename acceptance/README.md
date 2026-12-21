@@ -57,6 +57,15 @@ Installation: [Schnellstart](../README.md#schnellstart).
   [Robot Framework mit Browser](integrations/robot-browser.md); dazu die Checkliste für die
   Umgebung einer Benutzerabnahme. Das Protokoll der Benutzerabnahme ist ein Word-Dokument aus
   `templates/protocol.docx`.
+- **Urteile ohne Word-Dokument:** Ein Werkzeug, das der Person die Kriterien zeigt und je
+  Kriterium ein Urteil sammelt (etwa ein Board), übergibt die Urteile als JSON an
+  `python3 .spine/acceptance/acceptance.pyz uat-record --input <datei|->`. acceptance schreibt
+  daraus ein Protokoll in Markdown unter `acceptance/protocols/` und überträgt die Urteile nach
+  denselben Regeln wie beim Word-Protokoll. Jedes Urteil trägt den Fingerabdruck des Textes, den
+  die Person sah (aus `query story`); hat sich der Text seitdem geändert, wird nichts geschrieben.
+  `uat-record` setzt keinen Status und committet nicht; `validated` setzt danach
+  `python3 .spine/spine.pyz decide validate US-NNNN`, wenn jedes Kriterium in der Abnahme belegt
+  ist.
 
 ## Voraussetzungen
 

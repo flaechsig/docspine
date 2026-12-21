@@ -21,6 +21,7 @@ Status: ✅ verifiziert
 | [US-0007](stories/US-0007.md) | Ergebnisse an ein Testmanagement-Werkzeug übergeben | ⛔ abgelöst |
 | [US-0011](stories/US-0011.md) | Abnahme als Teststufe | ✅ verifiziert |
 | [US-0012](stories/US-0012.md) | Geführter Benutzerabnahmetest | ✅ verifiziert |
+| [US-0013](stories/US-0013.md) | Urteile je Kriterium ohne Protokolldokument übernehmen | ✅ verifiziert |
 
 ## [E-EINORDNEN](epics/E-EINORDNEN.md) — Rote Läufe einordnen
 

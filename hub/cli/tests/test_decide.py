@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 from pathlib import Path
 
 from support import EPIC, REQUIREMENT, ProjectTest, criterion, replace
@@ -11,6 +12,7 @@ from test_criteria import STORY_PATH, table_story
 from test_git import REQ_PATH, status
 
 from docspine import check, project, render
+from docspine.criteria import fingerprint
 from docspine.__main__ import main
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -365,3 +367,74 @@ class Decide(ProjectTest):
         self.assertIn("adds the requirement to `supersedes` of its successor", text)
         changelog = (ROOT / "hub/CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("hub US-0095", changelog[:changelog.index("## 0.55")])
+
+
+class ValidateByAcceptance(Decide):
+    """decide validate without a proof by hand, when every criterion is proven in acceptance (US-0099)."""
+
+    RESULTS = "acceptance/runs/req-results.json"
+
+    def accepted(self, *entries: dict) -> None:
+        (self.root / "acceptance/runs").mkdir(parents=True, exist_ok=True)
+        (self.root / self.RESULTS).write_text(json.dumps({"results": list(entries)}), encoding="utf-8")
+
+    @staticmethod
+    def verdict(ac: str, result: str = "passed", **extra) -> dict:
+        return dict({"story": "US-0001", "criterion": ac, "result": result, "level": "acceptance",
+                     "execution": "manual", "test": "lokal: acceptance/protocols/2026-12-21-acceptance-US-0001.md"},
+                    **extra)
+
+    @criterion("US-0099", "AC-1")
+    def test_validated_when_every_criterion_proven_in_acceptance(self):
+        self.set_status(STORY_PATH, "verified")
+        self.accepted(self.verdict("AC-1"), self.verdict("AC-2"))
+        head = lambda: self.text(STORY_PATH).split("\n---\n", 1)[0]   # the front matter
+        before = head()
+        code, out, err = self.cli("decide", "validate", "US-0001")
+        self.assertNotEqual(code, 2, err)   # 1: the gate of this small project is not proven; check says so
+        self.assertIn("commit message: accept: US-0001 validated, every criterion proven in acceptance", out)
+        self.assertEqual(head(), before.replace("status: verified", "status: validated"))
+
+    @criterion("US-0099", "AC-2")
+    def test_refused_naming_the_criteria_not_proven(self):
+        self.set_status(STORY_PATH, "verified")
+        self.accepted(self.verdict("AC-1"), self.verdict("AC-2", criterion_hash=fingerprint("Was sorted.")))
+        code, _, err = self.cli("decide", "validate", "US-0001")
+        self.assertEqual(code, 2)
+        self.assertIn("AC-2 not proven in acceptance (AC-2: text changed since the verdict)", err)
+        self.assertIn("nothing written", err)
+        self.assertEqual(self.status_of(STORY_PATH), "verified")
+        self.accepted(self.verdict("AC-1"), self.verdict("AC-2", "failed"))
+        code, _, err = self.cli("decide", "validate", "US-0001")
+        self.assertEqual(code, 2)
+        self.assertIn("US-0001: AC-2 not proven in acceptance;", err)
+        self.accepted(self.verdict("AC-1"))
+        code, _, err = self.cli("decide", "validate", "US-0001")
+        self.assertIn("AC-2 not proven", err)
+        self.assertEqual(self.status_of(STORY_PATH), "verified")
+
+    @criterion("US-0099", "AC-3")
+    def test_one_of_the_two_fields_still_refused(self):
+        self.set_status(STORY_PATH, "verified")
+        self.accepted(self.verdict("AC-1"), self.verdict("AC-2"))
+        code, _, err = self.cli("decide", "validate", "US-0001", "--verification", "by Ann")
+        self.assertEqual(code, 2)
+        self.assertIn("validate needs --evidence", err)
+        (self.root / "docs/accepted.md").write_text("accepted\n", encoding="utf-8")
+        code, _, err = self.cli("decide", "validate", "US-0001", "--evidence", "docs/accepted.md")
+        self.assertIn("validate needs --evidence", err)
+        self.assertEqual(self.status_of(STORY_PATH), "verified")
+        code, out, err = self.cli("decide", "validate", "US-0001", "--evidence", "docs/accepted.md",
+                                  "--verification", "by Ann")
+        self.assertNotEqual(code, 2, err)
+        self.assertIn("accept: US-0001 validated by hand", out)
+
+    @criterion("US-0099", "AC-4")
+    def test_method_standard_and_changelog(self):
+        flat = lambda rel: " ".join((ROOT / rel).read_text(encoding="utf-8").split())
+        self.assertIn("or without both when every acceptance criterion is proven in acceptance",
+                      flat("hub/standard/en/STANDARD.md"))
+        self.assertIn("or without them, after the person's verdicts were transferred, when every acceptance "
+                      "criterion is proven in acceptance", flat("specification/standard/en/METHOD.md"))
+        changelog = (ROOT / "hub/CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("hub US-0099", changelog[:changelog.index("## 0.59")])
