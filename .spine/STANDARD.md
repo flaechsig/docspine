@@ -1,4 +1,4 @@
-<!-- spine 0.60 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.61 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -1011,7 +1011,7 @@ The checker is a command-line tool that runs without a build system, as
   names in `supersedes` to `superseded` with `superseded_by`, section 5; it refuses when one of them
   is neither accepted nor superseded), `reject` a proposed ADR,
   `retire` a story or requirement (a story not yet verified becomes `superseded`, with
-  `--by <successor>` or discarded without; a verified one becomes `retired` and needs `--by`; a
+  `--by <successor>`, a story or an ADR, or discarded without; a verified one becomes `retired` and needs `--by`; a
   requirement becomes `rejected`, or `superseded` with `--by`; an implemented one needs `--by`;
   with a requirement as successor it adds the requirement to `supersedes` of its successor),
   `validate` a verified
