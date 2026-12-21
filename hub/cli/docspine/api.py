@@ -80,18 +80,21 @@ def _reasons(path: str, branch: str, w, story: Optional[re.Pattern], reqs: List[
     return by
 
 
-def _own_text(language: str):
-    """A story's text without what render writes: generated regions, the cells of the criteria
-    table it fills, the note under it (US-0081 AC-2)."""
-    return lambda text: criteria.compared(render.GENERATED.sub("", text), language)
-
-
 def query(project: Project, kind: str, at: Optional[str] = None) -> str:
     """Every artifact of a kind as JSON: id, kind, path, status, front matter; for stories also
     their acceptance criteria and the branches they are worked on. With `at`, a commit, branch or
     tag, the artifacts as committed there instead of the working tree (US-0076)."""
+    if kind == "overlaps":  # US-0098: every file under docs/, artifact or not
+        if at is not None:
+            raise ApiError("overlaps concern the working tree; --at does not apply")
+        by_path = {project.rel(a.path): a for a in project.artifacts}
+        return json.dumps([{"path": path, "id": by_path[path].id if path in by_path else None,
+                            "kind": by_path[path].kind if path in by_path else None,
+                            "branch": branch, "worktree": str(worktree) if worktree is not None else None}
+                           for path, branch, worktree in sorted(check.overlap_entries(project))],
+                          ensure_ascii=False, indent=2)
     if kind not in model.kinds():
-        raise ApiError(f"no kind '{kind}'; kinds: {', '.join(model.kinds())}")
+        raise ApiError(f"no kind '{kind}'; kinds: {', '.join(model.kinds())}, or overlaps")
     artifacts = project.of_kind(kind)
     if at is not None:
         if repo.commit_of(project.root, at) is None:
@@ -100,7 +103,7 @@ def query(project: Project, kind: str, at: Optional[str] = None) -> str:
     work = None
     if kind == "story":
         main = repo.main_branch(project.root, project.profile)
-        work = repo.work(project.root, main, _own_text(project.language)) if main else {}
+        work = repo.work(project.root, main, check.own_text(project.language)) if main else {}
     stories = {a.id: a for a in artifacts if a.kind == "story" and a.id} if kind == "story" else None
     all_stories = None
     if kind == "epic":

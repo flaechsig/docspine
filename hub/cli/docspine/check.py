@@ -39,22 +39,28 @@ def run(project: Project, with_tests: bool = True) -> List[Finding]:
     return sorted(findings, key=lambda f: (f.path, f.code, f.message))
 
 
+def own_text(language: str):
+    """A file's text without what render writes: generated regions, the cells of the criteria
+    table it fills, the note under it (US-0081 AC-2, US-0098)."""
+    return lambda text: criteria.compared(render.GENERATED.sub("", text), language)
+
+
 def overlap_entries(project: Project) -> List[Tuple[str, str, Optional[Path]]]:
-    """(path, branch, working tree or None) for every artifact changed on this branch that is also
-    changed on another local branch not yet merged into the main branch (US-0069); `query` gives
-    them as data (US-0093)."""
+    """(path, branch, working tree or None) for every file under docs/ whose own text changed on
+    this branch and on another local branch not yet merged into the main branch (US-0069,
+    US-0098); `query` gives them as data (US-0093)."""
     if not repo.is_repository(project.root):
         return []
     main = repo.main_branch(project.root, project.profile)
     if not main:
         return []
-    artifacts = {project.rel(a.path) for a in project.artifacts}
-    here = [p for p in dict.fromkeys(repo.changed_here(project.root, main)) if p in artifacts]
+    own = own_text(project.language)
+    here = list(dict.fromkeys(repo.changed_here(project.root, main, own)))
     if not here:
         return []
     where = {branch: path for path, branch in repo.worktrees(project.root) if branch}
     return [(path, branch, where.get(branch))
-            for branch, paths in sorted(repo.other_branches(project.root, main).items())
+            for branch, paths in sorted(repo.other_branches(project.root, main, own).items())
             for path in here if path in paths]
 
 

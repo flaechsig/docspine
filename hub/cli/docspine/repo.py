@@ -194,16 +194,20 @@ def _untracked(root: Path) -> List[str]:
     return [line.strip() for line in out.splitlines() if line.strip()]
 
 
-def changed_here(root: Path, main: str) -> List[str]:
-    """Paths under docs/ (relative to `root`) changed since HEAD left `main`, uncommitted ones included."""
+def changed_here(root: Path, main: str, own: Callable[[str], str] = lambda text: text) -> List[str]:
+    """Paths under docs/ (relative to `root`) changed since HEAD left `main`, uncommitted ones
+    included; only those whose own text, `own` of it, changed (US-0098)."""
     base = merge_base(root, main)
-    return _changed(root, base) + _untracked(root) if base else []
+    if not base:
+        return []
+    return _differ(root, list(dict.fromkeys(_changed(root, base) + _untracked(root))), base, None, own)
 
 
-def other_branches(root: Path, main: str) -> Dict[str, List[str]]:
+def other_branches(root: Path, main: str, own: Callable[[str], str] = lambda text: text) -> Dict[str, List[str]]:
     """{branch: paths under docs/ changed on it} for every local branch other than the current one
     and `main`: its commits since it parted from HEAD unless it is merged into `main`, and its
-    uncommitted changes where it is checked out (US-0069). Branches without changes and the
+    uncommitted changes where it is checked out (US-0069); only paths whose own text, `own` of
+    it, changed (US-0098). Branches without changes and the
     branches of the delivery are left out."""
     current = (_git(root, "branch", "--show-current") or "").strip()
     checked_out = {branch: path for path, branch in worktrees(root) if branch}
@@ -214,10 +218,10 @@ def other_branches(root: Path, main: str) -> Dict[str, List[str]]:
         paths: List[str] = []
         base = (_git(root, "merge-base", "HEAD", branch) or "").strip()
         if base and _git(root, "merge-base", "--is-ancestor", branch, main) is None:
-            paths += _changed(root, base, branch)
+            paths += _differ(root, _changed(root, base, branch), base, branch, own)
         where = checked_out.get(branch)
         if where is not None and where.is_dir():
-            paths += _changed(where, "HEAD") + _untracked(where)
+            paths += _differ(where, list(dict.fromkeys(_changed(where, "HEAD") + _untracked(where))), "HEAD", None, own)
         if not paths:
             continue
         result[branch] = list(dict.fromkeys(paths))

@@ -54,6 +54,7 @@ Status: 🟡 in Arbeit
 | [US-0095](stories/US-0095.md) | decide schreibt beide Seiten einer Ablösung | ✅ verifiziert |
 | [US-0096](stories/US-0096.md) | Worktrees einheitlich unter .worktree | ✅ verifiziert |
 | [US-0097](stories/US-0097.md) | Statussprünge während eines Merges richtig prüfen | ✅ verifiziert |
+| [US-0098](stories/US-0098.md) | Überschneidungen für jede Datei der Doku, ohne erzeugte Bereiche | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 
