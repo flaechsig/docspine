@@ -39,9 +39,10 @@ def run(project: Project, with_tests: bool = True) -> List[Finding]:
     return sorted(findings, key=lambda f: (f.path, f.code, f.message))
 
 
-def overlaps(project: Project) -> List[str]:
-    """Hints, not errors: an artifact changed on this branch that is also changed on another local
-    branch not yet merged into the main branch, with the working tree it is checked out in (US-0069)."""
+def overlap_entries(project: Project) -> List[Tuple[str, str, Optional[Path]]]:
+    """(path, branch, working tree or None) for every artifact changed on this branch that is also
+    changed on another local branch not yet merged into the main branch (US-0069); `query` gives
+    them as data (US-0093)."""
     if not repo.is_repository(project.root):
         return []
     main = repo.main_branch(project.root, project.profile)
@@ -52,13 +53,17 @@ def overlaps(project: Project) -> List[str]:
     if not here:
         return []
     where = {branch: path for path, branch in repo.worktrees(project.root) if branch}
-    hints = []
-    for branch, paths in sorted(repo.other_branches(project.root, main).items()):
-        for path in here:
-            if path in paths:
-                place = f", checked out in {where[branch]}" if branch in where else ""
-                hints.append(f"{path}: also changed on branch '{branch}', not yet merged into {main}{place}")
-    return sorted(hints)
+    return [(path, branch, where.get(branch))
+            for branch, paths in sorted(repo.other_branches(project.root, main).items())
+            for path in here if path in paths]
+
+
+def overlaps(project: Project) -> List[str]:
+    """Hints, not errors: the overlaps of overlap_entries, one line each (US-0069)."""
+    main = repo.main_branch(project.root, project.profile) if repo.is_repository(project.root) else None
+    return sorted(f"{path}: also changed on branch '{branch}', not yet merged into {main}"
+                  + (f", checked out in {worktree}" if worktree is not None else "")
+                  for path, branch, worktree in overlap_entries(project))
 
 
 def _profile_levels(project: Project, profile_rel: str) -> List[Finding]:

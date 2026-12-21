@@ -1,4 +1,4 @@
-<!-- spine 0.53 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.54 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -969,6 +969,12 @@ The checker is a command-line tool that runs without a build system, as
   be read), and `waiting`, true if a prerequisite is neither `verified` nor `validated` or cannot
   be read (section 3.3); with `--at`, on the same ref, a neighbour's from its working tree. With `--at`, a
   commit, branch or tag, it reads the artifacts as committed there instead of the working tree.
+  For epics `status`, derived from their stories as `render` shows it (`verified` when all are
+  verified or validated, `open` when none has started, else `in-progress`; superseded and retired
+  stories do not count); with `--at` from the stories on that ref. Every artifact carries
+  `overlaps`: each other local branch not yet merged into the main branch that changes it too,
+  while this branch changes it, as `{branch, worktree}` (`worktree` null when it is not checked
+  out), the same `check` names as hints; empty with `--at`.
   Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
 - `decide <action> <ID>` — writes a decision of the person as its scribe (METHOD 3.4): `release`
   a story (with the requirements its criteria name) or a requirement without a criterion,

@@ -18,9 +18,16 @@ class ApiError(Exception):
     pass
 
 
-def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, stories: Optional[dict] = None) -> dict:
+def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, stories: Optional[dict] = None,
+              overlaps: Optional[dict] = None, all_stories: Optional[List[Artifact]] = None) -> dict:
     item = {"id": a.id, "kind": a.kind, "path": project.rel(a.path),
             "status": a.get("status"), "front_matter": a.fm}
+    if a.kind == "epic" and all_stories is not None:
+        # the status render shows for it, derived from its stories (US-0093 AC-1)
+        item["status"] = render.epic_status([s for s in all_stories if s.get("epic") == a.id])
+    # other branches that change it too, as check names them (US-0069, US-0093 AC-2)
+    item["overlaps"] = [{"branch": branch, "worktree": str(worktree) if worktree is not None else None}
+                        for branch, worktree in (overlaps or {}).get(project.rel(a.path), [])]
     if a.kind == "story":
         # the stories it cannot be built without, with their status, on the same state (ADR-0053)
         prereqs = check.prerequisites(project, a, stories)
@@ -95,7 +102,16 @@ def query(project: Project, kind: str, at: Optional[str] = None) -> str:
         main = repo.main_branch(project.root, project.profile)
         work = repo.work(project.root, main, _own_text(project.language)) if main else {}
     stories = {a.id: a for a in artifacts if a.kind == "story" and a.id} if kind == "story" else None
-    items = [_artifact(project, a, work, stories) for a in sorted(artifacts, key=lambda a: (a.id or a.path.name))]
+    all_stories = None
+    if kind == "epic":
+        source = artifacts_at(project, at) if at is not None else project.artifacts
+        all_stories = [a for a in source if a.kind == "story"]
+    found: dict = {}
+    if at is None:  # overlaps concern the working tree; a committed state has none
+        for path, branch, worktree in check.overlap_entries(project):
+            found.setdefault(path, []).append((branch, worktree))
+    items = [_artifact(project, a, work, stories, found, all_stories)
+             for a in sorted(artifacts, key=lambda a: (a.id or a.path.name))]
     return json.dumps(items, ensure_ascii=False, indent=2, default=str)
 
 
