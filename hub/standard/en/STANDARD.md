@@ -1,4 +1,4 @@
-<!-- spine 0.52 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.53 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -402,6 +402,9 @@ A story without the section stays valid.
 | `validated` | verified and accepted: every acceptance criterion is proven in acceptance, or a person accepted the story by hand | as `verified`; set by the spoke responsible for acceptance or by a person, never by building |
 | `superseded` | replaced by a decision, will not be built this way | `superseded_by` |
 | `retired` | was implemented, removed | `superseded_by` |
+
+A story `superseded` without `superseded_by` is discarded: it will not be built, and nothing takes
+its place. Its file stays; the history is kept.
 
 A story without requirements is allowed. It is proven through its acceptance criteria, each
 by a test of its own (section 8.1), or, without criteria, through `evidence`.
@@ -969,7 +972,11 @@ The checker is a command-line tool that runs without a build system, as
   Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
 - `decide <action> <ID>` — writes a decision of the person as its scribe (METHOD 3.4): `release`
   a story (with the requirements its criteria name) or a requirement without a criterion,
-  `withdraw` such a release while nothing of it is built, `accept` an ADR, `validate` a verified
+  `withdraw` such a release while nothing of it is built, `accept` an ADR, `reject` a proposed ADR,
+  `retire` a story or requirement (a story not yet verified becomes `superseded`, with
+  `--by <successor>` or discarded without; a verified one becomes `retired` and needs `--by`; a
+  requirement becomes `rejected`, or `superseded` with `--by`; an implemented one needs `--by`),
+  `validate` a verified
   story with `--evidence <path> …` and `--verification <text>`, `confirm` the open assumptions of a
   criterion (`decide confirm US-0001 AC-2`). A decision the rules do not permit changes nothing and
   says why. It changes only the fields concerned in the front matter, then runs `render` and
@@ -1072,7 +1079,7 @@ number as its short form (ADR-0035). A finding names both:
 | 4 | `source-not-in-profile` | `source` not listed in the profile |
 | 5 | `story-verified-without-basis` | story `verified` without `requirements`, acceptance criteria and `evidence` |
 | 6 | `story-verified-requirement-open` | story `verified` refers to a requirement that is not `implemented` |
-| 7 | `superseded-without-successor` | `superseded` or `retired` without `superseded_by` |
+| 7 | `superseded-without-successor` | `superseded` or `retired` without `superseded_by`; a story `superseded` without it is discarded, no error |
 | 8 | `implemented-without-proof` | requirement `implemented` without a passing test result and without a proof by hand (`evidence` and `verification`) |
 | 9 | `status-behind-result` | requirement `planned` or `proposed`, but a passing test result exists |
 | 10 | `unknown-test-result` | test result for a requirement, story or acceptance criterion that does not exist, or test results that cannot be read |

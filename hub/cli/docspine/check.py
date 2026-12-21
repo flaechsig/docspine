@@ -243,11 +243,13 @@ def story_requirements(project: Project) -> List[Finding]:
 
 
 def superseded(project: Project) -> List[Finding]:
-    """Error 7: superseded or retired without superseded_by."""
+    """Error 7: superseded or retired without superseded_by. A story superseded without a successor
+    is discarded and needs none (hub US-0092)."""
     return [_f(project, 7, a, f"status is {a.get('status')}, but 'superseded_by' is missing")
             for a in project.artifacts
             if a.kind in model.id_kinds() and a.get("status") in ("superseded", "retired")
-            and not a.list("superseded_by")]
+            and not a.list("superseded_by")
+            and not (a.kind == "story" and a.get("status") == "superseded")]
 
 
 def implemented_proof(project: Project) -> List[Finding]:

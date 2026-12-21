@@ -1,5 +1,5 @@
 """Decisions of the person, written by a tool as the person's scribe (METHOD 3.4, specification
-ADR-0038, hub US-0086): release, withdraw, accept, validate, confirm. Only the fields concerned
+ADR-0038, hub US-0086, US-0092): release, withdraw, accept, reject, validate, confirm, retire. Only the fields concerned
 change in the front matter; the rest of each file stays as it is. Nothing is committed: the tool
 commits, with the person as author and the message returned here."""
 
@@ -18,7 +18,7 @@ class DecideError(Exception):
     pass
 
 
-ACTIONS = ("release", "withdraw", "accept", "validate", "confirm")
+ACTIONS = ("release", "withdraw", "accept", "reject", "validate", "confirm", "retire")
 
 
 def set_fields(text: str, values: Dict[str, str]) -> str:
@@ -144,6 +144,67 @@ def _accept(project: Project, ident: str, change: Change) -> str:
     return f"spec: {ident} accepted"
 
 
+def _reject(project: Project, ident: str, change: Change) -> str:
+    if _kind(ident) != "adr":
+        raise DecideError(f"reject takes an ADR, not {ident}; retire takes a story or requirement")
+    adr = _get(project, ident, "adr")
+    if adr.get("status") != "proposed":
+        raise DecideError(f"{ident} is {adr.get('status')}, not proposed: an accepted ADR is superseded, "
+                          f"not rejected")
+    change.set(adr, status="rejected")
+    return f"spec: {ident} rejected"
+
+
+def _successor(project: Project, ident: str, by: Optional[str], kinds: Tuple[str, ...]) -> None:
+    """The successor must exist and fit; one of a neighbour (name:ID) is checked by check."""
+    if by is None or ":" in by:
+        return
+    try:
+        kind = _kind(by)
+    except DecideError:
+        kind = None
+    if kind not in kinds:
+        raise DecideError(f"{by} cannot succeed {ident}: it must be a {' or '.join(kinds)}")
+    _get(project, by, kind)
+
+
+def _retire(project: Project, ident: str, by: Optional[str], change: Change) -> str:
+    kind = _kind(ident)
+    if kind == "adr":
+        raise DecideError(f"retire takes a story or requirement; an ADR is rejected or superseded by a new one")
+    item = _get(project, ident, kind)
+    status = str(item.get("status"))
+    if status in check.GONE or status == "rejected":
+        raise DecideError(f"{ident} is already {status}")
+    if kind == "story":
+        _successor(project, ident, by, ("story",))
+        if status in check.DONE:
+            if not by:
+                raise DecideError(f"{ident} is {status}: retiring it needs its successor, --by US-NNNN")
+            change.set(item, status="retired", superseded_by=by)
+            return f"spec: {ident} retired, superseded by {by}"
+        if by:
+            change.set(item, status="superseded", superseded_by=by)
+            return f"spec: {ident} superseded by {by}"
+        change.set(item, status="superseded")
+        for r in _named(project, item):
+            if not [s for s in _stories_naming(project, r) if s.id != ident]:
+                change.notes.append(f"{r} refines only criteria of {ident}; retire it too if it goes with it")
+        return f"spec: {ident} discarded"
+    naming = [s for s in _stories_naming(project, ident)]
+    if naming:
+        raise DecideError(f"{ident} refines a criterion of {', '.join(s.id for s in naming)}: retire the story, "
+                          f"or change its criterion first")
+    _successor(project, ident, by, ("requirement", "adr"))
+    if by:
+        change.set(item, status="superseded", superseded_by=by)
+        return f"spec: {ident} superseded by {by}"
+    if status == "implemented":
+        raise DecideError(f"{ident} is implemented: retiring it needs its successor, --by REQ-NNNN or ADR-NNNN")
+    change.set(item, status="rejected")
+    return f"spec: {ident} rejected"
+
+
 def _validate(project: Project, ident: str, change: Change, evidence: List[str], verification: Optional[str]) -> str:
     story = _get(project, ident, "story")
     if story.get("status") != "verified":
@@ -172,7 +233,7 @@ def _confirm(project: Project, ident: str, criterion: Optional[str], change: Cha
 
 
 def run(project: Project, action: str, ident: str, extra: List[str], evidence: List[str],
-        verification: Optional[str], dry_run: bool = False) -> Tuple[List[Path], str, List[str]]:
+        verification: Optional[str], dry_run: bool = False, by: Optional[str] = None) -> Tuple[List[Path], str, List[str]]:
     """Write the decision: (files changed, commit message, notes). Raises DecideError and writes
     nothing when the decision is not permitted; with dry_run writes nothing either."""
     change = Change()
@@ -186,6 +247,10 @@ def run(project: Project, action: str, ident: str, extra: List[str], evidence: L
         message = _validate(project, ident, change, evidence, verification)
     elif action == "confirm":
         message = _confirm(project, ident, extra[0] if extra else None, change)
+    elif action == "reject":
+        message = _reject(project, ident, change)
+    elif action == "retire":
+        message = _retire(project, ident, by, change)
     else:
         raise DecideError(f"no action '{action}'; actions: {', '.join(ACTIONS)}")
     if not dry_run:

@@ -48,4 +48,5 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0087](../stories/US-0087.md) — query zeigt Arbeit auf Branches des Remote, mit Autor und Datum
 - [US-0088](../stories/US-0088.md) — ready sagt, ob ein Branch bereit zum Zusammenführen ist, und warum nicht
 - [US-0091](../stories/US-0091.md) — Mergen ohne Konflikte in erzeugten Bereichen
+- [US-0092](../stories/US-0092.md) — decide lehnt ab, legt still und verwirft
 <!-- /generated -->

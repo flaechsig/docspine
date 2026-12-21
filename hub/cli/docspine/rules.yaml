@@ -81,9 +81,10 @@
 
 - name: superseded-without-successor
   number: 7
-  short: "`superseded` or `retired` without `superseded_by`"
+  short: "`superseded` or `retired` without `superseded_by` (a story `superseded` without it is discarded)"
   long: |
-    Meaning: an artifact is `superseded` or `retired`, but does not say what replaced it.
+    Meaning: an artifact is `superseded` or `retired`, but does not say what replaced it. A story
+    `superseded` without `superseded_by` is discarded and needs none (`decide retire`).
     Reason: the history stays readable only if every replaced artifact points to its
     successor.
     Typical cause: a status changed by hand without the second field.

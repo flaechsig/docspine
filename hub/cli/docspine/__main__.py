@@ -19,7 +19,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--root", default=".", help="repository root containing .spine/PROFILE.md (default: .)")
     parser.add_argument("--version", action="version", version=f"spine {__version__}")
     parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready", "resolve"])
-    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, validate US-0001, confirm US-0001 AC-2; diagram: source files "
+    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, reject ADR-0003, validate US-0001, confirm US-0001 AC-2, retire US-0001 [--by US-0002]; diagram: source files "
                              "(default: every diagram source whose image is not current)")
     parser.add_argument("--without-tests", action="store_true",
                         help="check: skip what needs test results (errors 8, 9, 10); render: read no test results and "
@@ -33,6 +33,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="decide validate: the paths that prove the acceptance")
     parser.add_argument("--verification", metavar="TEXT",
                         help="decide validate: how and by whom the story was accepted")
+    parser.add_argument("--by", metavar="ID",
+                        help="decide retire: the successor, written to superseded_by")
     parser.add_argument("--dry-run", action="store_true",
                         help="migrate, decide: list the changes without writing anything")
     parser.add_argument("--at", metavar="REF",
@@ -195,7 +197,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 2
         try:
             changed, message, notes = decide.run(proj, args.ids[0], args.ids[1], args.ids[2:],
-                                                 args.evidence, args.verification, args.dry_run)
+                                                 args.evidence, args.verification, args.dry_run, args.by)
         except decide.DecideError as exc:
             print(f"spine: {exc}; nothing written", file=sys.stderr)
             return 2

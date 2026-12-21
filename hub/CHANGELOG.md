@@ -4,6 +4,15 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.53
+
+- **`decide reject` and `decide retire`** (hub US-0092, after a report on 0.50). `reject` sets a
+  proposed ADR to `rejected`. `retire` takes a story or requirement and chooses the status: a story
+  not yet verified becomes `superseded` (with `--by US-NNNN` as successor, or discarded without
+  one), a verified one `retired` and needs `--by`; a requirement becomes `rejected`, or
+  `superseded` with `--by`. A story `superseded` without `superseded_by` is no longer error 7:
+  it is discarded, and its file stays.
+
 ## 0.52
 
 - **Merging without conflicts in generated regions** (hub US-0091, after a report on 0.50). The

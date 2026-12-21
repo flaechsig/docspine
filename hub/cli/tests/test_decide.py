@@ -10,7 +10,7 @@ from support import EPIC, REQUIREMENT, ProjectTest, criterion, replace
 from test_criteria import STORY_PATH, table_story
 from test_git import REQ_PATH, status
 
-from docspine import render
+from docspine import check, project, render
 from docspine.__main__ import main
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -203,3 +203,109 @@ class Decide(ProjectTest):
         self.assertIn("decide: ACTION ID", " ".join(out.getvalue().split()))
         text = " ".join((ROOT / "hub/standard/en/STANDARD.md").read_text(encoding="utf-8").split())
         self.assertIn("`decide <action> <ID>`", text)
+
+    # reject and retire (hub US-0092)
+
+    def second_story(self) -> None:
+        other = table_story("open", "| AC-1 | Shows up elsewhere. | — |").replace("US-0001", "US-0002")
+        (self.root / "docs/01-goals/stories/US-0002.md").write_text(other, encoding="utf-8")
+
+    def field(self, rel: str, key: str):
+        return next((l.split(":", 1)[1].strip() for l in self.text(rel).split("---")[1].splitlines()
+                     if l.startswith(key + ":")), None)
+
+    @criterion("US-0092", "AC-1")
+    def test_reject_proposed_adr(self):
+        code, out, _ = self.cli("decide", "reject", "ADR-0001")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.status_of(ADR_PATH), "rejected")
+        self.assertIn("commit message: spec: ADR-0001 rejected", out)
+
+    @criterion("US-0092", "AC-1")
+    def test_reject_refused_when_accepted(self):
+        self.set_status(ADR_PATH, "accepted")
+        before = self.text(ADR_PATH)
+        code, _, err = self.cli("decide", "reject", "ADR-0001")
+        self.assertEqual(code, 2)
+        self.assertIn("not proposed", err)
+        self.assertEqual(self.text(ADR_PATH), before)
+
+    @criterion("US-0092", "AC-2")
+    def test_retire_open_story_discards_it(self):
+        code, out, _ = self.cli("decide", "retire", "US-0001")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.status_of(STORY_PATH), "superseded")
+        self.assertIsNone(self.field(STORY_PATH, "superseded_by"))
+        self.assertIn("commit message: spec: US-0001 discarded", out)
+        self.assertTrue((self.root / STORY_PATH).is_file())  # not deleted
+
+    @criterion("US-0092", "AC-2")
+    def test_retire_open_story_with_successor(self):
+        self.second_story()
+        code, out, _ = self.cli("decide", "retire", "US-0001", "--by", "US-0002")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.status_of(STORY_PATH), "superseded")
+        self.assertEqual(self.field(STORY_PATH, "superseded_by"), "US-0002")
+
+    @criterion("US-0092", "AC-2")
+    def test_retire_verified_story_needs_successor(self):
+        self.second_story()
+        self.set_status(STORY_PATH, "verified")
+        code, _, err = self.cli("decide", "retire", "US-0001")
+        self.assertEqual(code, 2)
+        self.assertIn("needs its successor", err)
+        self.assertEqual(self.status_of(STORY_PATH), "verified")
+        code, out, _ = self.cli("decide", "retire", "US-0001", "--by", "US-0002")
+        self.assertEqual(self.status_of(STORY_PATH), "retired")
+        self.assertEqual(self.field(STORY_PATH, "superseded_by"), "US-0002")
+
+    @criterion("US-0092", "AC-3")
+    def test_discarded_story_is_no_error_retired_without_successor_is(self):
+        self.write({STORY_PATH: status(OPEN, "superseded")}, base=False)
+        codes = [f.code for f in check.run(project.load(self.root, with_tests=False), with_tests=False)]
+        self.assertNotIn(7, codes)
+        self.write({STORY_PATH: status(OPEN, "retired")}, base=False)
+        codes = [f.code for f in check.run(project.load(self.root, with_tests=False), with_tests=False)]
+        self.assertIn(7, codes)
+
+    @criterion("US-0092", "AC-4")
+    def test_retire_requirement(self):
+        code, out, _ = self.cli("decide", "retire", "REQ-0002")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.status_of(REQ2_PATH), "rejected")
+        self.assertIn("commit message: spec: REQ-0002 rejected", out)
+
+    @criterion("US-0092", "AC-4")
+    def test_retire_requirement_with_successor_and_implemented(self):
+        self.set_status(REQ2_PATH, "implemented")
+        code, _, err = self.cli("decide", "retire", "REQ-0002")
+        self.assertEqual(code, 2)
+        self.assertIn("needs its successor", err)
+        code, out, _ = self.cli("decide", "retire", "REQ-0002", "--by", "ADR-0001")
+        self.assertEqual(self.status_of(REQ2_PATH), "superseded")
+        self.assertEqual(self.field(REQ2_PATH, "superseded_by"), "ADR-0001")
+
+    @criterion("US-0092", "AC-4")
+    def test_retire_requirement_of_a_criterion_points_to_the_story(self):
+        code, _, err = self.cli("decide", "retire", "REQ-0001")
+        self.assertEqual(code, 2)
+        self.assertIn("refines a criterion of US-0001: retire the story", err)
+        self.assertEqual(self.status_of(REQ_PATH), "proposed")
+
+    @criterion("US-0092", "AC-5")
+    def test_successor_must_exist_and_fit(self):
+        before = self.text(STORY_PATH)
+        for by in ("US-0099", "REQ-0002"):
+            code, _, err = self.cli("decide", "retire", "US-0001", "--by", by)
+            self.assertEqual(code, 2, by)
+            self.assertIn("nothing written", err)
+        self.assertEqual(self.text(STORY_PATH), before)
+
+    @criterion("US-0092", "AC-5")
+    def test_standard_and_changelog_describe_reject_and_retire(self):
+        text = " ".join((ROOT / "hub/standard/en/STANDARD.md").read_text(encoding="utf-8").split())
+        self.assertIn("`reject` a proposed ADR", text)
+        self.assertIn("`retire` a story or requirement", text)
+        self.assertIn("A story `superseded` without `superseded_by` is discarded", text)
+        changelog = (ROOT / "hub/CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("hub US-0092", changelog[:changelog.index("## 0.52")])

@@ -220,7 +220,7 @@ class SupersededByNeighbour(NeighbourTest):
         self.assertEqual(self.check(self.superseded("acc:ADR-0022")), [])
 
     def test_without_successor(self):
-        story = self.story(("status: open", "status: superseded"))
+        story = self.story(("status: open", "status: retired"))
         self.assertEqual([f.code for f in self.check({STORY_PATH: story})], [7])
 
 
