@@ -309,3 +309,59 @@ class Decide(ProjectTest):
         self.assertIn("A story `superseded` without `superseded_by` is discarded", text)
         changelog = (ROOT / "hub/CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("hub US-0092", changelog[:changelog.index("## 0.52")])
+
+    # both sides of a supersession (hub US-0095)
+
+    ADR2_PATH = "docs/09-decisions/ADR-0002.md"
+
+    def successor_adr(self, supersedes: str = "ADR-0001") -> None:
+        new = (ADR.replace("ADR-0001", "ADR-0002").replace("Store as JSON", "Store as YAML")
+               .replace("date: 2026-12-20", f"date: 2026-12-21\nsupersedes: {supersedes}"))
+        (self.root / self.ADR2_PATH).write_text(new, encoding="utf-8")
+
+    @criterion("US-0095", "AC-1")
+    def test_accept_supersedes_the_old_adr(self):
+        self.set_status(ADR_PATH, "accepted")
+        self.successor_adr()
+        code, out, _ = self.cli("decide", "accept", "ADR-0002")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.status_of(self.ADR2_PATH), "accepted")
+        self.assertEqual(self.status_of(ADR_PATH), "superseded")
+        self.assertEqual(self.field(ADR_PATH, "superseded_by"), "ADR-0002")
+        self.assertIn(f"written: {ADR_PATH}", out)
+        self.assertIn(f"written: {self.ADR2_PATH}", out)
+        self.assertIn("commit message: spec: ADR-0002 accepted, supersedes ADR-0001\n", out)
+
+    @criterion("US-0095", "AC-2")
+    def test_accept_refused_when_the_old_one_is_not_accepted_or_missing(self):
+        self.successor_adr()
+        for supersedes, why in (("ADR-0001", "which is proposed"), ("ADR-0009", "which does not exist")):
+            self.successor_adr(supersedes)
+            before = (self.text(ADR_PATH), self.text(self.ADR2_PATH))
+            code, _, err = self.cli("decide", "accept", "ADR-0002")
+            self.assertEqual(code, 2)
+            self.assertIn(why, err)
+            self.assertEqual((self.text(ADR_PATH), self.text(self.ADR2_PATH)), before)
+
+    @criterion("US-0095", "AC-2")
+    def test_accept_names_a_neighbours_adr_as_hint(self):
+        self.successor_adr("acc:ADR-0007")
+        _, out, _ = self.cli("decide", "accept", "ADR-0002")
+        self.assertEqual(self.status_of(self.ADR2_PATH), "accepted")
+        self.assertIn("warning: acc:ADR-0007 belongs to a neighbour", out)
+
+    @criterion("US-0095", "AC-3")
+    def test_retire_requirement_by_another_writes_its_supersedes(self):
+        code, out, _ = self.cli("decide", "retire", "REQ-0002", "--by", "REQ-0001")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.status_of(REQ2_PATH), "superseded")
+        self.assertEqual(self.field(REQ_PATH, "supersedes"), "REQ-0002")
+        self.assertIn(f"written: {REQ_PATH}", out)
+
+    @criterion("US-0095", "AC-4")
+    def test_standard_and_changelog_describe_both_sides(self):
+        text = " ".join((ROOT / "hub/standard/en/STANDARD.md").read_text(encoding="utf-8").split())
+        self.assertIn("`accept` an ADR (and sets each ADR it names in `supersedes` to `superseded`", text)
+        self.assertIn("adds the requirement to `supersedes` of its successor", text)
+        changelog = (ROOT / "hub/CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("hub US-0095", changelog[:changelog.index("## 0.55")])

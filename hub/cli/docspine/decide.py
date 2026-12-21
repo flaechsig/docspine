@@ -141,7 +141,23 @@ def _accept(project: Project, ident: str, change: Change) -> str:
     if adr.get("status") != "proposed":
         raise DecideError(f"{ident} is {adr.get('status')}, not proposed")
     change.set(adr, status="accepted")
-    return f"spec: {ident} accepted"
+    # what it supersedes is superseded with its acceptance, both sides at once (STANDARD 5, US-0095)
+    superseded = []
+    for ref in adr.list("supersedes"):
+        if ":" in ref:
+            change.notes.append(f"{ref} belongs to a neighbour: set it to superseded there, superseded_by "
+                                f"{ident}")
+            continue
+        old = project.by_id("adr").get(ref)
+        if old is None:
+            raise DecideError(f"{ident} supersedes {ref}, which does not exist")
+        if old.get("status") == "accepted":
+            change.set(old, status="superseded", superseded_by=ident)
+            superseded.append(ref)
+        elif old.get("status") != "superseded":
+            raise DecideError(f"{ident} supersedes {ref}, which is {old.get('status')}: only an accepted ADR "
+                              f"can be superseded")
+    return f"spec: {ident} accepted" + (f", supersedes {', '.join(superseded)}" if superseded else "")
 
 
 def _reject(project: Project, ident: str, change: Change) -> str:
@@ -198,6 +214,10 @@ def _retire(project: Project, ident: str, by: Optional[str], change: Change) -> 
     _successor(project, ident, by, ("requirement", "adr"))
     if by:
         change.set(item, status="superseded", superseded_by=by)
+        successor = project.by_id("requirement").get(by) if ":" not in by and _kind(by) == "requirement" else None
+        if successor is not None and ident not in successor.list("supersedes"):
+            refs = successor.list("supersedes") + [ident]  # the other side (US-0095)
+            change.set(successor, supersedes=refs[0] if len(refs) == 1 else "[" + ", ".join(refs) + "]")
         return f"spec: {ident} superseded by {by}"
     if status == "implemented":
         raise DecideError(f"{ident} is implemented: retiring it needs its successor, --by REQ-NNNN or ADR-NNNN")

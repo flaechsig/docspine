@@ -1,4 +1,4 @@
-<!-- spine 0.55 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.56 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -989,10 +989,13 @@ The checker is a command-line tool that runs without a build system, as
   rejected and closed artifacts, a link to one becomes text. `--at` exports a commit, branch or tag.
 - `decide <action> <ID>` — writes a decision of the person as its scribe (METHOD 3.4): `release`
   a story (with the requirements its criteria name) or a requirement without a criterion,
-  `withdraw` such a release while nothing of it is built, `accept` an ADR, `reject` a proposed ADR,
+  `withdraw` such a release while nothing of it is built, `accept` an ADR (and sets each ADR it
+  names in `supersedes` to `superseded` with `superseded_by`, section 5; it refuses when one of them
+  is neither accepted nor superseded), `reject` a proposed ADR,
   `retire` a story or requirement (a story not yet verified becomes `superseded`, with
   `--by <successor>` or discarded without; a verified one becomes `retired` and needs `--by`; a
-  requirement becomes `rejected`, or `superseded` with `--by`; an implemented one needs `--by`),
+  requirement becomes `rejected`, or `superseded` with `--by`; an implemented one needs `--by`;
+  with a requirement as successor it adds the requirement to `supersedes` of its successor),
   `validate` a verified
   story with `--evidence <path> …` and `--verification <text>`, `confirm` the open assumptions of a
   criterion (`decide confirm US-0001 AC-2`). A decision the rules do not permit changes nothing and
