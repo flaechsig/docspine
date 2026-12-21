@@ -4,6 +4,18 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.52
+
+- **Merging without conflicts in generated regions** (hub US-0091, after a report on 0.50). The
+  overview `01-goals/README.md` shows no counts per status any more: every branch that changed a
+  status changed that line, and two branches conflicted on it when merged (43 of 44 conflicts in
+  one team in a week). Epics and stories with their status stay; `query` lists every artifact
+  with its status for a tool that wants the numbers.
+- **`resolve`.** After a merge with conflicts, `spine resolve` resolves each conflict that lies
+  wholly inside a generated region, runs `render` and marks the files as resolved; it does not
+  commit. Conflicts in hand-written text stay and are listed with file and line. METHOD 2.7 names
+  it.
+
 ## 0.51
 
 - **Free text under Assumptions stays allowed** (hub US-0090, after a report on 0.50). Under
