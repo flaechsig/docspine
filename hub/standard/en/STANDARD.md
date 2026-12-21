@@ -1,4 +1,4 @@
-<!-- spine 0.50 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.51 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -306,8 +306,10 @@ assumption in the story under the heading `## Assumptions` (in the project langu
 `## Annahmen`), one line each: `- AC-n (build, open): <sentence>` (German `(Bau, offen)`). The
 person confirms it; the line then reads `- AC-n (build): <sentence>` (`decide confirm`, section 11).
 An open assumption is a hint of `check` (`assumption-open`), not an error, and a branch with one is
-not ready to be merged (`ready`). A line that does not follow the form or names a criterion the story
-does not have is `assumption-malformed`; assumptions in a project without the switch are
+not ready to be merged (`ready`). Only a line that begins with `- AC-n (build` (German `(Bau`) is
+an assumption of the build; other text in the section is part of the specification and is not
+checked. Such a line that does not follow the form or names a criterion the story does not have is
+`assumption-malformed`; assumptions of the build in a project without the switch are
 `assumption-without-mode`.
 
 **Acceptance criteria.** A story may state its acceptance criteria under the heading

@@ -6,7 +6,7 @@ leisten soll, heruntergebrochen in Epics, Stories und Requirements.
 <!-- generated:status -->
 | | Anzahl |
 |---|---|
-| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 74 · ⛔ abgelöst 3 |
+| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 75 · ⛔ abgelöst 3 |
 | Requirements | vorgeschlagen 1 · umgesetzt 144 · abgelöst 23 |
 | [Entscheidungen](../09-decisions/) | angenommen 48 · verworfen 1 · abgelöst 4 |
 
@@ -132,6 +132,7 @@ Status: 🟡 in Arbeit
 | [US-0068](stories/US-0068.md) | Experiment festhalten | ✅ verifiziert |
 | [US-0075](stories/US-0075.md) | Der Standard sagt, was der Status festhält und ab wann er gilt | ✅ verifiziert |
 | [US-0089](stories/US-0089.md) | Annahmen im Bau stehen in der Story und warten auf die Person | ✅ verifiziert |
+| [US-0090](stories/US-0090.md) | Freier Text unter Annahmen bleibt erlaubt | ✅ verifiziert |
 
 ## Offene Fragen
 

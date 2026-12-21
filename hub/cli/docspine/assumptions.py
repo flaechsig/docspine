@@ -7,7 +7,9 @@
 
 An open assumption waits for the person; a confirmed one has lost the word open. The section and
 the words are read in every language spine knows, so that a heading in another language than the
-profile's is still found.
+profile's is still found. Only a line that begins like an assumption of the build, `- AC-n (build`,
+is one; any other text in the section belongs to the specification and is left alone (hub
+US-0090).
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ def _words() -> Tuple[set, set, set]:
 
 
 _LINE = re.compile(r"^- (\S+) \(([^),]+)(?:, *([^)]+))?\): *(.+)$")
+_BEGIN = re.compile(r"^- \S+ \(\s*([^\s,):]+)")  # how an assumption of the build begins
 
 
 def section(lines: List[str]) -> Optional[Tuple[int, int]]:
@@ -54,7 +57,8 @@ def section(lines: List[str]) -> Optional[Tuple[int, int]]:
 
 
 def read(text: str) -> Tuple[List[Assumption], List[Tuple[int, str]]]:
-    """(the assumptions, the malformed lines as (index, line)) of a story's text."""
+    """(the assumptions, the malformed lines as (index, line)) of a story's text. A line that does
+    not begin like an assumption of the build is text of the specification: neither."""
     lines = text.split("\n")
     where = section(lines)
     if where is None:
@@ -65,6 +69,9 @@ def read(text: str) -> Tuple[List[Assumption], List[Tuple[int, str]]]:
         line = lines[i].strip()
         if not line or line.startswith("<!--"):
             continue
+        begin = _BEGIN.match(line)
+        if not begin or begin.group(1).lower() not in build:
+            continue  # text of the specification (hub US-0090)
         m = _LINE.match(line)
         if m and m.group(2).strip().lower() in build and re.fullmatch(r"AC-\d+", m.group(1)) \
                 and (m.group(3) is None or m.group(3).strip().lower() in opened):

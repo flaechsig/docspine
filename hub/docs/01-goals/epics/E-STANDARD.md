@@ -25,4 +25,5 @@ Die Regeln des Standards stehen in einer Datei, die jede KI und jeder Mensch ohn
 - [US-0068](../stories/US-0068.md) — Experiment festhalten
 - [US-0075](../stories/US-0075.md) — Der Standard sagt, was der Status festhält und ab wann er gilt
 - [US-0089](../stories/US-0089.md) — Annahmen im Bau stehen in der Story und warten auf die Person
+- [US-0090](../stories/US-0090.md) — Freier Text unter Annahmen bleibt erlaubt
 <!-- /generated -->
