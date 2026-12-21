@@ -52,10 +52,16 @@ spine is designed for one person or a small team of up to about five people.
   and run it again. Never resolve a generated region by hand.
 - **Parallel sessions: one working tree each.** Several agent sessions on one machine work like
   a team. Each session works in a working tree of its own on a branch of its own; two sessions
-  never share one working tree, because each would change and commit the other's files. Create
-  one next to the project and start the session there:
-  `git worktree add ../<project>-<topic> -b <branch>`. After the merge, remove it from the
-  project: `git worktree remove ../<project>-<topic>`, then delete the branch.
+  never share one working tree, because each would change and commit the other's files. Every
+  working tree lies in the folder `.worktree/` in the root of the repository, which `.gitignore`
+  names, under the name of its branch with `-` for `/`: the branch `story/US-0007` in
+  `.worktree/story-US-0007`. Create one with `python3 .spine/spine.pyz worktree add <branch>` and
+  start the session in the project folder it prints; a new branch starts from the main branch, one
+  that exists is checked out. After the merge, remove it from the main working tree with
+  `python3 .spine/spine.pyz worktree remove <branch>`, which deletes the branch too and refuses
+  while something is uncommitted or not merged. A tool that creates working trees for sessions
+  uses these two commands instead of a place of its own; a tool that searches the project
+  recursively, such as a test runner, leaves `.worktree/` out.
   - **IDs from `next-id`.** A session takes every new ID from
     `python3 .spine/spine.pyz next-id <prefix>`, never by reading the files: the command also
     counts the IDs reserved on other local branches and in other working trees, committed or not,
@@ -73,9 +79,9 @@ spine is designed for one person or a small team of up to about five people.
   someone works on the story, `query story` shows it under `work` with author and date (STANDARD
   11). spine reads only the refs in the repository, so a tool that shows the work of a team
   fetches the remote (`git fetch`) before it asks. Whoever takes over the work of someone else
-  creates a working tree from the state on the remote:
-  `git worktree add ../<project>-<topic> -b <branch> origin/<branch>`. After the merge, the branch
-  is deleted locally and on the remote. A project without a remote is worked on by one person;
+  creates a working tree from the state on the remote: after `git fetch`,
+  `python3 .spine/spine.pyz worktree add <branch>` takes over a branch that exists only on the
+  remote. After the merge, the branch is deleted locally and on the remote. A project without a remote is worked on by one person;
   its local branches are the sign.
 - **A team shares a remote repository** as its meeting point. Where it lives and who has
   access is the team's decision. Connecting an existing project: create an empty

@@ -1,4 +1,4 @@
-<!-- spine 0.56 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.57 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -976,6 +976,17 @@ The checker is a command-line tool that runs without a build system, as
   while this branch changes it, as `{branch, worktree}` (`worktree` null when it is not checked
   out), the same `check` names as hints; empty with `--at`.
   Spokes and tools read the documentation this way instead of parsing it (ADR-0034).
+- `worktree add <branch> [--from <ref>]` — creates the working tree of a branch for parallel
+  work (METHOD 2.7) in `.worktree/<branch>` in the root of the repository, `/` in the branch
+  written as `-`, and prints its path and the project folder in it. A new branch starts from the
+  main branch, with `--from` from that commit, branch or tag; a local branch is checked out; a
+  branch that exists only on `origin` is taken over from there. Where `.gitignore` in the root of
+  the repository does not name `.worktree/`, it adds it. It refuses when the folder exists or the
+  branch is checked out in another working tree.
+- `worktree remove <branch>` — removes the working tree of the branch, wherever it lies, and
+  deletes the branch; it refuses while the working tree has uncommitted changes or the branch is
+  not merged into the main branch. When the branch is on `origin` too, it prints the command
+  that deletes it there.
 - `export [--current] [--at <ref>] [--output <file>]` — prints the documentation as one Markdown
   document, for a tool that sets it as a PDF or otherwise: chapters 1 to 12 in the order of arc42,
   each under its name in the project language; in a chapter its README first, then its files by
