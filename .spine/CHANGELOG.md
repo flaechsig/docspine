@@ -4,6 +4,13 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.58
+
+- **`check` during a merge** (hub US-0097, found by deskspine). While a merge is not committed,
+  `check` compares the status in the working tree with both sides, HEAD and `MERGE_HEAD`, as it
+  compares a merge commit with its parents: a status the main branch reached step by step is no
+  longer reported as a jump (error 25) before the merge is committed.
+
 ## 0.57
 
 - **`worktree add` and `worktree remove`** (hub US-0096). Every working tree for parallel work
