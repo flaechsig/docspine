@@ -1,12 +1,6 @@
 # Ziele und Anforderungen
 
 <!-- generated:status -->
-| | Anzahl |
-|---|---|
-| Stories | ⚪ offen 4 · ✅ verifiziert 14 · ⛔ abgelöst 1 |
-| Requirements | umgesetzt 20 |
-| [Entscheidungen](../09-decisions/) | angenommen 2 |
-
 ## [E-BAUEN](epics/E-BAUEN.md) — Bauen und nachweisen
 
 Status: 🟡 in Arbeit

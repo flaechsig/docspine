@@ -53,15 +53,6 @@ def _sorted(artifacts: List[Artifact]) -> List[Artifact]:
     return sorted(artifacts, key=lambda a: (a.id or a.path.name))
 
 
-def _counts(t: Dict[str, str], items: List[Artifact], order, prefix: str) -> str:
-    parts = []
-    for key in order:
-        n = sum(1 for a in items if a.get("status") == key)
-        if n:
-            parts.append(f"{t.get(prefix + key, key)} {n}")
-    return " · ".join(parts) if parts else t["none"]
-
-
 def _link(from_path: Path, to: Artifact, label: Optional[str] = None) -> str:
     rel = Path(_relpath(to.path, from_path.parent))
     return f"[{label or to.id}]({rel.as_posix()})"
@@ -83,19 +74,15 @@ def _target(project: Project, ref: str, kind: Optional[str] = None) -> Optional[
 # --- region contents -----------------------------------------------------------------
 
 def status_region(project: Project, created=()) -> str:
-    """The entry into the documentation: counts, epics and stories, then what is open.
+    """The entry into the documentation: epics and stories, then what is open. No counts per status:
+    every branch that changes a status would change them, and two branches would conflict on them
+    when merged (hub US-0091).
 
     `created`: files this render run creates, so that they count as existing chapters.
     """
     t = texts(project)
     goals = project.docs / "01-goals"
-    stories = project.of_kind("story")
-    decisions = (f"[{t['decisions']}](../09-decisions/)" if (project.docs / "09-decisions").is_dir()
-                 else t["decisions"])
-    lines = [f"| | {t['count']} |", "|---|---|",
-             f"| {t['stories']} | {_counts(t, stories, model.statuses('story'), 'story.')} |",
-             f"| Requirements | {_counts(t, project.of_kind('requirement'), model.statuses('requirement'), 'req.')} |",
-             f"| {decisions} | {_counts(t, project.of_kind('adr'), model.statuses('adr'), 'adr.')} |", ""]
+    lines: List[str] = []
     for epic in _sorted(project.of_kind("epic")):
         own = _stories_of(project, epic.id)
         lines += [f"## [{epic.id}](epics/{epic.path.name}) — {epic.get('title')}", "",
@@ -107,8 +94,6 @@ def status_region(project: Project, created=()) -> str:
 
     experiments = _sorted(project.of_kind("experiment"))
     if experiments:  # only where there are any, so that other projects stay as they are (ADR-0048)
-        lines[5:5] = [f"| [{t['experiments']}](experiments/) | "
-                      f"{_counts(t, experiments, model.statuses('experiment'), 'exp.')} |"]
         lines += [f"## {t['experiments']}", "",
                   f"| EXP | {t['title']} | {t['status']} | {t['verdict']} | Story |", "|---|---|---|---|---|"]
         lines += [f"| [{e.id}](experiments/{e.path.name}) | {e.get('title')} | {_exp_status(t, e)} | "

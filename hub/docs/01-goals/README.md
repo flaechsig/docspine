@@ -4,12 +4,6 @@ Kapitel 1 des Dokuments: warum es das Projekt gibt ([Vision](vision.md)) und was
 leisten soll, heruntergebrochen in Epics, Stories und Requirements.
 
 <!-- generated:status -->
-| | Anzahl |
-|---|---|
-| Stories | ⚪ offen 9 · 🟡 in Arbeit 2 · ✅ verifiziert 75 · ⛔ abgelöst 3 |
-| Requirements | vorgeschlagen 1 · umgesetzt 144 · abgelöst 23 |
-| [Entscheidungen](../09-decisions/) | angenommen 48 · verworfen 1 · abgelöst 4 |
-
 ## [E-GENERATOR](epics/E-GENERATOR.md) — Prüfen und Erzeugen per CLI
 
 Status: 🟡 in Arbeit
@@ -53,6 +47,7 @@ Status: 🟡 in Arbeit
 | [US-0086](stories/US-0086.md) | decide schreibt Entscheidungen der Person nach den Regeln | ✅ verifiziert |
 | [US-0087](stories/US-0087.md) | query zeigt Arbeit auf Branches des Remote, mit Autor und Datum | ✅ verifiziert |
 | [US-0088](stories/US-0088.md) | ready sagt, ob ein Branch bereit zum Zusammenführen ist, und warum nicht | ✅ verifiziert |
+| [US-0091](stories/US-0091.md) | Mergen ohne Konflikte in erzeugten Bereichen | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 

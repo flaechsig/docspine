@@ -1,12 +1,6 @@
 # Ziele und Anforderungen
 
 <!-- generated:status -->
-| | Anzahl |
-|---|---|
-| Stories | ✅ verifiziert 11 · ⛔ abgelöst 1 |
-| Requirements | umgesetzt 45 · abgelöst 8 |
-| [Entscheidungen](../09-decisions/) | angenommen 19 · abgelöst 3 |
-
 ## [E-ABLEITEN](epics/E-ABLEITEN.md) — Testfälle aus den Akzeptanzkriterien ableiten
 
 Status: ✅ verifiziert

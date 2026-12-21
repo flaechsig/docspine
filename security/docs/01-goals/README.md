@@ -1,12 +1,6 @@
 # Ziele und Anforderungen
 
 <!-- generated:status -->
-| | Anzahl |
-|---|---|
-| Stories | ⚪ offen 7 · 🟡 in Arbeit 5 · ✅ verifiziert 10 |
-| Requirements | umgesetzt 12 · abgelöst 3 |
-| [Entscheidungen](../09-decisions/) | vorgeschlagen 4 · angenommen 8 |
-
 ## [E-BACKBONE](epics/E-BACKBONE.md) — Befund-Kette und Prüfwerkzeug
 
 Status: ✅ verifiziert
@@ -39,7 +33,7 @@ Status: 🟡 in Arbeit
 | [US-0003](stories/US-0003.md) | Scanner passend zum Stack wählen | 🟡 in Arbeit |
 | [US-0004](stories/US-0004.md) | Fehlende Scanner als Container fahren | ⚪ offen |
 | [US-0013](stories/US-0013.md) | Ports permissiv scannen (naabu) | ⚪ offen |
-| [US-0021](stories/US-0021.md) | Nur erfundene Daten in Tests und Historie | ⚪ offen |
+| [US-0021](stories/US-0021.md) | Nur erfundene Daten in Tests und Historie | ⚪ offen · Stufe: ohne Test |
 
 ## [E-INSTALL](epics/E-INSTALL.md) — Installation und Anbindung
 

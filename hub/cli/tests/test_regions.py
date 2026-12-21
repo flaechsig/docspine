@@ -151,13 +151,13 @@ class StoryScenarios(RenderTest):
 GOALS = "docs/01-goals/README.md"
 
 
-@req("REQ-0028")
+@req("REQ-0177")
 class StatusInGoals(RenderTest):
-    def test_counts_and_missing_chapters(self):
+    def test_no_counts_and_missing_chapters(self):
         self.render()
         text = self.read(GOALS)
-        self.assertIn("| Stories | ⚪ open 1 |", text)
-        self.assertIn("| Requirements | planned 1 |", text)
+        self.assertNotIn("| Stories |", text)
+        self.assertNotIn("| Requirements |", text)
         self.assertIn("- 03-context", text)
         self.assertNotIn("- 01-goals", text)
         self.assertFalse((self.root / "docs/STATUS.md").exists())
@@ -189,21 +189,21 @@ class StatusInGoals(RenderTest):
         self.assertEqual(self.read(GOALS), first)
         self.assertEqual(first.count("(contradiction)"), 1)
 
-    @req("REQ-0037")
+    @req("REQ-0178")
     def test_open_decisions(self):
         adr = "---\nid: ADR-000{n}\ntitle: Decision {n}\nstatus: {s}\ndate: 2026-10-05\n---\n\n## Kontext\n"
         self.render({"docs/09-decisions/ADR-0001.md": adr.format(n=1, s="proposed"),
                      "docs/09-decisions/ADR-0002.md": adr.format(n=2, s="accepted")})
         text = self.read(GOALS)
-        self.assertIn("| [Decisions](../09-decisions/) | proposed 1 · accepted 1 |", text)
+        self.assertNotIn("| [Decisions](../09-decisions/) |", text)
         self.assertIn("## Open decisions\n\n- [ADR-0001](../09-decisions/ADR-0001.md) — Decision 1\n", text)
         self.assertNotIn("ADR-0002](../09-decisions/ADR-0002.md) — Decision 2", text)
 
-    @req("REQ-0037")
-    def test_no_link_without_decisions(self):
+    @req("REQ-0178")
+    def test_none_open_without_decisions(self):
         self.render()
         text = self.read(GOALS)
-        self.assertIn("| Decisions | none |", text)
+        self.assertNotIn("| Decisions |", text)
         self.assertIn("## Open decisions\n\n_none_", text)
 
     def test_partial_chapter(self):

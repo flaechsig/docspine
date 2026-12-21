@@ -1,12 +1,6 @@
 # Ziele und Anforderungen
 
 <!-- generated:status -->
-| | Anzahl |
-|---|---|
-| Stories | ⚪ offen 2 · ✅ verifiziert 18 |
-| Requirements | umgesetzt 9 · abgelöst 1 |
-| [Entscheidungen](../09-decisions/) | angenommen 3 |
-
 ## [E-ARBEITSWEISE](epics/E-ARBEITSWEISE.md) — Spezifizieren und entscheiden
 
 Status: 🟡 in Arbeit

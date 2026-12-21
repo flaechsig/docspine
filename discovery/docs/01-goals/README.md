@@ -1,12 +1,6 @@
 # Ziele und Anforderungen
 
 <!-- generated:status -->
-| | Anzahl |
-|---|---|
-| Stories | ⚪ offen 1 · ✅ verifiziert 38 |
-| Requirements | umgesetzt 15 |
-| Entscheidungen | keine |
-
 ## [E-ABSCHLUSS](epics/E-ABSCHLUSS.md) — Abschluss
 
 Status: ✅ verifiziert
@@ -61,7 +55,7 @@ Status: 🟡 in Arbeit
 | [US-0006](stories/US-0006.md) | Bausteine ableiten | ✅ verifiziert |
 | [US-0007](stories/US-0007.md) | Glossar beginnen | ✅ verifiziert |
 | [US-0008](stories/US-0008.md) | Qualitätsanforderungen erheben | ✅ verifiziert |
-| [US-0009](stories/US-0009.md) | Vorhandene Doku übernehmen lassen | ⚪ offen |
+| [US-0009](stories/US-0009.md) | Vorhandene Doku übernehmen lassen | ⚪ offen · Stufe: ohne Test |
 | [US-0030](stories/US-0030.md) | Discovery ohne Vorarbeit beginnen | ✅ verifiziert |
 | [US-0031](stories/US-0031.md) | Konfidenz in Randbedingungen und Kontext | ✅ verifiziert |
 | [US-0032](stories/US-0032.md) | Bewusst ohne Zielwert festhalten | ✅ verifiziert |

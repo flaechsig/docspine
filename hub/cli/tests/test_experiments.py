@@ -107,18 +107,18 @@ class OutsideTheGate(ProjectTest):
 
 
 
-@criterion("US-0068", "AC-4")
+@criterion("US-0068", "AC-7")
 class ExperimentsShown(ProjectTest):
     def rendered(self, files):
         self.write(files)
         render.run(project.load(self.root))
         return lambda path: (self.root / path).read_text(encoding="utf-8")
 
-    def test_overview_counts_and_lists(self):
+    def test_overview_lists_without_counting(self):
         second = replace(replace(OPEN, "EXP-0001", "EXP-0002"), "Hint makes", "Order makes")
         read = self.rendered({EXP_PATH: EXPERIMENT, "docs/01-goals/experiments/EXP-0002.md": second})
         overview = read("docs/01-goals/README.md")
-        self.assertIn("| [Experiments](experiments/) | open 1 · concluded 1 |", overview)
+        self.assertNotIn("| [Experiments](experiments/) |", overview)
         self.assertIn("| [EXP-0001](experiments/EXP-0001.md) | Hint makes the model resend all entries | "
                       "concluded | refuted | [US-0001](stories/US-0001.md) |", overview)
         self.assertIn("| [EXP-0002](experiments/EXP-0002.md) | Order makes the model resend all entries | "
@@ -133,7 +133,7 @@ class ExperimentsShown(ProjectTest):
 
     def test_german(self):
         read = self.rendered({EXP_PATH: EXPERIMENT, ".spine/PROFILE.md": replace(PROFILE, "language: en", "language: de")})
-        self.assertIn("| [Experimente](experiments/) | abgeschlossen 1 |", read("docs/01-goals/README.md"))
+        self.assertIn("## Experimente", read("docs/01-goals/README.md"))
         self.assertIn("| abgeschlossen | widerlegt |", read(STORY_PATH))
 
     def test_without_experiments_nothing_changes(self):

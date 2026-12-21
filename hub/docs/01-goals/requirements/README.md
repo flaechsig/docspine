@@ -32,7 +32,7 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0025](REQ-0025.md) | Version des Standards | — | abgelöst |
 | [REQ-0026](REQ-0026.md) | Version des Standards | — | abgelöst |
 | [REQ-0027](REQ-0027.md) | README passt zur installierten Version | [US-0005](../stories/US-0005.md) | umgesetzt |
-| [REQ-0028](REQ-0028.md) | Stand im Einstieg der Dokumentation | [US-0005](../stories/US-0005.md) | umgesetzt |
+| [REQ-0028](REQ-0028.md) | Stand im Einstieg der Dokumentation | — | abgelöst |
 | [REQ-0029](REQ-0029.md) | JUnit-XML-Berichte lesen | [US-0006](../stories/US-0006.md) | umgesetzt |
 | [REQ-0030](REQ-0030.md) | Fehlschläge und übersprungene Tests | [US-0006](../stories/US-0006.md) | umgesetzt |
 | [REQ-0031](REQ-0031.md) | Nicht lesbare Berichte | [US-0006](../stories/US-0006.md) | umgesetzt |
@@ -41,7 +41,7 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0034](REQ-0034.md) | Umnummerieren | [US-0017](../stories/US-0017.md) | umgesetzt |
 | [REQ-0035](REQ-0035.md) | Ungültiges Umnummerieren | [US-0017](../stories/US-0017.md) | umgesetzt |
 | [REQ-0036](REQ-0036.md) | Fundstellen außerhalb der Doku | [US-0017](../stories/US-0017.md) | umgesetzt |
-| [REQ-0037](REQ-0037.md) | Offene Entscheidungen im Einstieg | — | umgesetzt |
+| [REQ-0037](REQ-0037.md) | Offene Entscheidungen im Einstieg | — | abgelöst |
 | [REQ-0038](REQ-0038.md) | Testberichte selbst finden | [US-0006](../stories/US-0006.md) | umgesetzt |
 | [REQ-0039](REQ-0039.md) | Veraltete Diagrammbilder melden | [US-0015](../stories/US-0015.md) | umgesetzt |
 | [REQ-0040](REQ-0040.md) | Diagrammbild erzeugen und Prüfwert eintragen | [US-0015](../stories/US-0015.md) | umgesetzt |
@@ -173,4 +173,6 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0174](REQ-0174.md) | Eine Adresse: flaechsig/docspine | [US-0074](../stories/US-0074.md) | umgesetzt |
 | [REQ-0175](REQ-0175.md) | Quellen ohne Beispielfälle auf public | [US-0074](../stories/US-0074.md) | umgesetzt |
 | [REQ-0176](REQ-0176.md) | Tests in den veröffentlichten Quellen | [US-0074](../stories/US-0074.md) | umgesetzt |
+| [REQ-0177](REQ-0177.md) | Stand im Einstieg ohne Summen | [US-0091](../stories/US-0091.md) | umgesetzt |
+| [REQ-0178](REQ-0178.md) | Offene Entscheidungen im Einstieg | [US-0091](../stories/US-0091.md) | umgesetzt |
 <!-- /generated -->

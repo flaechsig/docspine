@@ -46,9 +46,10 @@ spine is designed for one person or a small team of up to about five people.
   `python3 .spine/spine.pyz renumber <old> <new>`, commit, and merge again. The
   command updates every reference in `docs/` and lists other files that still contain
   the old ID, such as test names, to be adjusted by hand.
-- **After merging, run `render`.** Resolve conflicts in hand-written text as usual. Inside
-  a generated region, take either side and run `render`; never resolve a generated region
-  by hand.
+- **After merging, run `render`.** When the merge reports conflicts, run
+  `python3 .spine/spine.pyz resolve`: it resolves those inside generated regions, renders and
+  marks the files as resolved. Resolve what it lists, conflicts in hand-written text, as usual,
+  and run it again. Never resolve a generated region by hand.
 - **Parallel sessions: one working tree each.** Several agent sessions on one machine work like
   a team. Each session works in a working tree of its own on a branch of its own; two sessions
   never share one working tree, because each would change and commit the other's files. Create

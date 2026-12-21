@@ -26,8 +26,6 @@ so, wie sie geschrieben sind. _(confidence: verified — cli/docspine/text.py)_
 - ✅ [REQ-0019](../01-goals/requirements/REQ-0019.md) WHEN render runs, the checker shall write the requirements region of every story that has requirements, with obligation, statement and status of each.
 - ✅ [REQ-0022](../01-goals/requirements/REQ-0022.md) WHEN render runs, the checker shall write the scenarios region of every story that a runtime scenario refers to.
 - ✅ [REQ-0024](../01-goals/requirements/REQ-0024.md) WHEN render runs and quality requirements exist, the checker shall write docs/10-quality.md listing them with statement, status and verification.
-- ✅ [REQ-0028](../01-goals/requirements/REQ-0028.md) WHEN render runs, the checker shall write into the status region of docs/01-goals/README.md the counts per status, the open questions, the contradictions, the chapters without content and the partly filled chapters, without searching generated regions.
-- ✅ [REQ-0037](../01-goals/requirements/REQ-0037.md) WHEN render runs, the checker shall link the count of decisions in the status region of docs/01-goals/README.md to the decisions folder and list every decision with status proposed under open decisions.
 - ✅ [REQ-0045](../01-goals/requirements/REQ-0045.md) WHEN render runs, the checker shall write the realized region of every building block with the requirements whose evidence lies under the block's path, leaving out requirements that are superseded or rejected.
 - ✅ [REQ-0049](../01-goals/requirements/REQ-0049.md) WHEN render runs, the checker shall write the stories region of every risk with the stories that list it in addresses and their status.
 - ✅ [REQ-0050](../01-goals/requirements/REQ-0050.md) WHEN render runs and the project has risks, the checker shall write the risks region of docs/11-risks/README.md with every risk, grouped into architecture risks, security risks and technical debt.
@@ -35,4 +33,6 @@ so, wie sie geschrieben sind. _(confidence: verified — cli/docspine/text.py)_
 - ✅ [REQ-0060](../01-goals/requirements/REQ-0060.md) WHEN render runs, the checker shall write the requirements region of every ADR with the requirements that list it in decisions and their status.
 - ✅ [REQ-0065](../01-goals/requirements/REQ-0065.md) WHEN render runs, the checker shall list an acceptance criterion whose text after its ID starts with UNKNOWN among the open questions.
 - ✅ [REQ-0066](../01-goals/requirements/REQ-0066.md) WHEN render runs, the checker shall show in the risks region the status of every story next to its link.
+- ✅ [REQ-0177](../01-goals/requirements/REQ-0177.md) WHEN render runs, the checker shall write into the status region of docs/01-goals/README.md the epics with their stories, the open questions, the contradictions, the chapters without content and the partly filled chapters, without counts per status and without searching generated regions.
+- ✅ [REQ-0178](../01-goals/requirements/REQ-0178.md) WHEN render runs, the checker shall list every decision with status proposed under open decisions in the status region of docs/01-goals/README.md.
 <!-- /generated -->

@@ -1,4 +1,4 @@
-<!-- spine 0.51 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.52 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -703,7 +703,7 @@ generated into a **generated region** inside a hand-written file:
 
 | Type | In | Shows |
 |---|---|---|
-| `status` | `01-goals/README.md` | counts, epics and stories with status, experiments with status and verdict (where there are any), open questions, open decisions, contradictions, missing chapters |
+| `status` | `01-goals/README.md` | epics and stories with status, no counts per status (they would make every two branches that change a status conflict), experiments with status and verdict (where there are any), open questions, open decisions, contradictions, missing chapters |
 | `head` | story | right after the front matter: ID and title as heading, link and title of the epic, status |
 | `stories` | epic | its stories with status |
 | `requirements` | story | statements and status of its requirements |
@@ -720,7 +720,7 @@ generated into a **generated region** inside a hand-written file:
 
 Generated regions must not be edited by hand. A region that differs from what the
 checker would generate is an error. On merge conflicts inside a region, discard the
-region and regenerate.
+region and regenerate; `resolve` (section 11) does that for every such conflict of a merge.
 
 Hand-written back references (for example "part of US-0042") must not be written.
 
@@ -980,6 +980,11 @@ The checker is a command-line tool that runs without a build system, as
   `uncommitted`, `main-not-merged`, `no-results`, `stale-results`, `check`, `open-assumptions`.
   Test results stay valid when the main branch changed only files under `docs/` since. It reads
   only the repository and fetches nothing.
+- `resolve` — after a merge with conflicts: resolves every conflict that lies wholly inside a
+  generated region with one side, then runs `render` and marks the files as resolved (`git add`);
+  it does not commit. A conflict in hand-written text stays with its markers and is listed with
+  file and line; then nothing is marked as resolved, and `resolve` runs again once the person has
+  resolved it. Without a conflict it says so and changes nothing.
 - `next-id <prefix>` — prints the next free ID of a prefix, counting IDs reserved on local
   branches and files in other working trees of the repository, committed or not (METHOD 2.7).
   Spokes and skills number their artifacts this way.

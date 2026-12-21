@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, api, check, decide, diagram, journal, migrate, modules, project, proof, ready, render, renumber, rules, version
+from . import __version__, api, check, decide, diagram, journal, migrate, modules, project, proof, ready, render, resolve, renumber, rules, version
 
 
 # the commands that take IDs or other arguments after the command
@@ -18,7 +18,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="spine", description="Check and render documentation after spine.")
     parser.add_argument("--root", default=".", help="repository root containing .spine/PROFILE.md (default: .)")
     parser.add_argument("--version", action="version", version=f"spine {__version__}")
-    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready"])
+    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready", "resolve"])
     parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, validate US-0001, confirm US-0001 AC-2; diagram: source files "
                              "(default: every diagram source whose image is not current)")
     parser.add_argument("--without-tests", action="store_true",
@@ -111,6 +111,32 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not args.dry_run:
             print("run 'render' and 'check' next; review the changes with 'git status' "
                   "and commit them on their own")
+        return 0
+
+    if args.command == "resolve":  # US-0091: before loading, a file may still hold conflict markers
+        try:
+            pending = resolve.unmerged(Path(args.root))
+            if not pending:
+                print("nothing to resolve: no file has a merge conflict")
+                return 0
+            clean, remaining = resolve.files(Path(args.root))
+        except resolve.ResolveError as exc:
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
+        if remaining:
+            for rel, line in remaining:
+                where = f"{rel}:{line}" if line else rel
+                print(f"conflict: {where}: outside a generated region, resolve it by hand")
+            print(f"{len(remaining)} conflict(s) left; nothing marked as resolved. Resolve them, then run "
+                  "resolve again", file=sys.stderr)
+            return 1
+        written = render.run(project.load(Path(args.root), with_tests=with_tests))
+        resolve.stage(Path(args.root), sorted(set(clean) | set(written)))
+        for rel in clean:
+            print(f"resolved: {rel}")
+        for rel in written:
+            print(f"written: {rel}")
+        print("all conflicts resolved and rendered; run check, then commit the merge")
         return 0
 
     try:
