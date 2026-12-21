@@ -1,4 +1,4 @@
-<!-- spine 0.59 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.60 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -1015,7 +1015,9 @@ The checker is a command-line tool that runs without a build system, as
   requirement becomes `rejected`, or `superseded` with `--by`; an implemented one needs `--by`;
   with a requirement as successor it adds the requirement to `supersedes` of its successor),
   `validate` a verified
-  story with `--evidence <path> …` and `--verification <text>`, `confirm` the open assumptions of a
+  story with `--evidence <path> …` and `--verification <text>` (accepted by hand), or without both
+  when every acceptance criterion is proven in acceptance (it names the criteria that are not, and
+  those whose text changed since the verdict), `confirm` the open assumptions of a
   criterion (`decide confirm US-0001 AC-2`). A decision the rules do not permit changes nothing and
   says why. It changes only the fields concerned in the front matter, then runs `render` and
   `check`; it does not commit and prints the commit message. With `--dry-run` it writes nothing and

@@ -4,6 +4,18 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.60
+
+- **Verdicts per criterion without a Word protocol** (acceptance US-0013, hub US-0099, wish from
+  deskspine). `acceptance.pyz uat-record --input <file|->` takes the verdicts of one story as
+  JSON (tester, environment, per criterion the verdict, a note and the fingerprint of the text the
+  person saw), writes a protocol in Markdown under `acceptance/protocols/` and transfers the
+  verdicts by the rules of `uat-read --write`. A fingerprint that is not that of today's text
+  refuses the call and names today's text; `--dry-run` writes nothing. It sets no status and does
+  not commit: it names the files and the commit message. `decide validate US-NNNN` without
+  `--evidence` and `--verification` now sets a verified story to `validated` when every criterion
+  is proven in acceptance, and otherwise names the criteria that are not.
+
 ## 0.59
 
 - **Overlaps for every file of the documentation, without generated parts** (hub US-0098, wishes
