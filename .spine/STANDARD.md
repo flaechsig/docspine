@@ -1,4 +1,4 @@
-<!-- spine 0.61 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.62 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -284,6 +284,7 @@ status: open
 evidence: []                  # optional: paths that prove the story
 addresses: [SEC-NNNN]         # optional: risks and debts it is needed to close
 depends_on: [US-NNNN]         # optional: stories it cannot be built without
+supersedes_criteria: [US-NNNN AC-n]  # optional: criteria of other stories it supersedes
 superseded_by: ADR-NNNN       # only with superseded or retired
 ---
 ```
@@ -300,6 +301,22 @@ not yet built, to plan ahead; `check` then prints a hint, not an error: `prerequ
 story is `planned` or further and a prerequisite is neither `verified` nor `validated`,
 `prerequisite-gone` when a prerequisite is `superseded` or `retired`. The overview shows what a
 story that is not yet verified waits for.
+
+**Superseded criteria.** When a story removes behaviour that a criterion of another story
+describes, it names that criterion in `supersedes_criteria` as `US-NNNN AC-n` (hub US-0101). The
+person decides this with the release. While the story is `planned`, `in-progress`, `verified` or
+`validated`, each criterion it names is superseded. A superseded criterion needs no proof: it is
+neither `criterion-not-proven` nor `validated-without-acceptance` nor
+`verified-with-open-question`, and `render` writes `↪ superseded by US-NNNN` (German
+`↪ abgelöst durch US-NNNN`) into its cells **Gate** and **Acceptance**. The criterion keeps its row
+and its ID in the old story, so a test that still names it on the main branch is no
+`unknown-test-result`; the build of the superseding story removes that test on its branch. When the
+superseding story goes back to `open` or is superseded or retired, the criterion needs its proof
+again. An entry that is not of that form, names a criterion that does not exist or one of the
+story itself is `superseded-criterion-unknown`; a criterion of the story itself whose content
+changes gets a new ID instead. When every criterion of a story is superseded, `check` prints the
+hint `criteria-superseded` to retire it (`decide retire --by`). A whole story that another one
+replaces is retired with `superseded_by` instead.
 
 **Assumptions.** Where the profile sets `build_assumptions: true`, a build that misses an answer
 may make an assumption it can defend and go on, instead of stopping (METHOD 8.2). It records the
@@ -955,7 +972,8 @@ The checker is a command-line tool that runs without a build system, as
   and how to fix it.
 - `query <kind> [--at <ref>]` — prints every artifact of a kind as JSON: ID, path, status and
   front matter, for stories also their acceptance criteria with the fingerprint of their text
-  (`criterion_hash`, section 3.3) and under `work` the local branches not yet merged into the
+  (`criterion_hash`, section 3.3) and the story that supersedes them (`superseded_by`, null if
+  none) and under `work` the local branches not yet merged into the
   main branch that belong to the story, committed or not, each with the working tree it is checked
   out in, or none, and under `by` why, in this order: `story` (it changes the story's own text),
   `name` (its name names the story), `code` (it adds a line that names the story or one of its
@@ -1006,7 +1024,8 @@ The checker is a command-line tool that runs without a build system, as
   page stand one level under that of the chapter. `--current` leaves out superseded, retired,
   rejected and closed artifacts, a link to one becomes text. `--at` exports a commit, branch or tag.
 - `decide <action> <ID>` — writes a decision of the person as its scribe (METHOD 3.4): `release`
-  a story (with the requirements its criteria name) or a requirement without a criterion,
+  a story (with the requirements its criteria name; it refuses when `supersedes_criteria` names a
+  criterion that does not exist) or a requirement without a criterion,
   `withdraw` such a release while nothing of it is built, `accept` an ADR (and sets each ADR it
   names in `supersedes` to `superseded` with `superseded_by`, section 5; it refuses when one of them
   is neither accepted nor superseded), `reject` a proposed ADR,
@@ -1154,6 +1173,7 @@ number as its short form (ADR-0035). A finding names both:
 | 40 | `cell-ahead-of-results` | a cell in the column Gate or Acceptance shows proven, but the test results do not prove the criterion |
 | 41 | `assumption-malformed` | a line under the assumptions of a story does not follow the form, or names a criterion the story does not have |
 | 42 | `assumption-without-mode` | a story has assumptions, but the profile does not set `build_assumptions: true` |
+| 43 | `superseded-criterion-unknown` | an entry of `supersedes_criteria` is not of the form `US-NNNN AC-n`, or names a criterion that does not exist or belongs to the story itself |
 
 **Generated views:**
 
