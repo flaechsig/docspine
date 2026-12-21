@@ -53,4 +53,5 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0094](../stories/US-0094.md) — Die Doku als ein Dokument exportieren
 - [US-0095](../stories/US-0095.md) — decide schreibt beide Seiten einer Ablösung
 - [US-0096](../stories/US-0096.md) — Worktrees einheitlich unter .worktree
+- [US-0097](../stories/US-0097.md) — Statussprünge während eines Merges richtig prüfen
 <!-- /generated -->

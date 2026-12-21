@@ -53,6 +53,7 @@ Status: 🟡 in Arbeit
 | [US-0094](stories/US-0094.md) | Die Doku als ein Dokument exportieren | ✅ verifiziert |
 | [US-0095](stories/US-0095.md) | decide schreibt beide Seiten einer Ablösung | ✅ verifiziert |
 | [US-0096](stories/US-0096.md) | Worktrees einheitlich unter .worktree | ✅ verifiziert |
+| [US-0097](stories/US-0097.md) | Statussprünge während eines Merges richtig prüfen | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 

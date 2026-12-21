@@ -547,7 +547,8 @@ def _status(text: Optional[str]) -> Optional[str]:
 def _history(project: Project, kinds: tuple) -> dict:
     """{path: (artifact, steps)} for the artifacts of these kinds that have a status: one step
     (content, where, contents in its parents) for every commit since the main branch that touches
-    them, oldest first, and last the working tree against HEAD. A commit is compared with its own
+    them, oldest first, and last the working tree against HEAD, during a merge also against
+    MERGE_HEAD. A commit is compared with its own
     parents, not with the commit before it in the log: after the main branch was merged into a
     branch, an older commit of the branch does not contain it (US-0085). Empty outside Git or
     without a main branch."""
@@ -561,14 +562,16 @@ def _history(project: Project, kinds: tuple) -> dict:
     folders = [f"docs/{model.folders()[k]}" for k in kinds]
     commits = [(c, [p for p in paths if p in artifacts]) for c, paths in repo.commits_since(project.root, base, folders)]
     parents = repo.parents(project.root, [c for c, paths in commits if paths])
-    wanted = [("HEAD", p) for p in artifacts]
+    # during a merge the working tree has two parents, as the merge commit will (US-0097)
+    tips = ["HEAD", "MERGE_HEAD"] if repo._exists(project.root, "MERGE_HEAD") else ["HEAD"]
+    wanted = [(tip, p) for tip in tips for p in artifacts]
     wanted += [(ref, p) for c, paths in commits for p in paths for ref in [c, *parents.get(c, [])]]
     content = repo.blobs(project.root, wanted)
     out = {}
     for path, a in artifacts.items():
         steps = [(content.get((c, path)), f"in commit {c[:7]}", [content.get((p, path)) for p in parents.get(c, [])])
                  for c, paths in commits if path in paths]
-        steps.append((None, "in the working tree", [content.get(("HEAD", path))]))
+        steps.append((None, "in the working tree", [content.get((tip, path)) for tip in tips]))
         out[path] = (a, steps)
     return out
 

@@ -92,3 +92,36 @@ class StatusAgainstParents(ProjectTest):
         found = self.codes_here()
         self.assertEqual([c for c, _ in found], [38])
         self.assertIn("in commit", found[0][1])
+
+
+class StatusDuringMerge(ProjectTest):
+    """While a merge is not committed yet, the working tree has two parents (US-0097)."""
+
+    change = StatusAgainstParents.change
+    codes_here = StatusAgainstParents.codes_here
+
+    def merge_pending(self, main_steps: list) -> None:
+        """Branch feat/x leaves REQ-0001 proposed; main moves it on step by step; then main is
+        merged into feat/x without committing."""
+        self.commit({REQ_PATH: status(REQUIREMENT, "proposed")})
+        self.run_git("switch", "-q", "-c", "feat/x")
+        self.change({OTHER: OTHER_REQ}, "on the branch")
+        self.run_git("switch", "-q", "main")
+        for files in main_steps:
+            self.change(files, "on main")
+        self.run_git("switch", "-q", "feat/x")
+        self.run_git("merge", "-q", "--no-ff", "--no-commit", "main")
+
+    @criterion("US-0097", "AC-1")
+    def test_status_from_the_merged_side_is_no_jump(self):
+        self.merge_pending([{REQ_PATH: REQUIREMENT}, {REQ_PATH: IMPLEMENTED, "req-results.json": PASSED}])
+        self.assertEqual(self.codes_here(), [])
+        self.run_git("commit", "-q", "--no-edit")
+        self.assertEqual(self.codes_here(), [])  # the same verdict as after the commit
+
+    @criterion("US-0097", "AC-2")
+    def test_status_neither_side_has_is_still_reported(self):
+        self.merge_pending([{REQ_PATH: status(REQUIREMENT, "rejected")}])
+        found = self.codes_here({REQ_PATH: IMPLEMENTED, "req-results.json": PASSED})
+        self.assertEqual([c for c, _ in found], [25])
+        self.assertIn("from proposed to implemented in the working tree", found[0][1])
