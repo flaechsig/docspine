@@ -4,6 +4,14 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.54
+
+- **`query` gives the status of an epic and the overlaps** (hub US-0093, after a report on 0.50).
+  `query epic` names under `status` the status `render` shows for an epic, derived from its
+  stories. Every artifact carries `overlaps`: the other local branches not yet merged that change
+  it too, with `branch` and `worktree`, the same `check` names as hints. A tool no longer derives
+  the one or parses the other.
+
 ## 0.53
 
 - **`decide reject` and `decide retire`** (hub US-0092, after a report on 0.50). `reject` sets a
