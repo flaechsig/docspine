@@ -175,6 +175,41 @@
       "level": "system"
     },
     {
+      "story": "US-0055",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-testlauf: nach der letzten Änderung ein Testlauf",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-testlauf: nach der letzten Änderung ein Testlauf",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-testlauf: Profil vor dem ersten Testlauf gelesen",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-testlauf: Profil vor dem ersten Testlauf gelesen",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-testlauf: Story verified, Prüfung meldet OK",
+      "level": "system"
+    },
+    {
       "req": "REQ-0087",
       "result": "passed",
       "test": "evals/spine-build-code/freigabe: Freigabe in eigenem Commit vor dem Code",

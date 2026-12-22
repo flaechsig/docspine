@@ -30,4 +30,5 @@ Beispielfällen. Herausgelöst aus der Speiche doc nach hub ADR-0038 (2026-10-11
 - [US-0052](../stories/US-0052.md) — Bauen mit Annahmen, wenn das Profil es erlaubt
 - [US-0053](../stories/US-0053.md) — Eine entdeckte Abhängigkeit melden, nicht selbst eintragen
 - [US-0054](../stories/US-0054.md) — Messen statt raten bei einem langsamen oder wackeligen Test
+- [US-0055](../stories/US-0055.md) — Ein voller Testlauf nach der letzten Änderung am Code
 <!-- /generated -->

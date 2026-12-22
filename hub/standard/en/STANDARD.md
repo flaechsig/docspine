@@ -1,4 +1,4 @@
-<!-- spine 0.62 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.63 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 

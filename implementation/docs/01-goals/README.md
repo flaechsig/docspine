@@ -26,6 +26,7 @@ Status: 🟡 in Arbeit
 | [US-0052](stories/US-0052.md) | Bauen mit Annahmen, wenn das Profil es erlaubt | ✅ verifiziert |
 | [US-0053](stories/US-0053.md) | Eine entdeckte Abhängigkeit melden, nicht selbst eintragen | ✅ verifiziert |
 | [US-0054](stories/US-0054.md) | Messen statt raten bei einem langsamen oder wackeligen Test | ✅ verifiziert |
+| [US-0055](stories/US-0055.md) | Ein voller Testlauf nach der letzten Änderung am Code | ✅ verifiziert |
 
 ## Offene Fragen
 
