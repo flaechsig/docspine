@@ -184,6 +184,11 @@ rationale and title stay unchanged.
 
 The new status counts with the commit of the build, not before (STANDARD 3.3, hub ADR-0051).
 Until then it is a draft in the working tree; if the build or the check fails, set it back.
+The status change touches only `docs/`, so the test results of the build stay valid for it:
+`render` and `check` suffice, without another test run, also where the project asks for the tests
+before every commit. Run the tests again only when code or tests changed since, or `check` warns
+that the results are older than the working tree. Gaps that `check` reports after a run are fixed
+together, then the tests run once more, not once per gap.
 
 Without test results, `evidence` and `verification` together prove the requirement, and
 `confidence` is set by hand.

@@ -188,6 +188,9 @@ code outside this requirement; never extend the deviation silently.
 - **Who reads what you add?** A new field, level or state that is only written and never
   read is half a change. Search for every consumer of the neighbouring fields and plan
   the reading side too.
+- **Will the gate accept it?** For each criterion, name the system test that will carry it
+  and check that `test_levels` in the profile assigns that test to `system`. A gap found here
+  costs nothing; found after the full test run, it costs another run (error 34).
 
 If something does not fit, stop and classify the gap:
 
@@ -240,8 +243,12 @@ and, after approval, build.
    against real behaviour (METHOD 8.3)? Does each system test drive the interface as step 1
    asks (whole key sequences, named error paths, empty lists, the fixed list)? If not,
    sharpen the test; do not change the status.
-3. Run the build with the check, as `AGENTS.md` describes. It reports a passing test for
-   a requirement that is still `planned`; that is expected until step 4.
+3. Run the build with the check, as `AGENTS.md` describes: all tests, so that the results
+   are complete. It reports a passing test for a requirement that is still `planned`; that is
+   expected until step 4.
+4. **Read the check before you run again.** If it reports gaps (a criterion not proven, a test
+   at the wrong level), collect all of them and fix them together; then run the tests once more.
+   Never run the whole build to find the next gap one at a time.
 
 ## Step 4 — Status change
 
@@ -263,8 +270,16 @@ cannot fix it, set the status back; never commit it on its own.
 
 ## Step 5 — Check
 
-Run `python3 .spine/spine.pyz render`, then the build with the check. It must
-report `OK`. Fix errors in what you changed; ask about anything else.
+Run `python3 .spine/spine.pyz render`, then the check. It must report `OK`. Fix errors in what
+you changed; ask about anything else.
+
+**Do not run the tests again for the status change.** Since the test run of step 3 only
+`docs/` changed (the status, what `render` writes), and the results stay valid for that: the
+check warns when they are older than a file outside `docs/`. Run the tests again only if you
+changed code or tests since, or the check warns that the results are stale. This holds also where
+`AGENTS.md` asks for the tests before every commit: the run of step 3 is that run, as long as
+nothing outside `docs/` changed since. A build that takes minutes would otherwise take twice as
+long for nothing.
 
 ## Step 6 — Commit
 

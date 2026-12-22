@@ -4,6 +4,17 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.63
+
+- **One test run after the last change to the code** (implementation US-0055). `spine-build-code`
+  no longer runs the tests again for the status change: since the test run only `docs/` changed,
+  and the results stay valid for that, so `render` and `check` suffice, also where `AGENTS.md`
+  asks for the tests before every commit. The tests run again only when code or tests changed or
+  `check` warns that the results are stale. Before the first full run the skill checks that every
+  criterion has a system test that `test_levels` assigns to `system`; gaps that `check` reports
+  after a run are fixed together, not one per run. METHOD 8.2 says the same. For a project whose
+  build takes minutes this saves at least one full build per story.
+
 ## 0.62
 
 - **Single acceptance criteria superseded by another story** (hub US-0101, found by deskspine). A
