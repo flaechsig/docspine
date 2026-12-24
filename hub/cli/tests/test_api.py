@@ -37,6 +37,8 @@ class Query(CliTest):
         story = STORY + "\n## Acceptance criteria\n\n- AC-1: Shows up (REQ-0001).\n- AC-2: UNKNOWN — open question: sorted?\n"
         self.write({STORY_PATH: story})
         criteria = json.loads(self.cli("query", "story")[1])[0]["criteria"]
+        keys = ("gate", "acceptance", "accepted")   # the state of the acceptance, US-0106 AC-8
+        criteria = [{k: v for k, v in c.items() if k not in keys} for c in criteria]
         self.assertEqual(criteria, [
             {"id": "AC-1", "text": "Shows up (REQ-0001).", "requirements": ["REQ-0001"], "open": False,
              "criterion_hash": fingerprint("Shows up."), "superseded_by": None, "acceptance_kind": "gate"},

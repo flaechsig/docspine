@@ -244,7 +244,8 @@
     Meaning: a story is `validated`, but a criterion is not accepted by its kind (gate: proven in
     the gate; test: a passing automated acceptance result; person: a passing result by hand), or
     no person accepted the story as a whole (a result by hand without criterion), and the story
-    has no proof by hand (`evidence` and `verification`) (ADR-0056). A story whose every criterion
+    has no proof by hand (`evidence` and `verification`) (ADR-0056). A failing acceptance result
+    keeps a criterion of any kind from being accepted, also one the gate proves. A story whose every criterion
     has a passing acceptance result is accepted as before.
     Reason: `validated` means accepted; without acceptance it would only be another word for
     `verified` (ADR-0034).

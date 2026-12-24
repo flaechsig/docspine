@@ -6,7 +6,12 @@ A tool that shows the person the criteria of a story and collects a verdict per 
 them as JSON:
 
     {"story": "US-0001", "tester": "…", "environment": "…", "date": "YYYY-MM-DD" (optional),
-     "criteria": [{"id": "AC-1", "verdict": "ok", "note": "…" (optional), "criterion_hash": "…"}]}
+     "criteria": [{"id": "AC-1", "verdict": "ok", "note": "…" (optional), "criterion_hash": "…"}],
+     "story_verdict": {"verdict": "ok", "note": "…" (optional)} (optional)}
+
+`story_verdict` is the verdict of the walkthrough, on the story as a whole (hub ADR-0056, US-0013
+AC-8); `criteria` may then be empty or missing. It is transferred like the row of the walkthrough
+in `uat-read --write`: "nicht geprüft" changes nothing.
 
 The verdict is one of the words of the protocol (ok, nicht ok, unsicher, nicht geprüft, in any
 spelling `uat-read` knows). `criterion_hash` is the fingerprint `query story` gives for the text
@@ -23,7 +28,7 @@ from __future__ import annotations
 import datetime as _dt
 import re
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from . import project, uat
 
@@ -35,13 +40,15 @@ TEXTS = {
                                                                             "Ergebnis", "Anmerkung"),
            "words": {uat.OK: "ok", uat.NOT_OK: "nicht ok", uat.UNSURE: "unsicher", uat.NOT_CHECKED: "nicht geprüft"},
            "source": "Aufgenommen mit `uat-record`: je Kriterium das Urteil zu dem Text, den die Person sah.",
-           "message": "acc: Abnahme {story} {date} übertragen ({ok} ok, {not_ok} nicht ok, {unsure} unsicher)"},
+           "whole": "die ganze Story (Rundgang)", "whole_message": "; Story {word}",
+           "message": "acc: Abnahme {story} {date} übertragen ({ok} ok, {not_ok} nicht ok, {unsure} unsicher{whole})"},
     "en": {"title": "Acceptance {story} — {name}", "commit": "Version", "date": "Date", "tester": "Tester",
            "environment": "Environment", "verdicts": "Verdicts", "columns": ("Criterion", "Text", "Fingerprint",
                                                                               "Result", "Note"),
            "words": {uat.OK: "ok", uat.NOT_OK: "not ok", uat.UNSURE: "unsure", uat.NOT_CHECKED: "not checked"},
            "source": "Recorded with `uat-record`: per criterion the verdict on the text the person saw.",
-           "message": "acc: acceptance of {story} on {date} transferred ({ok} ok, {not_ok} not ok, {unsure} unsure)"},
+           "whole": "the whole story (walkthrough)", "whole_message": "; story {word}",
+           "message": "acc: acceptance of {story} on {date} transferred ({ok} ok, {not_ok} not ok, {unsure} unsure{whole})"},
 }
 
 
@@ -71,8 +78,11 @@ def _check(stories: List[dict], data: dict) -> tuple:
         raise uat.UatError(f"date {date} is not YYYY-MM-DD")
     today = {c["id"]: c for c in story.get("criteria", []) if c.get("id")}
     given = data.get("criteria")
-    if not isinstance(given, list) or not given:
-        raise uat.UatError("no criteria given")
+    whole = _story_verdict(data.get("story_verdict"))
+    if given is None:
+        given = []
+    if not isinstance(given, list) or (not given and whole is None):
+        raise uat.UatError("no criteria given and no story_verdict")
     seen, unknown, doubled, unclear, changed, verdicts = set(), [], [], [], [], []
     for item in given:
         item = item if isinstance(item, dict) else {}
@@ -100,7 +110,20 @@ def _check(stories: List[dict], data: dict) -> tuple:
         raise uat.UatError(f"verdict not one of ok, nicht ok, unsicher, nicht geprüft: {'; '.join(unclear)}")
     if changed:
         raise uat.TextChanged(changed)
-    return story, today, verdicts
+    return story, today, verdicts, whole
+
+
+def _story_verdict(given) -> tuple:
+    """(word, note) of the verdict on the story as a whole, or None when none is given (US-0013 AC-8)."""
+    if given is None:
+        return None
+    if not isinstance(given, dict):
+        raise uat.UatError("story_verdict is an object with verdict and note")
+    word = uat.verdict(_text(given.get("verdict")))
+    if word == uat.UNKNOWN:
+        raise uat.UatError(f"verdict not one of ok, nicht ok, unsicher, nicht geprüft: story_verdict: "
+                           f"„{_text(given.get('verdict'))}“")
+    return word, _text(given.get("note"))
 
 
 def _path(root: Path, date: str, ident: str) -> Path:
@@ -112,7 +135,8 @@ def _path(root: Path, date: str, ident: str) -> Path:
     return path
 
 
-def _protocol(t: dict, story: dict, today: Dict[str, dict], verdicts: List[tuple], header: dict) -> str:
+def _protocol(t: dict, story: dict, today: Dict[str, dict], verdicts: List[tuple], header: dict,
+              whole: Optional[tuple] = None) -> str:
     lines = [f"# {t['title'].format(story=story['id'], name=story.get('front_matter', {}).get('title', ''))}", "",
              f"| {t['commit']} | {_cell(header['commit']) or '—'} |", "| --- | --- |"]
     for key in ("date", "tester", "environment"):
@@ -123,6 +147,8 @@ def _protocol(t: dict, story: dict, today: Dict[str, dict], verdicts: List[tuple
         c = today[ac]
         lines.append(f"| {story['id']} {ac} | {_cell(c.get('text', ''))} | `{c.get('criterion_hash', '')}` "
                      f"| {t['words'][word]} | {_cell(note)} |")
+    if whole is not None:
+        lines.append(f"| {story['id']} | {t['whole']} | — | {t['words'][whole[0]]} | {_cell(whole[1])} |")
     return "\n".join(lines) + "\n"
 
 
@@ -130,7 +156,7 @@ def record(root: Path, data: dict, dry_run: bool = False) -> dict:
     """Write the protocol and transfer the verdicts; with `dry_run` only say what would be written.
     Raises UatError (TextChanged for a changed text) and writes nothing when the input is refused."""
     stories = project.query_stories(root)
-    story, today, verdicts = _check(stories, data)
+    story, today, verdicts, whole = _check(stories, data)
     t = TEXTS.get(project.language(root), TEXTS["en"])
     date = _text(data.get("date")) or _dt.date.today().isoformat()
     header = {"commit": _commit(root), "date": date, "tester": _text(data["tester"]),
@@ -141,13 +167,18 @@ def record(root: Path, data: dict, dry_run: bool = False) -> dict:
                  "sections": [{"title": story["id"], "note": "", "rows": [
                      {"label": f"{story['id']} {ac}", "criteria": [f"{story['id']} {ac}"], "result": word,
                       "written": t["words"][word], "note": note} for ac, word, note in verdicts]}]}
+    if whole is not None:   # the row of the walkthrough, as uat-read reads it (US-0013 AC-8)
+        read_back["sections"][0]["rows"].append(
+            {"label": f"{story['id']} — {t['whole']}", "criteria": [], "story": story["id"], "result": whole[0],
+             "written": t["words"][whole[0]], "note": whole[1]})
     if not dry_run:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(_protocol(t, story, today, verdicts, header), encoding="utf-8")
+        path.write_text(_protocol(t, story, today, verdicts, header, whole), encoding="utf-8")
     transferred = uat.transfer(root, read_back, header["environment"], write=not dry_run)
     count = lambda kind: sum(1 for _, word, _ in verdicts if word == kind)
     message = t["message"].format(story=story["id"], date=date, ok=count(uat.OK), not_ok=count(uat.NOT_OK),
-                                  unsure=count(uat.UNSURE))
+                                  unsure=count(uat.UNSURE),
+                                  whole=t["whole_message"].format(word=t["words"][whole[0]]) if whole else "")
     return {"protocol": rel, "transfer": transferred, "files": [rel, uat.RESULTS], "message": message,
             "written": not dry_run}
 

@@ -25,7 +25,9 @@ def given(ac: str, verdict: str, text: str, note: str = "", hash_: Optional[str]
             "criterion_hash": fingerprint(text) if hash_ is None else hash_}
 
 
-class Record(UatTest):
+class RecordTest(UatTest):
+    """Runs uat-record in the product project."""
+
     def verdicts(self, *criteria: dict, **fields) -> dict:
         data = {"story": "US-0001", "tester": "Erika Muster", "environment": ENVIRONMENT, "date": "2026-12-21",
                 "criteria": list(criteria) or [given("AC-1", "ok", AC1), given("AC-2", "nicht ok", AC2, "kein Hinweis")]}
@@ -53,6 +55,9 @@ class Record(UatTest):
         self.assertFalse((self.root / "acceptance/protocols").exists())
         self.assertFalse((self.root / RESULTS).exists())
 
+
+
+class Record(RecordTest):
     @criterion("US-0013", "AC-1", "AC-3")
     def test_verdicts_from_a_file_transferred_with_the_protocol_as_test(self):
         report = self.report(self.verdicts())
@@ -163,3 +168,66 @@ class Record(UatTest):
         self.assertEqual(report["files"], [PROTOCOL, RESULTS])
         self.assertEqual(len(git("log", "--oneline").splitlines()), 1)
         self.assertIn("acceptance/", git("status", "--porcelain"))
+
+
+# ---- the verdict on the story as a whole (hub ADR-0056, US-0013 AC-8) ---------------------------
+
+# US-0001 with AC-1 by the gate and AC-2 by a person
+KINDS = __import__("test_uat").KINDS
+WHOLE = "US-0001 — die ganze Story (Rundgang)"
+
+
+def whole(result: str) -> dict:
+    return {"story": "US-0001", "result": result, "test": f"{ENVIRONMENT}: {PROTOCOL}", "level": "acceptance",
+            "execution": "manual"}
+
+
+@criterion("US-0013", "AC-8")
+class StoryVerdict(RecordTest):
+    def setUp(self):
+        super().setUp()
+        self.write({"docs/01-goals/stories/US-0001.md": KINDS}, base=False)
+
+    def test_verdict_on_the_story_with_the_criteria_of_kind_person(self):
+        report = self.report(self.verdicts(given("AC-2", "ok", AC2), story_verdict={"verdict": "ok", "note": "rund"}))
+        self.assertEqual(self.stored(), [manual("US-0001", "AC-2", "passed", PROTOCOL), whole("passed")])
+        self.assertEqual(report["transfer"]["stories"], {"US-0001": "passed"})
+        self.assertEqual(report["transfer"]["ready"], ["US-0001"])
+
+    def test_verdict_on_the_story_alone_and_what_is_still_missing(self):
+        data = self.verdicts(story_verdict={"verdict": "ok"})
+        del data["criteria"]
+        report = self.report(data)
+        self.assertEqual(self.stored(), [whole("passed")])
+        self.assertEqual(report["transfer"]["not_ready"], {"US-0001": ["AC-2"]})
+
+    def test_not_checked_changes_nothing(self):
+        self.results(whole("passed"))
+        report = self.report(self.verdicts(given("AC-2", "ok", AC2), story_verdict={"verdict": "nicht geprüft"}))
+        self.assertEqual(report["transfer"]["stories"], {})
+        self.assertIn(whole("passed"), self.stored())
+
+    def test_row_in_the_protocol_and_the_message(self):
+        report = self.report(self.verdicts(given("AC-2", "ok", AC2), story_verdict={"verdict": "ok", "note": "rund"}))
+        text = (self.root / PROTOCOL).read_text(encoding="utf-8")
+        self.assertIn("| US-0001 | die ganze Story (Rundgang) | — | ok | rund |", text)
+        self.assertEqual(report["message"],
+                         "acc: Abnahme US-0001 2026-12-21 übertragen (1 ok, 0 nicht ok, 0 unsicher; Story ok)")
+
+    def test_story_of_kind_person_only_takes_a_verdict_on_the_story(self):
+        self.write({"docs/01-goals/stories/US-0001.md": __import__("test_uat").US1}, base=False)
+        report = self.report(self.verdicts(given("AC-1", "ok", AC1), given("AC-2", "ok", AC2),
+                                           story_verdict={"verdict": "ok"}))
+        self.assertEqual(report["transfer"]["ready"], ["US-0001"])
+
+    def test_faults_refused(self):
+        cases = [
+            (self.verdicts(criteria=[]), "no criteria given and no story_verdict"),
+            (self.verdicts(story_verdict={"verdict": "vielleicht"}), "story_verdict: „vielleicht“"),
+            (self.verdicts(story_verdict="ok"), "story_verdict is an object"),
+        ]
+        for data, reason in cases:
+            with self.subTest(reason=reason):
+                run = self.record(data, code=2)
+                self.assertIn(reason, run.stderr)
+                self.nothing_written()

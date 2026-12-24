@@ -158,3 +158,60 @@ class QueryKind(KindTest):
         stories = json.loads(api.query(project.load(self.root), "story"))
         kinds = {c["id"]: c["acceptance_kind"] for c in stories[0]["criteria"]}
         self.assertEqual(kinds, {"AC-1": "gate", "AC-2": "person"})
+
+
+@criterion("US-0106", "AC-7")
+class FailedVerdictBlocks(KindTest):
+    def test_not_ok_on_a_gate_criterion(self):
+        found = self.found("validated", "", verdict(), verdict("AC-1", result="failed"))
+        self.assertEqual(len(found), 1)
+        self.assertIn("AC-1 has no passing acceptance result", found[0].message)
+
+    def test_decide_validate_names_it(self):
+        self.write(self.files("verified", "", verdict(), verdict("AC-1", result="failed")))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(["--root", str(self.root), "decide", "validate", "US-0001"])
+        self.assertEqual(code, 2)
+        self.assertIn("AC-1 not proven in acceptance", err.getvalue())
+
+
+
+@criterion("US-0106", "AC-8")
+class QueryAcceptance(KindTest):
+    def story_of(self, kinds="", *verdicts) -> dict:
+        self.write(self.files("verified", kinds, *verdicts))
+        return json.loads(api.query(project.load(self.root), "story"))[0]
+
+    def test_gate_proven_and_the_verdict_on_the_story_missing(self):
+        s = self.story_of()
+        self.assertEqual([(c["id"], c["gate"], c["acceptance"], c["accepted"]) for c in s["criteria"]],
+                         [("AC-1", "proven", "none", True), ("AC-2", "proven", "none", True)])
+        self.assertFalse(s["accepted_as_whole"])
+        self.assertEqual(s["validation_missing"], [{"what": "story_verdict"}])
+
+    def test_with_the_verdict_on_the_story_nothing_missing(self):
+        s = self.story_of("", verdict())
+        self.assertTrue(s["accepted_as_whole"])
+        self.assertEqual(s["validation_missing"], [])
+
+    def test_every_criterion_proven_in_acceptance_counts_as_accepted_as_a_whole(self):
+        s = self.story_of("", verdict("AC-1"), verdict("AC-2"))
+        self.assertTrue(s["accepted_as_whole"])
+        self.assertEqual(s["validation_missing"], [])
+
+    def test_kind_person_only_needs_no_verdict_on_the_story(self):
+        s = self.story_of("\naccepted_by_person: [AC-1, AC-2]", verdict("AC-1"), verdict("AC-2"))
+        self.assertEqual(s["validation_missing"], [])
+
+    def test_criteria_missing_by_kind(self):
+        s = self.story_of("\naccepted_by_test: [AC-1]\naccepted_by_person: [AC-2]", verdict())
+        self.assertEqual(s["validation_missing"], [
+            {"what": "criterion", "criterion": "AC-1", "kind": "test", "gate": "proven", "acceptance": "none"},
+            {"what": "criterion", "criterion": "AC-2", "kind": "person", "gate": "proven", "acceptance": "none"}])
+        self.assertEqual([c["accepted"] for c in s["criteria"]], [False, False])
+
+    def test_not_ok_named_with_its_state(self):
+        s = self.story_of("", verdict(), verdict("AC-1", result="failed"))
+        self.assertEqual(s["validation_missing"], [
+            {"what": "criterion", "criterion": "AC-1", "kind": "gate", "gate": "proven", "acceptance": "failed"}])

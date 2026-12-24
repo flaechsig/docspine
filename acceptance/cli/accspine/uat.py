@@ -218,14 +218,16 @@ def story_proven(entries: List[dict], story_id: str) -> bool:
 
 def missing_for(story: dict, entries: List[dict], hashes: Dict[str, str]) -> List[str]:
     """What a person still has to accept of the story (hub ADR-0056, US-0019 AC-4): its criteria of
-    kind person without verdict, and the story as a whole. A story whose every criterion is accepted
+    kind person without verdict, every criterion with a failing result, and the story as a whole. A story whose every criterion is accepted
     needs no verdict on the whole, as before."""
     keys = [f"{story['id']} {c['id']}" for c in story.get("criteria", []) if c.get("id") and not _open(c)]
     if keys and all(proven(entries, k, hashes) for k in keys):
         return []
     person = [f"{story['id']} {c['id']}" for c in story.get("criteria", [])
               if c.get("id") and not _open(c) and _for_person(c)]
-    missing = [k.split(" ", 1)[1] for k in person if not proven(entries, k, hashes)]
+    failed = [k for k in keys if any(_key(e) == k and e.get("result") == "failed" and not stale(e, hashes)
+                                     for e in entries)]   # a not ok stands, whatever the kind (US-0019 AC-5)
+    missing = [k.split(" ", 1)[1] for k in keys if k in failed or (k in person and not proven(entries, k, hashes))]
     if needs_walkthrough(story) and not story_proven(entries, story["id"]):
         missing.append(story["id"])
     return missing
@@ -532,6 +534,9 @@ def transfer(root: Path, read_back: dict, environment: str, write: bool = True) 
     kept, dropped, kept_newer, replaced = [], [], [], []
     for e in old:
         key = _key(e)
+        if not e.get("criterion") and e.get("story") in story_ids and e.get("story") not in whole:
+            kept.append(e)   # a verdict on the story as a whole stays until the story is judged again (US-0019 AC-4)
+            continue
         if key not in known:
             dropped.append(key)   # a newly worded criterion has a new ID; the old verdicts go (ADR-0022 point 5)
             continue

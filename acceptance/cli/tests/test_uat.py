@@ -697,6 +697,16 @@ class Walkthrough(UatTest):
         self.assertEqual(out["transfer"]["stories"], {"US-0001": "passed"})
         self.assertEqual(out["transfer"]["ready"], ["US-0001"])
 
+    def test_verdict_on_the_story_kept_by_a_later_retest(self):
+        path = self.protocol("--story", "US-0001")
+        fill(path, {"US-0001 AC-2": ("nicht ok", ""), "US-0001 —": ("ok", "")})
+        self.read(path, "--write")
+        retest = self.protocol("--story", "US-0001", "--date", "2026-10-13")
+        fill(retest, {"US-0001 AC-2": ("ok", "")})
+        out = self.read(retest, "--write")
+        self.assertEqual([e for e in self.stored() if not e.get("criterion")][0]["result"], "passed")
+        self.assertEqual(out["transfer"]["ready"], ["US-0001"])
+
     def test_without_the_verdict_on_the_story_not_ready(self):
         path = self.protocol("--story", "US-0001")
         fill(path, {"US-0001 AC-2": ("ok", "")})
@@ -706,3 +716,14 @@ class Walkthrough(UatTest):
     def test_story_of_kind_person_only_needs_no_walkthrough(self):
         path = self.protocol("--story", "US-0002")
         self.assertNotIn("US-0002 — die ganze Story (Rundgang)", self.rows(path))
+
+    @criterion("US-0019", "AC-5")
+    def test_not_ok_on_a_gate_criterion_is_named(self):
+        path = self.protocol("--story", "US-0001", "--all")
+        fill(path, {"US-0001 AC-2": ("ok", ""), "US-0001 —": ("ok", "")})
+        older = "acceptance/protocols/2026-10-11-acceptance.docx"
+        self.results(manual("US-0001", "AC-1", "failed", older))
+        out = self.read(path, "--write")
+        self.assertEqual(out["transfer"]["not_ready"], {"US-0001": ["AC-1"]})
+        self.assertEqual(out["transfer"]["ready"], [])
+

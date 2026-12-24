@@ -49,6 +49,12 @@ def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, storie
                              "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text),
                              "superseded_by": gone.get((a.id, ac)), "acceptance_kind": kinds.get(ac)}
                             for ac, text in check.acceptance_criteria(project, a)]
+        # the state of the acceptance, what validated still needs (ADR-0056, US-0106 AC-8)
+        state = check.acceptance_state(project, a)
+        for c in item["criteria"]:
+            c.update(state["criteria"].get(c["id"], {"gate": None, "acceptance": None, "accepted": None}))
+        item["accepted_as_whole"] = state["accepted_as_whole"]
+        item["validation_missing"] = state["validation_missing"]
         # what a build assumed, open or confirmed by the person (hub US-0089)
         item["assumptions"] = [{"criterion": x.criterion, "text": x.text, "confirmed": not x.open}
                                for x in assumptions.read(a.body)[0]]

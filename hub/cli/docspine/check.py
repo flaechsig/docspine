@@ -845,7 +845,8 @@ def acceptance_missing(project: Project, story: Artifact) -> Tuple[List[str], Li
 
     Each criterion is accepted by its kind (ADR-0056, US-0106 AC-3): gate proven in the gate, test
     by a passing automated result at level acceptance, person by a verdict by hand; and the story by
-    one verdict of a person on the whole. A story whose every criterion has a passing result in
+    one verdict of a person on the whole. A failing result in acceptance keeps a criterion of any
+    kind from being accepted (AC-7). A story whose every criterion has a passing result in
     acceptance is accepted as before, those results stand for the verdict on the story (AC-5)."""
     status = criteria_status(project, story)
     sources = acceptance_sources(project, story)
@@ -857,8 +858,8 @@ def acceptance_missing(project: Project, story: Artifact) -> Tuple[List[str], Li
     for ac in needed:
         kind, state = kinds.get(ac, GATE), status[ac]
         executions = sources.get(ac, {}).get("executions", [])
-        if kind == GATE:
-            ok = state["gate"] == PROVEN or state["acceptance"] == PROVEN
+        if kind == GATE:   # a failing verdict in acceptance stands against the gate (US-0106 AC-7)
+            ok = state["acceptance"] != FAILED and (state["gate"] == PROVEN or state["acceptance"] == PROVEN)
         elif kind == TEST:
             ok = state["acceptance"] == PROVEN and AUTOMATED in executions
         else:
@@ -869,6 +870,26 @@ def acceptance_missing(project: Project, story: Artifact) -> Tuple[List[str], Li
     if needed and not story_verdict(project, story):
         missing.append(STORY_VERDICT)
     return missing, changed
+
+
+def acceptance_state(project: Project, story: Artifact) -> dict:
+    """What `query story` says about the acceptance of a story (US-0106 AC-8): per criterion the
+    state in the gate and in acceptance and whether it is accepted by its kind; whether a person
+    accepted the story as a whole, on either way (a verdict on the whole, or every criterion
+    proven in acceptance, AC-5); and what validated still needs, from acceptance_missing."""
+    status = criteria_status(project, story)
+    kinds = acceptance_kinds(project, story)
+    missing, _ = acceptance_missing(project, story)
+    needed = [ac for ac in status if not status[ac].get("superseded_by")]
+    criteria = {ac: {"gate": s["gate"], "acceptance": s["acceptance"],
+                     "accepted": None if s.get("superseded_by") else ac not in missing}
+                for ac, s in status.items()}
+    whole = story_verdict(project, story) or (
+        bool(needed) and all(status[ac]["acceptance"] == PROVEN for ac in needed))
+    gaps = [{"what": "story_verdict"} if m == STORY_VERDICT else
+            {"what": "criterion", "criterion": m, "kind": kinds.get(m, GATE), "gate": status[m]["gate"],
+             "acceptance": status[m]["acceptance"]} for m in missing]
+    return {"criteria": criteria, "accepted_as_whole": whole, "validation_missing": gaps}
 
 
 def missing_text(missing: List[str], changed: List[str], what: str) -> str:

@@ -63,9 +63,11 @@ Installation: [Schnellstart](../README.md#schnellstart).
   daraus ein Protokoll in Markdown unter `acceptance/protocols/` und überträgt die Urteile nach
   denselben Regeln wie beim Word-Protokoll. Jedes Urteil trägt den Fingerabdruck des Textes, den
   die Person sah (aus `query story`); hat sich der Text seitdem geändert, wird nichts geschrieben.
+  Das Urteil aus dem Rundgang über die ganze Story steht im Feld `story_verdict` (Urteil und
+  Notiz); dann darf die Liste der Kriterien leer sein.
   `uat-record` setzt keinen Status und committet nicht; `validated` setzt danach
-  `python3 .spine/spine.pyz decide validate US-NNNN`, wenn jedes Kriterium in der Abnahme belegt
-  ist.
+  `python3 .spine/spine.pyz decide validate US-NNNN`, wenn die Story nach den Abnahmearten ihrer
+  Kriterien abgenommen ist. Was dafür noch fehlt, nennt `query story` in `validation_missing`.
 
 ## Voraussetzungen
 

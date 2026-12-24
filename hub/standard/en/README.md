@@ -1,4 +1,4 @@
-<!-- spine 0.68 · source: standard/en/README.md · do not edit in projects -->
+<!-- spine 0.70 · source: standard/en/README.md · do not edit in projects -->
 
 # Documentation according to spine
 
