@@ -1,4 +1,4 @@
-<!-- spine 0.68 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.70 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -319,10 +319,15 @@ cell **Acceptance** of a criterion of kind gate that has no acceptance result. A
 `validated` when every criterion is accepted by its kind (gate: proven in the gate; test: a
 passing automated result at level `acceptance`; person: a passing result by hand) and a person
 accepted the story as a whole: a passing result for the story without criterion, by hand, at
-level `acceptance`. A story whose every criterion has a passing result at level `acceptance` is
+level `acceptance`. A failing result in acceptance keeps a criterion of any kind from being
+accepted, also one of kind gate that the gate proves. A story whose every criterion has a passing result at level `acceptance` is
 accepted as before; those results stand for the verdict on the story. A build may raise a kind
 (gate < test < person), never lower it: a commit with the trailer `Spoke: implementation` that
-lowers one is `spoke-out-of-scope`. `query story` gives each criterion its `acceptance_kind`.
+lowers one is `spoke-out-of-scope`. `query story` gives each criterion its `acceptance_kind`
+and the state of its acceptance (`gate`, `acceptance`, and `accepted` by its kind), and each story
+`accepted_as_whole` (a verdict on the whole, or every criterion proven in acceptance) and
+`validation_missing`, what `validated` still needs: `{"what": "story_verdict"}` or
+`{"what": "criterion", "criterion": …, "kind": …, "gate": …, "acceptance": …}` (US-0106 AC-8).
 
 **Superseded criteria.** When a story removes behaviour that a criterion of another story
 describes, it names that criterion in `supersedes_criteria` as `US-NNNN AC-n` (hub US-0101). The

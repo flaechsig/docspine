@@ -4,6 +4,25 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.70
+
+- **A verdict on the story as a whole without a protocol document** (acceptance US-0013 AC-8).
+  `uat-record` takes `story_verdict` (verdict and note), the walkthrough of hub ADR-0056, also
+  without verdicts per criterion; it writes a row for it into the protocol and transfers it by the
+  rules of the walkthrough in `uat-read --write`.
+- **What acceptance still lacks, machine-readable** (hub US-0106 AC-8). `query story` gives each
+  criterion its state in the gate and in acceptance and whether it is accepted by its kind, and each
+  story `accepted_as_whole` and `validation_missing`.
+- **A verdict on the story as a whole is kept** (acceptance US-0019 AC-4). A later transfer, such as
+  a retest of one criterion, no longer drops the verdicts on whole stories it does not judge again.
+
+## 0.69
+
+- **A "not ok" stands, whatever the kind** (hub US-0106 AC-7, acceptance US-0019 AC-5). A failing
+  acceptance result keeps a criterion of kind gate from being accepted, even when the gate proves
+  it: `check` and `decide validate` name it, and `uat-read --write` lists it under what the story
+  still lacks.
+
 ## 0.68
 
 - **acceptance follows the kind of acceptance** (acceptance US-0019, hub ADR-0056). `coverage`
