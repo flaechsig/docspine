@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from support import STORY, TESTS, ProjectTest, req
+from support import STORY, TESTS, ProjectTest, criterion, req
 
 from accspine import coverage
 
@@ -168,3 +168,18 @@ class LayerViolationInKeywords(ProjectTest):
                     "*** Keywords ***\nX\n    ${r}=    GET On Session    s    /api/x    expected_status=200\n"
                     "    Should Be Equal    ${r.json()}[status]    OK\n"})
         self.assertEqual([f for f in coverage.run(self.root) if f.kind == "layer"], [])
+
+
+@criterion("US-0019", "AC-1")
+class OnlyKindTestNeedsATestCase(ProjectTest):
+    def test_gate_and_person_need_none(self):
+        story = STORY.replace("accepted_by_test: [AC-1, AC-2]", "accepted_by_test: [AC-1]\naccepted_by_person: [AC-2]")
+        self.write({"docs/01-goals/stories/US-0017.md": story, "acceptance/tests/US-0017.robot": "\n"})
+        missing = sorted(f.where for f in coverage.run(self.root) if f.kind == "missing")
+        self.assertEqual(missing, ["US-0017 AC-1"])
+
+    def test_without_kinds_none_is_missing(self):
+        story = STORY.replace("accepted_by_test: [AC-1, AC-2]\n", "")
+        self.write({"docs/01-goals/stories/US-0017.md": story, "acceptance/tests/US-0017.robot": "\n"})
+        self.assertEqual([f for f in coverage.run(self.root) if f.kind == "missing"], [])
+

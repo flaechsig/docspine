@@ -37,6 +37,7 @@ TEXTS = {
         "skipped": "übersprungen", "stable_since": "stabil seit", "runs_title": "Läufe",
         "latest": "Letzter Lauf je Umgebung", "run": "Lauf",
         "unknown": "unbekanntes Akzeptanzkriterium",
+        "without_test": "ohne Testfall", "criteria": "Kriterien", "foreign": "Fremdsystem",
     },
     "en": {
         "result": "Result", "green": "green", "red": "red", "incomplete": "incomplete", "of": "of",
@@ -48,6 +49,7 @@ TEXTS = {
         "skipped": "skipped", "stable_since": "stable for", "runs_title": "Runs",
         "latest": "Latest run per environment", "run": "Run",
         "unknown": "unknown acceptance criterion",
+        "without_test": "without test case", "criteria": "criteria", "foreign": "Foreign system",
     },
 }
 
@@ -123,26 +125,43 @@ def build(root: Path, attempts: List[Attempt], now: Optional[_dt.datetime] = Non
     history = _history(root, environment, t)
 
     criteria = project.criteria(root)
+    ran = set().union(*(a.status for a in attempts))
     rows: List[Row] = []
+    without = 0
     for c in criteria:
-        rows.append(_row(c, first, repetitions, tests.get(c.key, []), caps, history.get(c.key, []), t))
+        row = _row(c, first, repetitions, tests.get(c.key, []), caps, history.get(c.key, []), t)
+        # US-0017: only criteria with a test case count, in the run or in the test code (then it did not
+        # run, REQ-0040, or could not, REQ-0006); the others are named in one line
+        if c.key in ran or tests.get(c.key):
+            rows.append(row)
+        else:
+            without += 1
     # results for criteria that do not exist must not vanish (REQ-0028)
     known = {c.key for c in criteria}
     for key in sorted(set().union(*(a.status for a in attempts)) - known):
         statuses = [a.status[key] for a in attempts if key in a.status]
         rows.append(Row(key, "unknown", f"{t['unknown']} ({', '.join(statuses)})", first.names.get(key, "")))
+    # a run with criteria of kind test names the foreign system and its version (US-0019 AC-2)
+    foreign = first.properties.get("Fremdsystem", "").strip()
+    of_test = sorted(c.key for c in criteria if c.kind == "test" and c.key in {r.key for r in rows})
+    if of_test and not foreign:
+        raise ProtocolError(f"no run protocol: the run holds criteria of kind test ({', '.join(of_test[:3])}"
+                            f"{', …' if len(of_test) > 3 else ''}), but its results name no Fremdsystem, the foreign "
+                            f"system and its version (such as 'Claude Code 2.1.287, Modell haiku')")
     confirmed = sum(1 for r in rows if r.kind == "confirmed")
-    if any(r.kind in ("error", "flaky", "unknown") for r in rows):   # REQ-0043, REQ-0028
+    if any(r.kind in ("error", "flaky", "unknown") for r in rows):   # REQ-0056, REQ-0028
         result = t["red"]
-    elif all(r.kind == "confirmed" for r in rows):                    # REQ-0043
+    elif rows and all(r.kind == "confirmed" for r in rows):           # REQ-0056
         result = t["green"]
-    else:                                                             # REQ-0041
+    else:                                                             # REQ-0054
         result = t["incomplete"]
 
-    total = len(criteria)
+    total = len(rows)
     lines = [f"{t['result']}: {result}, {confirmed} {t['of']} {total} {t['confirmed_criteria']}", "",
              f"- {t['time']}: {now:%Y-%m-%d %H:%M}", f"- {t['version']}: {version}",
-             f"- {t['environment']}: {environment}", "",
+             f"- {t['environment']}: {environment}",
+             *([f"- {t['foreign']}: {foreign}"] if foreign else []),
+             *([f"- {t['without_test']}: {without} {t['criteria']}"] if without else []), "",
              f"| {t['criterion']} | {t['result']} | {t['test']} |", "|---|---|---|"]
     lines += [f"| {r.key} | {r.text} | {r.test} |" for r in rows]
     name = f"{now:%Y-%m-%d-%H%M}-{_ENV_NAME.sub('-', environment)}.md"
@@ -232,7 +251,9 @@ _DOCSPINE_RESULT = {"confirmed": "passed", "error": "failed", "flaky": "failed"}
 
 
 def results(root: Path, environment: str, rows: List[Row]) -> str:
-    """acceptance/runs/req-results.json: the latest result per criterion and environment (REQ-0042).
+    """acceptance/runs/req-results.json: the latest result per criterion and environment (REQ-0055).
+
+    Only criteria with a test case in the run get a new entry; the earlier one of the others stays.
 
     Entries of other environments stay, and so do manual verdicts of every environment (ADR-0022,
     US-0012 AC-17); those whose criterion no longer exists are dropped, so that docspine does not
@@ -244,9 +265,11 @@ def results(root: Path, environment: str, rows: List[Row]) -> str:
     except (OSError, ValueError, AttributeError):
         old = []
     prefix = f"{environment}: "
+    fresh = {r.key for r in rows}
     kept = [{**e, "level": "acceptance"} for e in old
             if isinstance(e, dict)
-            and (e.get("execution") == "manual" or not str(e.get("test", "")).startswith(prefix))
+            and (e.get("execution") == "manual" or not str(e.get("test", "")).startswith(prefix)
+                 or f"{e.get('story')} {e.get('criterion')}" not in fresh)
             and f"{e.get('story')} {e.get('criterion')}" in known]
     new = []
     for r in rows:

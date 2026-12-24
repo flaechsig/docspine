@@ -26,3 +26,14 @@ Einmal in der Breite: Vision, Randbedingungen, Kontext, Glossar und Qualitätsan
 - [US-0032](../stories/US-0032.md) — Bewusst ohne Zielwert festhalten
 - [US-0033](../stories/US-0033.md) — Zugangsdaten im Klartext als Risiko festhalten
 <!-- /generated -->
+
+## Requirements
+
+<!-- generated:requirements -->
+| REQ | Statement | Status |
+|---|---|---|
+| [REQ-0002](../requirements/REQ-0002.md) | The front matter of the map shall hold the occasion as one of takeover, modernisation, replacement, knowledge or other, together with a sentence in the words of the person. | umgesetzt |
+| [REQ-0005](../requirements/REQ-0005.md) | WHEN the person has confirmed the classification of the existing documentation, spine-discover shall record in the front matter of the map, under documents, each document with its path, topic and currency (current, partly-outdated, outdated, unclear), and under excluded the paths the person excluded from the review. | umgesetzt |
+| [REQ-0006](../requirements/REQ-0006.md) | spine-discover shall not write credentials found in the code or configuration of the described system (passwords, tokens, private keys, and connection strings that contain them) into any file it writes or into its messages to the person; where such a value matters, it names only that it exists and where it is configured. | umgesetzt |
+| [REQ-0007](../requirements/REQ-0007.md) | WHEN a question is collected for specialists, spine-discover shall record it in the front matter of the map under questions, with its text, the group that can answer it, and the outline step it arose from. | umgesetzt |
+<!-- /generated -->

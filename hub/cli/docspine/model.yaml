@@ -26,8 +26,9 @@ kinds:
     fields:
       required: [id, title, epic, requirements, status]
       optional: [evidence, verification, addresses, superseded_by, derived_from, depends_on,
-                 supersedes_criteria]
-      lists: [requirements, evidence, addresses, depends_on, supersedes_criteria]
+                 supersedes_criteria, accepted_by_test, accepted_by_person]
+      lists: [requirements, evidence, addresses, depends_on, supersedes_criteria, accepted_by_test,
+              accepted_by_person]
     status:
       open: [planned, in-progress, verified, superseded]
       planned: [open, in-progress, verified, superseded]   # released for building (ADR-0041)
@@ -43,7 +44,7 @@ kinds:
       requirements: requirement
       addresses: risk
       depends_on: story          # stories it cannot be built without (ADR-0053)
-      superseded_by: [story, adr]
+      superseded_by: [story, adr, epic]   # epic: the story only listed its requirements (US-0103)
 
   requirement:
     folder: 01-goals/requirements
@@ -51,7 +52,7 @@ kinds:
     fields:
       required: [id, statement, obligation, status, rationale]
       optional: [source, decisions, category, confidence, evidence, verification,
-                 supersedes, superseded_by, derived_from, experiments]
+                 supersedes, superseded_by, derived_from, experiments, epic]
       lists: [evidence, decisions, experiments]
       values:
         obligation: [MUST, SHOULD, WILL]
@@ -64,6 +65,7 @@ kinds:
       rejected: []
       superseded: []
     relations:
+      epic: epic                 # the epic whose behaviour it states (hub ADR-0054, US-0102)
       decisions: adr
       supersedes: requirement
       superseded_by: [requirement, adr]

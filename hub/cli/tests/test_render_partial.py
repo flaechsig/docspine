@@ -108,7 +108,7 @@ class RenderPartial(ProjectTest):
         self.run_tests(ac("AC-1", level="component"), accepted("AC-1"))
         _, out = self.cli("render", "--complete")
         rows = self.rows(self.story())
-        self.assertEqual(rows[1].count("— no test"), 2, rows[1])
+        self.assertIn("| — no test | — gate suffices |", rows[1])   # acceptance: kind gate (ADR-0056)
         self.assertIn("⚠️ no system test", rows[0])
         self.assertIn("· level: no test, component 1/2", self.head(self.story()))
         self.assertNotIn("warning: left", out)

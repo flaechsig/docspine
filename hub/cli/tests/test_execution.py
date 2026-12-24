@@ -153,7 +153,7 @@ class ExecutionInTheCell(ExecutionTest):
                          "❌ failed · manual + automated")
 
     def test_without_test(self):
-        self.assertEqual(self.cell(entry(criterion_="AC-1", result="skipped")), "— no test")
+        self.assertEqual(self.cell(entry(criterion_="AC-1", result="skipped")), "— gate suffices")   # a criterion of kind gate asks no verdict (ADR-0056)
 
     def test_in_german(self):
         self.assertEqual(self.cell(entry(execution="manual"), language="de"), "✅ belegt · manuell")

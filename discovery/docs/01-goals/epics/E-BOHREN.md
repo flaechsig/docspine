@@ -22,3 +22,12 @@ Eine bestätigte Story bis zu Akzeptanzkriterien und Requirements beschreiben, v
 - [US-0035](../stories/US-0035.md) — Bestätigte Bohrungen nachziehen
 - [US-0036](../stories/US-0036.md) — Schriftliche Antworten für ein Epic einarbeiten
 <!-- /generated -->
+
+## Requirements
+
+<!-- generated:requirements -->
+| REQ | Statement | Status |
+|---|---|---|
+| [REQ-0011](../requirements/REQ-0011.md) | WHEN spine-discover has written the acceptance criteria and requirements of a story, it shall set the field discovery of that story to drilled and the state of its epic in the map to drilled. | umgesetzt |
+| [REQ-0012](../requirements/REQ-0012.md) | WHEN the group of an epic has confirmed a drilled story, spine-discover shall set the field discovery of that story to accepted. | umgesetzt |
+<!-- /generated -->

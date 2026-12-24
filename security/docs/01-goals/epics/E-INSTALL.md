@@ -17,3 +17,11 @@ ist das nicht.
 - [US-0012](../stories/US-0012.md) — Eigenständig, mit optionaler Doku-Anbindung
 - [US-0018](../stories/US-0018.md) — Nachweise im eigenen Modul
 <!-- /generated -->
+
+## Requirements
+
+<!-- generated:requirements -->
+| REQ | Statement | Status |
+|---|---|---|
+| [REQ-0007](../requirements/REQ-0007.md) | security shall prove each of its requirements by its own tests or example cases, whose results it writes to a req-results.json of its own, and no requirement of security shall rest on a verification written by hand that names tests of another module. | umgesetzt |
+<!-- /generated -->

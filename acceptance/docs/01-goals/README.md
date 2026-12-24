@@ -10,6 +10,8 @@ Status: ✅ verifiziert
 | [US-0001](stories/US-0001.md) | Testfall aus einem Akzeptanzkriterium ableiten | ✅ verifiziert |
 | [US-0002](stories/US-0002.md) | Testfälle überstehen einen Wechsel der Technik | ✅ verifiziert |
 | [US-0008](stories/US-0008.md) | Fehlende Abdeckung erkennen | ✅ verifiziert |
+| [US-0015](stories/US-0015.md) | Eine Integration des Projekts statt einer des Skills | ✅ verifiziert |
+| [US-0016](stories/US-0016.md) | Abdeckung und Schichten für jedes Testwerkzeug | ✅ verifiziert |
 
 ## [E-AUSFUEHREN](epics/E-AUSFUEHREN.md) — Läufe gegen eine Umgebung
 
@@ -23,6 +25,9 @@ Status: ✅ verifiziert
 | [US-0012](stories/US-0012.md) | Geführter Benutzerabnahmetest | ✅ verifiziert |
 | [US-0013](stories/US-0013.md) | Urteile je Kriterium ohne Protokolldokument übernehmen | ✅ verifiziert |
 | [US-0014](stories/US-0014.md) | Abgelöste Kriterien ohne Abnahmetest und ohne Protokollzeile | ✅ verifiziert |
+| [US-0017](stories/US-0017.md) | Ein Lauf über einige Stories | ✅ verifiziert |
+| [US-0018](stories/US-0018.md) | Ein Abnahmelauf überschreibt die Ergebnisse des Gates nicht | ✅ verifiziert |
+| [US-0019](stories/US-0019.md) | Abnahmeart lesen und das Fremdsystem nennen | ✅ verifiziert |
 
 ## [E-EINORDNEN](epics/E-EINORDNEN.md) — Rote Läufe einordnen
 

@@ -45,9 +45,9 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0038](REQ-0038.md) | Wackler aus der Umgebung einordnen | [US-0004](../stories/US-0004.md) | umgesetzt |
 | [REQ-0039](REQ-0039.md) | Unvollständiger Lauf | — | abgelöst |
 | [REQ-0040](REQ-0040.md) | Nicht gelaufen statt nicht ausführbar | [US-0003](../stories/US-0003.md) | umgesetzt |
-| [REQ-0041](REQ-0041.md) | Unvollständiger Lauf | [US-0003](../stories/US-0003.md) | umgesetzt |
-| [REQ-0042](REQ-0042.md) | Ergebnisse für docspine | [US-0003](../stories/US-0003.md) | umgesetzt |
-| [REQ-0043](REQ-0043.md) | Grün oder rot | [US-0003](../stories/US-0003.md) | umgesetzt |
+| [REQ-0041](REQ-0041.md) | Unvollständiger Lauf | — | abgelöst |
+| [REQ-0042](REQ-0042.md) | Ergebnisse für docspine | — | abgelöst |
+| [REQ-0043](REQ-0043.md) | Grün oder rot | — | abgelöst |
 | [REQ-0044](REQ-0044.md) | Kriterien über den Checker | [US-0010](../stories/US-0010.md) | umgesetzt |
 | [REQ-0045](REQ-0045.md) | Manifest am hub | — | abgelöst |
 | [REQ-0046](REQ-0046.md) | Ordner und Name acceptance | [US-0010](../stories/US-0010.md) | umgesetzt |
@@ -58,4 +58,7 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0051](REQ-0051.md) | Prüfwerkzeug und Skills in der Auslieferung | [US-0009](../stories/US-0009.md) | umgesetzt |
 | [REQ-0052](REQ-0052.md) | Nichts außerhalb der Ordner von acceptance | [US-0009](../stories/US-0009.md) | umgesetzt |
 | [REQ-0053](REQ-0053.md) | Download aus der Konstante von spine | [US-0010](../stories/US-0010.md) | umgesetzt |
+| [REQ-0054](REQ-0054.md) | Unvollständig nur über Kriterien mit Testfall | [US-0017](../stories/US-0017.md) | umgesetzt |
+| [REQ-0055](REQ-0055.md) | Ergebnisse nur für Kriterien mit Testfall | [US-0017](../stories/US-0017.md) | umgesetzt |
+| [REQ-0056](REQ-0056.md) | Grün und rot über Kriterien mit Testfall | [US-0017](../stories/US-0017.md) | umgesetzt |
 <!-- /generated -->

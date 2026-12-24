@@ -44,6 +44,7 @@ title: Freigabe
 epic: E-X
 requirements: []
 status: open
+accepted_by_test: [AC-1, AC-2]
 ---
 
 Als Reviewer möchte ich freigeben.
@@ -82,9 +83,10 @@ BASE = {
 NOW = dt.datetime(2026, 10, 10, 9, 43)
 
 
-def junit(cases: Dict[str, str], version: Optional[str] = "abc1234", environment: Optional[str] = "lokal") -> str:
+def junit(cases: Dict[str, str], version: Optional[str] = "abc1234", environment: Optional[str] = "lokal",
+          foreign: Optional[str] = "Studio 3.2") -> str:
     """JUnit XML as Robot Framework writes it: properties from --metadata, one testcase per name."""
-    props = ""
+    props = f'<property name="Fremdsystem" value="{foreign}"/>' if foreign is not None else ""
     if version is not None:
         props += f'<property name="Versionsstand" value="{version}"/>'
     if environment is not None:

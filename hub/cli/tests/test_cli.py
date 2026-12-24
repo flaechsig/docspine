@@ -40,6 +40,45 @@ class IdsRejected(ProjectTest):
         self.assertIn("criterion-not-proven", out)
 
 
+@criterion("US-0063", "AC-2")
+class OptionsRejected(ProjectTest):
+    """An option that a command does not process is refused through the real process, before
+    anything is written (found by deskspine: `render --dry-run` wrote anyway)."""
+
+    def spine(self, *argv: str):
+        done = subprocess.run([sys.executable, "-m", "docspine", "--root", str(self.root), *argv],
+                              capture_output=True, text=True, env={"PYTHONPATH": str(CLI), "PATH": "/usr/bin:/bin"})
+        return done.returncode, done.stdout, done.stderr
+
+    def test_render_with_dry_run_writes_nothing(self):
+        self.write({})
+        readme = self.root / "docs/01-goals/README.md"
+        self.assertFalse(readme.exists())
+        code, out, err = self.spine("render", "--dry-run")
+        self.assertEqual(code, 2, out + err)
+        self.assertIn("spine: --dry-run belongs to migrate, decide and archive, not to render", err)
+        self.assertFalse(readme.exists())   # nothing written
+
+    def test_other_options_name_their_commands(self):
+        self.write({})
+        for argv, message in ((("check", "--complete"), "--complete belongs to render, not to check"),
+                              (("check", "--now"), "--now belongs to version, not to check"),
+                              (("render", "--by", "ADR-0001"), "--by belongs to decide and archive, not to render"),
+                              (("version", "--without-tests"), "--without-tests belongs to check, render"),
+                              (("render", "--at", "main"), "--at belongs to query and export, not to render")):
+            with self.subTest(argv=argv):
+                code, out, err = self.spine(*argv)
+                self.assertEqual(code, 2, out + err)
+                self.assertIn(message, err)
+
+    def test_options_of_the_command_still_work(self):
+        self.write({})
+        code, out, err = self.spine("render", "--complete")
+        self.assertEqual(code, 0, out + err)
+        code, out, err = self.spine("check", "--without-tests")
+        self.assertEqual(code, 0, out + err)
+
+
 @req("REQ-0012")
 class ExitStatus(ProjectTest):
     def test_errors_give_non_zero_exit(self):

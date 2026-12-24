@@ -8,9 +8,12 @@
 protocol under `acceptance/protocols/`: `<date>-acceptance.docx`, or `<date>-retest-<n>.docx` for a
 retest. Its input is a plan (JSON): header values and sections with rows; `--plan` prints the plan
 it proposes instead of writing, so that a skill can order and word it and pass it back with
-`--input`. A plan row names its criteria (`"criteria": ["US-0001 AC-2"]`) or a `label` for a row
+`--input`. A plan row names its criteria (`"criteria": ["US-0001 AC-2"]`), a story for the verdict
+on the story as a whole (`"story": "US-0001"`, the walkthrough, US-0019 AC-4) or a `label` for a row
 without criterion, and may give `check`, `expected` and `finding`; the criterion texts come from
-the stories.
+the stories. Rows per criterion are only for criteria of kind person (hub ADR-0056); a story with
+criteria of kind gate or test gets one walkthrough row, whose verdict is transferred as a result
+for the story without criterion.
 
 `uat-read` reads a filled protocol back: per row the criteria and the result as one of ok, not ok,
 unsure, not checked; the notes per row, per section and in general. With `--write` it transfers
@@ -42,6 +45,8 @@ OK, NOT_OK, UNSURE, NOT_CHECKED, UNKNOWN = "ok", "not ok", "unsure", "not checke
 _DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 _RETEST = re.compile(r"-retest-(\d+)\.docx$")
 _TOKENS = re.compile(r"US-\d{4}|AC-\d+")
+# a row for the story as a whole: its ID and no criterion, "US-0001 — die ganze Story (Rundgang)"
+_STORY_ONLY = re.compile(r"^(US-\d{4})(?![\s\S]*AC-\d)")
 
 TEXTS = {
     "de": {
@@ -62,6 +67,8 @@ TEXTS = {
         "title_acceptance": "Abnahme", "title_retest": "Nachtest {n}",
         "finding_never": "bisher nicht geprüft", "finding_ok": "bisher ok", "finding_not_ok": "bisher nicht ok",
         "finding_changed": "bisher ok, Text seither geändert",
+        "whole_story": "die ganze Story (Rundgang)",
+        "walkthrough": "Geh die Story einmal als Ganzes durch, so wie du sie nutzen würdest.",
         "date": "%d.%m.%Y",
     },
     "en": {
@@ -82,6 +89,8 @@ TEXTS = {
         "title_acceptance": "Acceptance test", "title_retest": "Retest {n}",
         "finding_never": "not checked so far", "finding_ok": "ok so far", "finding_not_ok": "not ok so far",
         "finding_changed": "ok so far, text changed since",
+        "whole_story": "the whole story (walkthrough)",
+        "walkthrough": "Walk through the story once as a whole, as you would use it.",
         "date": "%Y-%m-%d",
     },
 }
@@ -189,6 +198,39 @@ def proven(entries: List[dict], key: str, hashes: Optional[Dict[str, str]] = Non
     return any(e.get("result") == "passed" for e in mine) and not any(e.get("result") == "failed" for e in mine)
 
 
+def _for_person(criterion: dict) -> bool:
+    """The criterion is judged by a person (hub ADR-0056): kind person, or no kind from an older
+    checker, which knows none (then every criterion is, as before)."""
+    return criterion.get("acceptance_kind") in (None, "", "person")
+
+
+def needs_walkthrough(story: dict) -> bool:
+    """A person judges the story as a whole when it has criteria a person does not judge one by one
+    (gate or test, hub ADR-0056); when a person judges every criterion, those verdicts suffice."""
+    return any(c.get("id") and not _open(c) and not _for_person(c) for c in story.get("criteria", []))
+
+
+def story_proven(entries: List[dict], story_id: str) -> bool:
+    """A person accepted the story as a whole: the latest verdicts by hand without criterion pass."""
+    mine = [e for e in entries if e.get("story") == story_id and not e.get("criterion") and _manual(e)]
+    return any(e.get("result") == "passed" for e in mine) and not any(e.get("result") == "failed" for e in mine)
+
+
+def missing_for(story: dict, entries: List[dict], hashes: Dict[str, str]) -> List[str]:
+    """What a person still has to accept of the story (hub ADR-0056, US-0019 AC-4): its criteria of
+    kind person without verdict, and the story as a whole. A story whose every criterion is accepted
+    needs no verdict on the whole, as before."""
+    keys = [f"{story['id']} {c['id']}" for c in story.get("criteria", []) if c.get("id") and not _open(c)]
+    if keys and all(proven(entries, k, hashes) for k in keys):
+        return []
+    person = [f"{story['id']} {c['id']}" for c in story.get("criteria", [])
+              if c.get("id") and not _open(c) and _for_person(c)]
+    missing = [k.split(" ", 1)[1] for k in person if not proven(entries, k, hashes)]
+    if needs_walkthrough(story) and not story_proven(entries, story["id"]):
+        missing.append(story["id"])
+    return missing
+
+
 def _open(criterion: dict) -> bool:
     """An open question, or a criterion another story supersedes (hub US-0101): neither is accepted."""
     return (bool(criterion.get("open")) or str(criterion.get("text", "")).startswith("UNKNOWN")
@@ -227,8 +269,8 @@ def plan(root: Path, stories: List[str], retest: bool = False, everything: bool 
     for story in chosen:
         rows = []
         for c in story.get("criteria", []):
-            if not c.get("id") or _open(c):
-                continue
+            if not c.get("id") or _open(c) or not _for_person(c):
+                continue   # gate and test need no verdict of a person (hub ADR-0056, US-0019 AC-4)
             key = f"{story['id']} {c['id']}"
             last = latest_manual(entries, key, environment if retest else None)
             if last is not None and stale(last, hashes):
@@ -243,12 +285,14 @@ def plan(root: Path, stories: List[str], retest: bool = False, everything: bool 
                 continue
             rows.append({"criteria": [key], "check": "", "expected": c.get("text", ""),
                          "finding": _finding(entries, key, t, hashes)})
+        # one walkthrough per story: the verdict on the story as a whole (US-0019 AC-4)
+        if needs_walkthrough(story) and not (retest and story_proven(entries, story["id"])):
+            rows.append({"story": story["id"], "criteria": [], "check": t["walkthrough"], "expected": story.get("sentence", ""),
+                         "finding": t["finding_ok"] if story_proven(entries, story["id"]) else t["finding_never"]})
         if rows:
             sections.append({"title": f"{story['id']} — {story.get('front_matter', {}).get('title', story.get('title', ''))}",
                              "intro": "", "rows": rows})
-    in_progress = [s["id"] for s in data if s.get("status") == "validated"
-                   and any(not proven(entries, f"{s['id']} {c['id']}", hashes) for c in s.get("criteria", [])
-                           if c.get("id") and not _open(c))]
+    in_progress = [s["id"] for s in data if s.get("status") == "validated" and missing_for(s, entries, hashes)]
     return {"kind": "retest" if retest else "acceptance", "title": "", "commit": "", "date": "", "tester": "",
             "environment": environment or "", "preparation": [], "sections": sections, "left_out": left_out,
             "in_progress": in_progress}
@@ -329,15 +373,20 @@ def write_protocol(root: Path, data: dict, template: Optional[Path] = None,
             unknown = [k for k in keys if k not in texts_by_key]
             if unknown:
                 raise UatError(f"no such acceptance criterion: {', '.join(unknown)}")
-            label = row.get("label") or _label(keys)
+            whole = row.get("story")
+            if whole and whole not in {c.story for c in found}:
+                raise UatError(f"no such story: {whole}")
+            label = row.get("label") or _label(keys) or (f"{whole} — {t['whole_story']}" if whole else "")
             if not label:
-                raise UatError("a row needs criteria or a label")
+                raise UatError("a row needs criteria, a story or a label")
             criterion_texts = [texts_by_key[k] for k in keys]
             rows.append({"label": label, "text": _as_list(row.get("text")) or criterion_texts,
                          "check": _as_list(row.get("check")),
                          "expected": row.get("expected") or " / ".join(criterion_texts),
                          "finding": row["finding"] if "finding" in row else (
                              _finding(load_results(root), keys[0], t, hashes) if len(keys) == 1 else "")})
+            if whole and not keys and not rows[-1]["text"]:
+                rows[-1]["text"] = [t["whole_story"]]
         if rows:
             sections.append({"title": section.get("title", ""), "intro": _as_list(section.get("intro")), "rows": rows})
     if not sections:
@@ -420,7 +469,9 @@ def _rows(table: List[list]) -> List[dict]:
         first_cell = docx.text(cells[crit])
         label = first_cell.split("\n", 1)[0].strip()
         written = docx.text(cells[res])
-        out.append({"label": label, "criteria": parse_criteria(label), "result": verdict(written),
+        story = _STORY_ONLY.match(label)
+        out.append({"label": label, "criteria": parse_criteria(label), "story": story.group(1) if story else None,
+                    "result": verdict(written),
                     "written": written, "note": docx.text(cells[note]) if note < len(cells) else ""})
     return out
 
@@ -453,9 +504,15 @@ def transfer(root: Path, read_back: dict, environment: str, write: bool = True) 
     hashes = hashes_of(stories)
     known = set(hashes)
     verdicts: Dict[str, str] = {}
+    whole: Dict[str, str] = {}   # story -> the verdict on the story as a whole (US-0019 AC-4)
+    story_ids = {s["id"] for s in stories}
     unknown, without = [], []
     for section in read_back["sections"]:
         for row in section["rows"]:
+            if not row["criteria"] and row.get("story") in story_ids:
+                if row["result"] != NOT_CHECKED and _RANK[row["result"]] > _RANK.get(whole.get(row["story"], ""), 0):
+                    whole[row["story"]] = row["result"]
+                continue
             if not row["criteria"]:
                 without.append(row["label"])
                 continue
@@ -478,6 +535,10 @@ def transfer(root: Path, read_back: dict, environment: str, write: bool = True) 
         if key not in known:
             dropped.append(key)   # a newly worded criterion has a new ID; the old verdicts go (ADR-0022 point 5)
             continue
+        if (_manual(e) and environment_of(e) == environment and not e.get("criterion")
+                and e.get("story") in whole):
+            replaced.append(str(e.get("story")))
+            continue
         if _manual(e) and environment_of(e) == environment and key in verdicts:
             if this_date and _date_of(e) > this_date:
                 kept_newer.append(key)
@@ -496,6 +557,10 @@ def transfer(root: Path, read_back: dict, environment: str, write: bool = True) 
         if hashes.get(key):   # the text the verdict was given for (hub US-0045)
             entry["criterion_hash"] = hashes[key]
         new.append(entry)
+    for story_id, result in whole.items():
+        if result in (OK, NOT_OK):
+            new.append({"story": story_id, "result": "passed" if result == OK else "failed", "test": test,
+                        "level": "acceptance", "execution": "manual"})
     entries = sorted(kept + new, key=lambda e: (environment_of(e), str(e.get("story")), str(e.get("criterion")),
                                                 str(e.get("test"))))
     if write:
@@ -503,13 +568,12 @@ def transfer(root: Path, read_back: dict, environment: str, write: bool = True) 
         (root / RESULTS).write_text(json.dumps({"results": entries}, ensure_ascii=False, indent=2) + "\n",
                                     encoding="utf-8")
 
-    touched = list(dict.fromkeys(k.split(" ", 1)[0] for k in verdicts))
+    touched = list(dict.fromkeys([*(k.split(" ", 1)[0] for k in verdicts), *whole]))
     ready, not_ready = [], {}
     for story in stories:
         if story["id"] not in touched:
             continue
-        keys = [f"{story['id']} {c['id']}" for c in story.get("criteria", []) if c.get("id") and not _open(c)]
-        missing = [k.split(" ", 1)[1] for k in keys if not proven(entries, k, hashes)]
+        missing = missing_for(story, entries, hashes)
         if missing:
             not_ready[story["id"]] = missing
         elif story.get("status") == "verified":
@@ -520,6 +584,7 @@ def transfer(root: Path, read_back: dict, environment: str, write: bool = True) 
             "unsure": [k for k, v in verdicts.items() if v == UNSURE],
             "replaced": sorted(set(replaced)), "kept_newer": sorted(set(kept_newer)), "dropped": sorted(set(dropped)),
             "unknown_criteria": sorted(set(unknown)), "without_criterion": without,
+            "stories": {s: ("passed" if r == OK else "failed" if r == NOT_OK else r) for s, r in whole.items()},
             "ready": ready, "not_ready": not_ready}
 
 

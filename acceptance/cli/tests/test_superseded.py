@@ -19,6 +19,9 @@ class Superseded(UatTest):
 
     @criterion("US-0014", "AC-1")
     def test_coverage_neither_missing_nor_unknown(self):
+        path = self.root / "docs/01-goals/stories/US-0001.md"   # accepted by tests (hub ADR-0056)
+        path.write_text(path.read_text(encoding="utf-8").replace("accepted_by_person:", "accepted_by_test:", 1),
+                        encoding="utf-8")
         found = [(f.kind, f.where) for f in coverage.run(self.root)]
         self.assertIn(("missing", "US-0001 AC-1"), found)
         self.assertNotIn(("missing", "US-0001 AC-2"), found)

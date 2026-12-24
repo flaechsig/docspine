@@ -27,6 +27,8 @@ Status: 🟡 in Arbeit
 | [US-0051](stories/US-0051.md) | Nacharbeit nach dem Review | ✅ verifiziert |
 | [US-0052](stories/US-0052.md) | Annahmen im Bau und Entscheidungen per decide | ✅ verifiziert |
 | [US-0053](stories/US-0053.md) | Baureife beim Freigeben | ✅ verifiziert |
+| [US-0054](stories/US-0054.md) | Ein Anliegen einordnen, bevor eine Story entsteht | ✅ verifiziert |
+| [US-0055](stories/US-0055.md) | Ein Epic durchsehen, wenn es zu groß wird | ✅ verifiziert |
 
 ## Offene Fragen
 

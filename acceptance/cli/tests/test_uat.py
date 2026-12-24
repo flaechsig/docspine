@@ -27,9 +27,11 @@ RESULTS = "acceptance/runs/req-results.json"
 PROFILE = "---\nlanguage: de\n---\n"
 
 
-def story(sid: str, title: str, status: str, criteria: List[Tuple[str, str]]) -> str:
+def story(sid: str, title: str, status: str, criteria: List[Tuple[str, str]], person: bool = True) -> str:
+    """A story whose criteria a person accepts one by one (hub ADR-0056), unless `person` is false."""
     rows = "".join(f"| {c} | {t} | — |\n" for c, t in criteria)
-    return (f"---\nid: {sid}\ntitle: {title}\nepic: E-X\nrequirements: []\nstatus: {status}\n---\n\n"
+    kinds = f"accepted_by_person: [{', '.join(c for c, _ in criteria)}]\n" if person and criteria else ""
+    return (f"---\nid: {sid}\ntitle: {title}\nepic: E-X\nrequirements: []\nstatus: {status}\n{kinds}---\n\n"
             f"Als Kassenwart möchte ich {title.lower()}.\n\n## Akzeptanzkriterien\n\n"
             f"| Kriterium | Text | Verfeinert durch |\n| --- | --- | --- |\n{rows}")
 
@@ -321,7 +323,8 @@ class Retest(UatTest):
                      manual("US-0002", "AC-2", "passed", first))
         # US-0002 AC-1 was unsure or left out: no verdict; US-0002 AC-3 is new or newly worded
         self.write({"docs/01-goals/stories/US-0002.md": US2.replace(
-            "| AC-2 | Nach dem Zuordnen", "| AC-3 | Eine Buchung ohne Kategorie bleibt offen. | — |\n| AC-2 | Nach dem Zuordnen")},
+            "| AC-2 | Nach dem Zuordnen", "| AC-3 | Eine Buchung ohne Kategorie bleibt offen. | — |\n| AC-2 | Nach dem Zuordnen")
+            .replace("accepted_by_person: [AC-1, AC-2]", "accepted_by_person: [AC-1, AC-2, AC-3]")},
             base=False)
         path = self.protocol("--retest")
         self.assertEqual(path.name, "2026-10-12-retest-1.docx")
@@ -452,7 +455,8 @@ class Transfer(UatTest):
         # AC-2 newly worded: new ID AC-3, the old one is gone
         self.write({"docs/01-goals/stories/US-0002.md": US2.replace("validated", "verified").replace(
             "| AC-2 | Nach dem Zuordnen ist die nächste Buchung markiert.",
-            "| AC-3 | Nach dem Zuordnen ist die nächste offene Buchung markiert.")}, base=False)
+            "| AC-3 | Nach dem Zuordnen ist die nächste offene Buchung markiert.")
+            .replace("accepted_by_person: [AC-1, AC-2]", "accepted_by_person: [AC-1, AC-3]")}, base=False)
         path = self.protocol("--story", "US-0002", "--retest")
         self.assertEqual(sorted(self.rows(path)), ["US-0002 AC-3"])
         fill(path, {"US-0002 AC-3": ("ok", "")})
@@ -664,3 +668,41 @@ class Fingerprint(UatTest):
         automated_ = [e for e in self.raw() if e.get("execution") != "manual"]
         self.assertTrue(automated_)
         self.assertEqual({e.get("criterion_hash") for e in automated_}, {None})
+
+
+# ---- one walkthrough per story (hub ADR-0056, US-0019 AC-4) ------------------------------------
+
+# US-0001 with AC-1 by the gate and AC-2 by a person
+KINDS = US1.replace("accepted_by_person: [AC-1, AC-2]", "accepted_by_person: [AC-2]")
+
+
+@criterion("US-0019", "AC-4")
+class Walkthrough(UatTest):
+    def setUp(self):
+        super().setUp()
+        self.write({"docs/01-goals/stories/US-0001.md": KINDS}, base=False)
+
+    def test_one_row_per_story_and_rows_only_for_kind_person(self):
+        path = self.protocol("--story", "US-0001")
+        self.assertEqual(sorted(self.rows(path)), ["US-0001 AC-2", "US-0001 — die ganze Story (Rundgang)"])
+
+    def test_verdict_on_the_story_transferred(self):
+        path = self.protocol("--story", "US-0001")
+        fill(path, {"US-0001 AC-2": ("ok", ""), "US-0001 —": ("ok", "")})
+        out = self.read(path, "--write")
+        rel = path.relative_to(self.root).as_posix()
+        whole = {"story": "US-0001", "result": "passed", "test": f"{ENVIRONMENT}: {rel}", "level": "acceptance",
+                 "execution": "manual"}
+        self.assertIn(whole, self.stored())
+        self.assertEqual(out["transfer"]["stories"], {"US-0001": "passed"})
+        self.assertEqual(out["transfer"]["ready"], ["US-0001"])
+
+    def test_without_the_verdict_on_the_story_not_ready(self):
+        path = self.protocol("--story", "US-0001")
+        fill(path, {"US-0001 AC-2": ("ok", "")})
+        out = self.read(path, "--write")
+        self.assertEqual(out["transfer"]["not_ready"], {"US-0001": ["US-0001"]})
+
+    def test_story_of_kind_person_only_needs_no_walkthrough(self):
+        path = self.protocol("--story", "US-0002")
+        self.assertNotIn("US-0002 — die ganze Story (Rundgang)", self.rows(path))

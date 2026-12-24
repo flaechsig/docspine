@@ -19,7 +19,7 @@ from .project import CONFIG, Artifact, Project, ProjectError, load
 NAME = r"[a-z][a-z0-9_-]*"
 _NAME = re.compile(rf"^{NAME}$")
 _FORM = re.compile(rf"^({NAME}):(\S+)$")
-FIELDS = ("epic", "requirements", "decisions", "supersedes", "superseded_by", "depends_on")
+FIELDS = ("epic", "requirements", "decisions", "supersedes", "superseded_by", "depends_on", "story", "stories")
 
 
 def split(ref: str) -> Optional[Tuple[str, str]]:

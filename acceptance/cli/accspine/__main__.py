@@ -26,6 +26,8 @@ def _main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--version", action="version", version=f"acceptance, delivered with spine {spine_version()}")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("coverage", help="acceptance criteria without test case, layer violations")
+    sub.add_parser("integration", help="the file of the integration acceptance/README.md names, the project's "
+                                       "own (acceptance/integrations/) before the delivered one (US-0015)")
     p = sub.add_parser("protocol", help="the run protocol from the JUnit XML of a run")
     p.add_argument("files", nargs="+", metavar="JUNIT", help="JUnit XML of the first attempt, then of the repetitions")
     u = sub.add_parser("uat-protocol", help="a protocol for a user acceptance test, from the template (ADR-0022)")
@@ -60,6 +62,19 @@ def _main(argv: Optional[List[str]] = None) -> int:
         errors = [f for f in findings if f.is_error]
         print(f"{len(errors)} finding(s)" if errors else "OK", file=sys.stderr if errors else sys.stdout)
         return 1 if errors else 0
+
+    if args.command == "integration":
+        from . import integration
+        name = integration.named(root)
+        if not name:
+            print("acceptance/README.md names no integration (\"… integration <name>\")", file=sys.stderr)
+            return 1
+        path = integration.find(root, name)
+        if path is None:
+            print(f"no integration {name}; looked in: " + ", ".join(integration.places(root, name)), file=sys.stderr)
+            return 1
+        print(path.relative_to(root).as_posix() if path.is_relative_to(root) else path)
+        return 0
 
     if args.command == "protocol":
         try:

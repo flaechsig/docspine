@@ -127,7 +127,8 @@ class WithoutInstallation(Delivery):
         self.unpack()
         files = {
             # acceptance reads the criteria through the checker of the hub (ADR-0020), which needs its profile
-            ".spine/PROFILE.md": "---\nlanguage: de\n---\n",
+            # the gate reads only its own reports, not those of acceptance (US-0018)
+            ".spine/PROFILE.md": "---\nlanguage: de\ntest_reports: [build/test-results]\n---\n",
             "docs/01-goals/stories/US-0001.md": """\
                 ---
                 id: US-0001
@@ -135,6 +136,7 @@ class WithoutInstallation(Delivery):
                 epic: E-X
                 requirements: []
                 status: open
+                accepted_by_test: [AC-1, AC-2]
                 ---
 
                 ## Akzeptanzkriterien
@@ -180,7 +182,7 @@ class GuidedAcceptance(Delivery):
         files = {
             ".spine/PROFILE.md": "---\nlanguage: de\n---\n",
             "docs/01-goals/stories/US-0001.md": "---\nid: US-0001\ntitle: Import\nepic: E-X\nrequirements: []\n"
-                                                "status: verified\n---\n\n## Akzeptanzkriterien\n\n"
+                                                "status: verified\naccepted_by_person: [AC-1]\n---\n\n## Akzeptanzkriterien\n\n"
                                                 "| Kriterium | Text | Verfeinert durch |\n| --- | --- | --- |\n"
                                                 "| AC-1 | Eine Datei wird importiert. | — |\n",
         }

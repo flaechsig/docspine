@@ -7,19 +7,41 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
-from . import __version__, api, check, decide, diagram, export, journal, migrate, modules, project, proof, ready, render, resolve, renumber, rules, version, worktree
+from . import __version__, api, archive, check, decide, diagram, export, journal, migrate, modules, project, proof, ready, render, resolve, renumber, rules, version, worktree
 
 
 # the commands that take IDs or other arguments after the command
-WITH_IDS = {"renumber", "explain", "query", "next-id", "journal", "diagram", "proof", "decide", "worktree"}
+WITH_IDS = {"renumber", "explain", "query", "next-id", "journal", "diagram", "proof", "decide", "worktree", "archive"}
+
+
+# the commands each option belongs to (US-0063 AC-2); --from is that of worktree add
+_LOADING = ("check", "render", "renumber", "diagram", "query", "next-id", "proof", "decide", "ready",
+            "export", "worktree", "archive", "resolve")
+OPTIONS = (
+    ("--without-tests", "without_tests", _LOADING),
+    ("--complete", "complete", ("render",)),
+    ("--evidence", "evidence", ("decide",)),
+    ("--verification", "verification", ("decide",)),
+    ("--output", "output", ("export",)),
+    ("--current", "current", ("export",)),
+    ("--from", "start", ("worktree",)),
+    ("--by", "by", ("decide", "archive")),
+    ("--dry-run", "dry_run", ("migrate", "decide", "archive")),
+    ("--at", "at", ("query", "export")),
+    ("--now", "now", ("version",)),
+)
+
+
+def _given(args):
+    return [(option, getattr(args, name) not in (None, False, []), commands) for option, name, commands in OPTIONS]
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="spine", description="Check and render documentation after spine.")
     parser.add_argument("--root", default=".", help="repository root containing .spine/PROFILE.md (default: .)")
     parser.add_argument("--version", action="version", version=f"spine {__version__}")
-    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready", "resolve", "export", "worktree"])
-    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, reject ADR-0003, validate US-0001, confirm US-0001 AC-2, retire US-0001 [--by US-0002]; worktree: add BRANCH or remove BRANCH; diagram: source files "
+    parser.add_argument("command", choices=["check", "render", "renumber", "diagram", "version", "explain", "query", "next-id", "migrate", "modules", "journal", "proof", "decide", "ready", "resolve", "export", "worktree", "archive"])
+    parser.add_argument("ids", nargs="*", metavar="ID", help="renumber: OLD NEW, e.g. REQ-0005 REQ-0007, or several pairs OLD NEW OLD NEW …; archive: the folder of the archive, with --by ADR-NNNN; explain: name or number of a rule; query: kind of artifact; next-id: prefix; journal: read TRIGGER READ BEFORE, or instruction TEXT, or nothing to list; proof: story; decide: ACTION ID, e.g. release US-0001, withdraw US-0001, accept ADR-0003, reject ADR-0003, validate US-0001, confirm US-0001 AC-2, retire US-0001 [--by US-0002, ADR-0003 or its epic E-NAME]; worktree: add BRANCH or remove BRANCH; diagram: source files "
                              "(default: every diagram source whose image is not current)")
     parser.add_argument("--without-tests", action="store_true",
                         help="check: skip what needs test results (errors 8, 9, 10); render: read no test results and "
@@ -41,9 +63,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="worktree add: start the new branch from this commit, branch or tag instead of "
                              "the main branch")
     parser.add_argument("--by", metavar="ID",
-                        help="decide retire: the successor, written to superseded_by")
+                        help="decide retire: the successor, written to superseded_by; archive: the accepted ADR that decides it")
     parser.add_argument("--dry-run", action="store_true",
-                        help="migrate, decide: list the changes without writing anything")
+                        help="migrate, decide, archive: list the changes without writing anything")
     parser.add_argument("--at", metavar="REF",
                         help="query, export: read the artifacts as committed on a commit, branch or tag instead "
                              "of the working tree")
@@ -51,12 +73,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="version: look for a newer version now instead of at most once a day")
     args = parser.parse_args(argv)
     with_tests = not args.without_tests
-    if args.at is not None and args.command not in ("query", "export"):
-        print(f"spine: --at belongs to query and export, not to {args.command}", file=sys.stderr)
-        return 2
-    if args.start is not None and args.command != "worktree":
-        print(f"spine: --from belongs to worktree add, not to {args.command}", file=sys.stderr)
-        return 2
+    for option, value, commands in _given(args):  # US-0063 AC-2: an option that does nothing is refused
+        if value and args.command not in commands:
+            where = " and ".join([", ".join(commands[:-1]), commands[-1]] if len(commands) > 1 else commands)
+            print(f"spine: {option} belongs to {where}, not to {args.command}", file=sys.stderr)
+            return 2
     if args.ids and args.command not in WITH_IDS:  # US-0063
         print(f"spine: {args.command} takes no IDs ({' '.join(args.ids)}); it always works on the whole "
               f"project", file=sys.stderr)
@@ -170,19 +191,41 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 2
         return 0
 
-    if args.command == "renumber":
-        if len(args.ids) != 2:
-            print("spine: renumber needs OLD and NEW, e.g. renumber REQ-0005 REQ-0007", file=sys.stderr)
+    if args.command == "archive":  # hub US-0104, ADR-0055: set up the specification anew
+        if len(args.ids) != 1:
+            print("spine: archive needs the folder of the archive, e.g. archive archiv --by ADR-0012", file=sys.stderr)
             return 2
         try:
-            changed, elsewhere = renumber.run(proj, *args.ids)
+            written, elsewhere, message = archive.run(proj, args.ids[0], args.by, args.dry_run)
+        except archive.ArchiveError as exc:
+            print(f"spine: {exc}; nothing written", file=sys.stderr)
+            return 2
+        for path in written:
+            print(f"{'would write' if args.dry_run else 'written'}: {path}")
+        for path in elsewhere:
+            print(f"still names an archived ID, adjust by hand (as alt:ID): {path}")
+        print(f"commit message: {message}")
+        if not args.dry_run:
+            print("run 'render' and 'check' next")
+        return 0
+
+    if args.command == "renumber":
+        if len(args.ids) < 2 or len(args.ids) % 2:
+            print("spine: renumber needs OLD and NEW, e.g. renumber REQ-0005 REQ-0007, or several pairs "
+                  "OLD NEW OLD NEW …", file=sys.stderr)
+            return 2
+        try:
+            if len(args.ids) == 2:
+                changed, elsewhere = renumber.run(proj, *args.ids)
+            else:  # hub US-0104 AC-3: a list, renamed in one step
+                changed, elsewhere = renumber.run_many(proj, list(zip(args.ids[::2], args.ids[1::2])))
         except renumber.RenumberError as exc:
             print(f"spine: {exc}", file=sys.stderr)
             return 2
         for path in changed:
             print(f"changed: {path}")
         for path in elsewhere:
-            print(f"still contains {args.ids[0]}, adjust by hand: {path}")
+            print(f"still contains {args.ids[0] if len(args.ids) == 2 else 'a renumbered ID'}, adjust by hand: {path}")
         print("run 'render' and 'check' next")
         return 0
 

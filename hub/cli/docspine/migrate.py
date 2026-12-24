@@ -263,13 +263,34 @@ def _criteria_table(root: Path) -> List[Change]:
     return changes
 
 
+def _statement_language(root: Path) -> List[Change]:
+    """hub US-0105 AC-4: without `statement_language` the statements are in the project language
+    now; a project whose language is not English keeps its statements valid with an explicit
+    `statement_language: en`."""
+    path = profile_path(root)
+    if path is None:
+        return []
+    data, _ = frontmatter.parse(path.read_text(encoding="utf-8"))
+    data = data or {}
+    if data.get("statement_language") or str(data.get("language") or "en") == "en":
+        return []
+    return [Change("record statement_language: en in the profile: requirement statements stay in English, "
+                   "as before; without it they would now be expected in the project language",
+                   lambda: _edit(path, lambda ls: _insert_after(ls, "language", "statement_language: en")))]
+
+
+def _insert_after(lines: List[str], key: str, line: str) -> List[str]:
+    span = _block(lines, key)
+    return lines + [line] if span is None else lines[:span[1]] + [line] + lines[span[1]:]
+
+
 def _to_1_0(root: Path) -> List[Change]:
     # the table includes the numbering of the old section; both write the whole story, so a story
     # that becomes a table is not numbered on its own
     tables = _criteria_table(root)
     as_table = {s for c in tables for s in re.findall(r"US-\d{4}", c.text)}
     numbered = [c for c in _criteria(root) if not set(re.findall(r"US-\d{4}", c.text)) & as_table]
-    return _leftovers(root) + _decisions(root) + numbered + tables
+    return _leftovers(root) + _decisions(root) + numbered + tables + _statement_language(root)
 
 
 # the steps of each model version, oldest first (REQ-0100)

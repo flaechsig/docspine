@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 
-from support import NOW, STORY, TESTS, ProjectTest, junit, req
+from support import NOW, STORY, TESTS, ProjectTest, criterion, junit, req
 
 from accspine import protocol
 
@@ -32,17 +32,21 @@ class RunProtocol(ProtocolTest):
     def test_first_line_and_details(self):
         path, _ = self.run_protocol(junit({A1: "passed", A2: "passed"}))
         text = path.read_text(encoding="utf-8")
-        self.assertEqual(text.splitlines()[0], "Ergebnis: unvollständig, 2 von 3 Akzeptanzkriterien bestätigt")
+        self.assertEqual(text.splitlines()[0], "Ergebnis: grün, 2 von 2 Akzeptanzkriterien bestätigt")
         self.assertIn("- Zeitpunkt: 2026-10-10 09:43", text)
         self.assertIn("- Versionsstand: abc1234", text)
         self.assertIn("- Umgebung: lokal", text)
         self.assertEqual(self.row(text, "US-0017 AC-1"), "bestätigt")
-        self.assertEqual(self.row(text, "US-0017 AC-3"), "Akzeptanzkriterium unklar")
+        self.assertIn("- ohne Testfall: 1 Kriterien", text)   # AC-3 is unclear, it has no test case (US-0017)
+        self.assertFalse(any(l.startswith("| US-0017 AC-3 |") for l in text.splitlines()))
 
+    @criterion("US-0017", "AC-2")
     def test_missing_coverage_in_protocol(self):
         self.write({"acceptance/tests/US-0017.robot": TESTS.replace(A2 + "\n", "")})
         path, _ = protocol.run(self.root, [self.results("l.xml", junit({A1: "passed"}))], NOW)
-        self.assertEqual(self.row(path.read_text(encoding="utf-8"), "US-0017 AC-2"), "fehlende Abdeckung")
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("- ohne Testfall: 2 Kriterien", text)   # US-0017 AC-2: one line, not one row each
+        self.assertFalse(any(l.startswith("| US-0017 AC-2 |") for l in text.splitlines()))
 
     def test_english_project(self):
         # docspine reads the sections in the project language (ADR-0020)
@@ -50,7 +54,7 @@ class RunProtocol(ProtocolTest):
                     "docs/01-goals/stories/US-0017.md": STORY.replace("## Akzeptanzkriterien", "## Acceptance criteria")})
         path, _ = protocol.run(self.root, [self.results("l.xml", junit({A1: "passed", A2: "passed"}))], NOW)
         self.assertEqual(path.read_text(encoding="utf-8").splitlines()[0],
-                         "Result: incomplete, 2 of 3 acceptance criteria confirmed")
+                         "Result: green, 2 of 2 acceptance criteria confirmed")
 
 
 @req("REQ-0005")
@@ -61,7 +65,7 @@ class Overview(ProtocolTest):
         self.run_protocol(junit({A1: "passed", A2: "passed"}, environment="ci"), now=NOW)
         text = (self.root / "acceptance/runs/README.md").read_text(encoding="utf-8")
         self.assertIn("| lokal | [2026-10-10-0943-lokal.md](2026-10-10-0943-lokal.md) | Ergebnis: rot,", text)
-        self.assertIn("| ci | [2026-10-10-0943-ci.md](2026-10-10-0943-ci.md) | Ergebnis: unvollständig,", text)
+        self.assertIn("| ci | [2026-10-10-0943-ci.md](2026-10-10-0943-ci.md) | Ergebnis: grün,", text)
         self.assertNotIn("2026-10-09", text)
 
 
@@ -120,7 +124,7 @@ class MissingVersionOrEnvironment(ProtocolTest):
 class MergeMessage(ProtocolTest):
     def test_message(self):
         _, message = self.run_protocol(junit({A1: "passed", A2: "failed"}))
-        self.assertEqual(message, "acc: Lauf 2026-10-10 lokal – rot (1/3)")
+        self.assertEqual(message, "acc: Lauf 2026-10-10 lokal – rot (1/2)")
 
 
 @req("REQ-0009")
@@ -129,7 +133,7 @@ class FlakyAfterRepetition(ProtocolTest):
         path, _ = self.run_protocol(junit({A1: "failed", A2: "passed"}), junit({A1: "passed"}))
         text = path.read_text(encoding="utf-8")
         self.assertEqual(self.row(text, "US-0017 AC-1"), "wackelig (wiederholt)")
-        self.assertTrue(text.startswith("Ergebnis: rot, 1 von 3"))
+        self.assertTrue(text.startswith("Ergebnis: rot, 1 von 2"))
 
     def test_green_on_second_repetition(self):
         path, _ = self.run_protocol(junit({A1: "failed"}), junit({A1: "failed"}), junit({A1: "passed"}))
@@ -167,7 +171,7 @@ class StableAgainAfterFiveRuns(ProtocolTest):
         self.assertEqual(self.row(path.read_text(encoding="utf-8"), "US-0017 AC-1"), "bestätigt")
 
 
-@req("REQ-0043")
+@req("REQ-0056")
 class GreenOrRed(ProtocolTest):
     def test_error_makes_red(self):
         path, _ = self.run_protocol(junit({A1: "failed", A2: "passed"}))
@@ -187,23 +191,23 @@ class GreenOrRed(ProtocolTest):
         self.assertTrue(path.read_text(encoding="utf-8").startswith("Ergebnis: grün, 2 von 2"))
         self.assertEqual(message, "acc: Lauf 2026-10-10 lokal – grün (2/2)")
 
-    def test_unclear_is_not_green_and_not_red(self):
+    @criterion("US-0017", "AC-3")
+    def test_green_although_a_criterion_has_no_test_case(self):
         path, _ = self.run_protocol(junit({A1: "passed", A2: "passed"}))
-        first = path.read_text(encoding="utf-8").splitlines()[0]
-        self.assertFalse(first.startswith("Ergebnis: grün") or first.startswith("Ergebnis: rot"))
+        self.assertTrue(path.read_text(encoding="utf-8").startswith("Ergebnis: grün, 2 von 2"))
 
 
-@req("REQ-0041")
+@req("REQ-0054")
 class Incomplete(ProtocolTest):
     def first_and_message(self, *xmls, files=None):
         self.write(files)
         path, message = protocol.run(self.root, [self.results(f"l{i}.xml", x) for i, x in enumerate(xmls)], NOW)
         return path.read_text(encoding="utf-8").splitlines()[0], message
 
-    def test_unclear(self):
-        first, message = self.first_and_message(junit({A1: "passed", A2: "passed"}))
-        self.assertEqual(first, "Ergebnis: unvollständig, 2 von 3 Akzeptanzkriterien bestätigt")
-        self.assertEqual(message, "acc: Lauf 2026-10-10 lokal – unvollständig (2/3)")
+    def test_test_case_that_did_not_run(self):
+        first, message = self.first_and_message(junit({A1: "passed"}))
+        self.assertEqual(first, "Ergebnis: unvollständig, 1 von 2 Akzeptanzkriterien bestätigt")
+        self.assertEqual(message, "acc: Lauf 2026-10-10 lokal – unvollständig (1/2)")
 
     def test_not_run(self):
         no_unclear = {"docs/01-goals/stories/US-0017.md": STORY.replace("- AC-3: UNKNOWN — offene Frage: produktiv?\n", "")}
@@ -215,7 +219,7 @@ class Incomplete(ProtocolTest):
         files = {"docs/01-goals/stories/US-0017.md": STORY.replace("- AC-3: UNKNOWN — offene Frage: produktiv?\n", ""),
                  "acceptance/tests/US-0017.robot": TESTS.replace(A2 + "\n", "")}
         first, _ = self.first_and_message(junit({A1: "passed"}), files=files)
-        self.assertTrue(first.startswith("Ergebnis: unvollständig"))
+        self.assertTrue(first.startswith("Ergebnis: grün, 1 von 1"))   # US-0017: no test case, not counted
 
     def test_not_executable(self):
         files = {"docs/01-goals/stories/US-0017.md": STORY.replace("- AC-3: UNKNOWN — offene Frage: produktiv?\n", ""),
@@ -258,7 +262,7 @@ class UnknownCriterionInResults(ProtocolTest):
         self.assertTrue(path.read_text(encoding="utf-8").startswith("Ergebnis: rot"))
 
 
-@req("REQ-0042")
+@req("REQ-0055")
 class ResultsForDocspine(ProtocolTest):
     def entries(self):
         path = self.root / "acceptance/runs/req-results.json"
@@ -267,11 +271,22 @@ class ResultsForDocspine(ProtocolTest):
     def by_key(self):
         return {(e["test"].split(": ")[0], e["story"], e["criterion"]): e["result"] for e in self.entries()}
 
-    def test_written_with_every_criterion(self):
+    def test_written_with_every_criterion_that_has_a_test_case(self):
         self.run_protocol(junit({A1: "passed", A2: "failed"}))
         self.assertEqual(self.by_key(), {("lokal", "US-0017", "AC-1"): "passed",
-                                         ("lokal", "US-0017", "AC-2"): "failed",
-                                         ("lokal", "US-0017", "AC-3"): "skipped"})
+                                         ("lokal", "US-0017", "AC-2"): "failed"})
+
+    @criterion("US-0017", "AC-1")
+    def test_criterion_without_test_case_keeps_its_earlier_result(self):
+        self.write()
+        earlier = {"results": [{"story": "US-0017", "criterion": "AC-2", "result": "passed",
+                                "test": "lokal: " + A2, "level": "acceptance"}]}
+        (self.root / "acceptance/runs").mkdir(parents=True, exist_ok=True)
+        (self.root / "acceptance/runs/req-results.json").write_text(json.dumps(earlier), encoding="utf-8")
+        (self.root / "acceptance/tests/US-0017.robot").write_text(TESTS.replace(A2 + "\n", ""), encoding="utf-8")
+        protocol.run(self.root, [self.results("l.xml", junit({A1: "passed"}))], NOW)
+        self.assertEqual(self.by_key(), {("lokal", "US-0017", "AC-1"): "passed",
+                                         ("lokal", "US-0017", "AC-2"): "passed"})
 
     def test_test_names_criterion_and_environment(self):
         self.run_protocol(junit({A1: "passed", A2: "passed"}))
@@ -289,7 +304,7 @@ class ResultsForDocspine(ProtocolTest):
         self.run_protocol(junit({A1: "failed", A2: "passed"}), now=dt.datetime(2026, 10, 9, 8, 0))
         self.run_protocol(junit({A1: "passed", A2: "passed"}), now=NOW)
         self.assertEqual(self.by_key()[("lokal", "US-0017", "AC-1")], "passed")
-        self.assertEqual(len(self.entries()), 3)
+        self.assertEqual(len(self.entries()), 2)
 
     @req("REQ-0048")
     def test_every_result_has_level_acceptance(self):
@@ -315,3 +330,24 @@ class ResultsForDocspine(ProtocolTest):
         protocol.run(self.root, [self.results("l.xml", junit({A1: "passed"}))], NOW)
         self.assertNotIn(("ci", "US-0017", "AC-2"), self.by_key())
         self.assertIn(("ci", "US-0017", "AC-1"), self.by_key())
+
+
+@criterion("US-0019", "AC-2")
+class ForeignSystem(ProtocolTest):
+    def test_named_in_the_protocol(self):
+        path, _ = self.run_protocol(junit({A1: "passed", A2: "passed"}, foreign="Claude Code 2.1.287, Modell haiku"))
+        self.assertIn("- Fremdsystem: Claude Code 2.1.287, Modell haiku", path.read_text(encoding="utf-8"))
+
+    def test_missing_with_criteria_of_kind_test(self):
+        self.write()
+        with self.assertRaises(protocol.ProtocolError) as caught:
+            protocol.run(self.root, [self.results("l.xml", junit({A1: "passed"}, foreign=None))], NOW)
+        self.assertIn("criteria of kind test (US-0017 AC-1", str(caught.exception))
+        self.assertIn("name no Fremdsystem", str(caught.exception))
+        self.assertFalse((self.root / "acceptance/runs").exists())
+
+    def test_not_needed_without_criteria_of_kind_test(self):
+        self.write({"docs/01-goals/stories/US-0017.md": STORY.replace("accepted_by_test: [AC-1, AC-2]\n", "")})
+        path, _ = protocol.run(self.root, [self.results("l.xml", junit({A1: "passed"}, foreign=None))], NOW)
+        self.assertNotIn("Fremdsystem", path.read_text(encoding="utf-8"))
+

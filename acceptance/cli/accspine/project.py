@@ -43,6 +43,14 @@ class Criterion:
     hash: str = ""
     # the story that supersedes the criterion (hub US-0101): it needs no test case then
     superseded_by: str = ""
+    # the kind of acceptance (hub ADR-0056): gate, test or person; "" from an older checker, which
+    # knows no kinds: then every criterion needs a test case, as before
+    kind: str = ""
+
+    @property
+    def needs_test(self) -> bool:
+        """An acceptance test accepts the criterion (US-0019 AC-1)."""
+        return self.kind in ("", "test")
 
     @property
     def key(self) -> str:
@@ -99,7 +107,7 @@ def query_stories(root: Path) -> List[dict]:
 def criteria(root: Path, stories: Optional[List[dict]] = None) -> List[Criterion]:
     """All acceptance criteria of all stories, in story order, as the checker of the hub reads them."""
     return [Criterion(story["id"], c["id"], c["text"], str(c.get("criterion_hash") or ""),
-                      str(c.get("superseded_by") or ""))
+                      str(c.get("superseded_by") or ""), str(c.get("acceptance_kind") or ""))
             for story in (query_stories(root) if stories is None else stories)
             for c in story.get("criteria", []) if c.get("id")]
 
@@ -116,6 +124,9 @@ def test_cases(root: Path) -> List[TestCase]:
     name capabilities it needs ("braucht:<name>"). For other tools, any line that names a
     story and a criterion counts as a test case.
     """
+    from . import integration
+    found = integration.active(root)
+    names = found.patterns("test_name") if found else []   # US-0016: only these lines outside .robot
     out: List[TestCase] = []
     base = root / ACCEPTANCE / "tests"
     for path in sorted(p for p in base.rglob("*") if p.is_file()):
@@ -126,6 +137,8 @@ def test_cases(root: Path) -> List[TestCase]:
         current: Optional[TestCase] = None
         for number, line in enumerate(lines, 1):
             m = REFERENCE.search(line)
+            if m and names and path.suffix != ".robot" and not any(n.search(line) for n in names):
+                m = None
             if m and (not line[:1].isspace() or path.suffix != ".robot"):
                 current = TestCase(line.strip(), path, number, m.group(1), m.group(2))
                 out.append(current)

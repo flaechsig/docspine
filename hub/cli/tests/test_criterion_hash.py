@@ -153,6 +153,8 @@ class HashAtTheVerdict(HashTest):
 
     def test_transfer_writes_the_fingerprint(self):
         self.write_project()
+        # a criterion a person accepts gets a row of its own in the protocol (ADR-0056)
+        self.write({STORY_PATH: replace(story(), "status: verified", "status: verified\naccepted_by_person: [AC-1]")})
         rel = self.filled_protocol("ok")
         self.acc("uat-read", rel, "--write")
         self.assertEqual([(e["criterion"], e["result"], e.get("criterion_hash")) for e in self.stored()],
@@ -218,6 +220,11 @@ class Reported(HashTest):
 
     def test_validated_story_is_error_26(self):
         self.write_project(verdict(text="The order appears."), status="validated")
+        # accepted by a person (ADR-0056): the verdict for another text proves nothing
+        path = self.root / STORY_PATH
+        path.write_text(path.read_text(encoding="utf-8").replace("status: validated", "status: validated\n"
+                                                                 "accepted_by_person: [AC-1]", 1), encoding="utf-8")
+        self.files[STORY_PATH] = path.read_text(encoding="utf-8")
         findings = self.checked()
         self.assertEqual([f.code for f in findings], [26])
         self.assertIn("AC-1", findings[0].message)

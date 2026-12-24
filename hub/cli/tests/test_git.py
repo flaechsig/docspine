@@ -132,7 +132,8 @@ class ValidatedNeedsAcceptance(ProjectTest):
     def test_one_criterion_without_result(self):
         findings = self.findings(self.files(("AC-1", "passed")))
         self.assertEqual([f.code for f in findings], [26])
-        self.assertIn("AC-2", findings[0].message)
+        # AC-2 is accepted by the gate (ADR-0056); what is missing is the person's verdict on the story
+        self.assertIn("no person accepted the story as a whole", findings[0].message)
 
     def test_failed_result_does_not_count(self):
         self.assertEqual(self.codes(self.files(("AC-1", "passed"), ("AC-2", "failed"))), [26])
@@ -147,7 +148,7 @@ class ValidatedNeedsAcceptance(ProjectTest):
         files["req-results.json"] = json.dumps({"results": entries})
         findings = self.findings(files)
         self.assertEqual([f.code for f in findings], [26])
-        self.assertIn("AC-2", findings[0].message)
+        self.assertIn("no person accepted the story as a whole", findings[0].message)
 
     def test_accepted_by_hand(self):
         by_hand = replace(self.STORY, "status: validated",

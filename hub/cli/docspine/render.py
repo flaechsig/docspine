@@ -168,11 +168,35 @@ def requirements_region(project: Project, story: Artifact) -> str:
     return "\n".join(rows) if len(rows) > 2 else f"_{t['none']}_"
 
 
+def epic_requirements_region(project: Project, epic: Artifact) -> str:
+    """The valid requirements of the epic with their status (hub US-0102 AC-3)."""
+    from . import check  # check imports render
+    t = texts(project)
+    reqs = check.epic_requirements(project.artifacts, epic.id)
+    rows = [f"| REQ | Statement | {t['status']} |", "|---|---|---|"]
+    rows += [f"| {_link(epic.path, r)} | {r.get('statement')} | {t.get('req.' + str(r.get('status')), r.get('status'))} |"
+             for r in reqs]
+    return "\n".join(rows) if reqs else f"_{t['none']}_"
+
+
+def _epic_reqs(project: Project, epic: Artifact) -> List[Artifact]:
+    from . import check  # check imports render
+    return check.epic_requirements(project.artifacts, epic.id)
+
+
 def context_region(project: Project, req: Artifact) -> str:
+    from . import check  # check imports render
     t = texts(project)
     epics = project.by_id("epic")
     parts = []
-    for s in _sorted([s for s in project.of_kind("story") if req.id in s.list("requirements")]):
+    own = epics.get(str(req.get("epic"))) if req.get("epic") else None
+    if own is not None:  # the epic whose behaviour it states (hub US-0102 AC-3)
+        parts.append(f"Epic {_link(req.path, own)} — {own.get('title')}")
+    listing = [s for s in project.of_kind("story") if req.id in s.list("requirements")]
+    named = [s for s in check.naming_stories(project, project.of_kind("story"), req.id) if s not in listing]
+    if named:  # stories whose criteria name it, of any epic (US-0102 AC-4)
+        parts.append(f"{t['named_in']}: " + ", ".join(_link(req.path, s) for s in _sorted(named)))
+    for s in _sorted(listing):
         part = f"Story {_link(req.path, s)} — {s.get('title')}"
         epic = epics.get(str(s.get("epic")))
         if epic is not None:
@@ -224,12 +248,16 @@ def has_acceptance(project: Project) -> bool:
 
 def fill_criteria(project: Project, story: Artifact, text: str) -> str:
     """The story text with gate and acceptance written into the table of its criteria (REQ-0147)."""
-    from .check import acceptance_sources, criteria_status  # check imports render
+    from .check import GATE, NO_TEST, acceptance_kinds, acceptance_sources, criteria_status  # check imports render
     labels = dict(texts(project))
     labels["crit.low"] = labels[f"crit.low.{project.criterion_level()}"]  # ADR-0043, REQ-0156
     status = criteria_status(project, story)
     sources = acceptance_sources(project, story)
+    kinds = acceptance_kinds(project, story)
     for ac, state in status.items():
+        if kinds.get(ac) == GATE and state["acceptance"] == NO_TEST:
+            state["acceptance_cell"] = labels["crit.gate"]   # ADR-0056, US-0106 AC-2: no verdict asked
+            continue
         state["acceptance_cell"] = acceptance_cell(project, story, dict(state, **sources.get(ac, {})), labels)
     for (ac, column), cell in held_cells(project, story, text, status).items():
         project.held[(story.id, ac, column)] = True
@@ -584,6 +612,8 @@ def plan(project: Project) -> Dict[Path, str]:
         apply(goals / "README.md", "status", status_region(project, created), f"# {t['goals']}")
     for epic in project.of_kind("epic"):
         apply(epic.path, "stories", stories_region(project, epic), f"## {t['stories']}")
+        apply(epic.path, "requirements", epic_requirements_region(project, epic), "## Requirements",
+              add=bool(_epic_reqs(project, epic)))
     for story in project.of_kind("story"):
         new = _with_head(text_of(story.path), head_region(project, story))
         if new is not None:

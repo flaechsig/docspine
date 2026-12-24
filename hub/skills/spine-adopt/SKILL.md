@@ -218,7 +218,7 @@ Check the current branch. On the main branch, propose `docs/spine-migration`
    Rewrite ADRs only in form (front matter, section headings); an accepted
    decision keeps its content (STANDARD 3.5).
 5. **Write the frame:** `docs/01-goals/vision.md` with the approved core statement,
-   `.spine/PROFILE.md` (front matter `language`, `statement_language: en`, `sources`, `model: "1.0"` (STANDARD 2.3),
+   `.spine/PROFILE.md` (front matter `language`, `statement_language: en` only where the existing requirements are in English and `language` is not, `sources`, `model: "1.0"` (STANDARD 2.3),
    `modules` with the spokes the person approved; below, the heading for deviations), `docs/README.md` translated from
    `.spine/README.en.md` (STANDARD 2.4), `AGENTS.md` as STANDARD 2.2 describes (add a
    section "Documentation (spine)" if the file exists), ending with the empty region

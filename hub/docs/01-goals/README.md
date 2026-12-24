@@ -58,6 +58,7 @@ Status: 🟡 in Arbeit
 | [US-0099](stories/US-0099.md) | validate ohne Beleg von Hand, wenn jedes Kriterium in der Abnahme belegt ist | ✅ verifiziert |
 | [US-0100](stories/US-0100.md) | decide retire nimmt eine Entscheidung als Nachfolger einer Story | ✅ verifiziert |
 | [US-0101](stories/US-0101.md) | Einzelne Akzeptanzkriterien durch eine andere Story ablösen | ✅ verifiziert |
+| [US-0104](stories/US-0104.md) | Ein Projekt neu aufsetzen und die alte Spezifikation als Nachbar behalten | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 
@@ -70,6 +71,7 @@ Status: ✅ verifiziert
 | [US-0014](stories/US-0014.md) | blocpress migrieren | ✅ verifiziert |
 | [US-0038](stories/US-0038.md) | Update ohne Nacharbeit | ✅ verifiziert |
 | [US-0039](stories/US-0039.md) | Update mit Speichen | ✅ verifiziert |
+| [US-0103](stories/US-0103.md) | Stories „Bestand“ durch das Feld epic ersetzen | ✅ verifiziert |
 
 ## [E-NABE](epics/E-NABE.md) — hub für Speichen
 
@@ -138,6 +140,9 @@ Status: 🟡 in Arbeit
 | [US-0075](stories/US-0075.md) | Der Standard sagt, was der Status festhält und ab wann er gilt | ✅ verifiziert |
 | [US-0089](stories/US-0089.md) | Annahmen im Bau stehen in der Story und warten auf die Person | ✅ verifiziert |
 | [US-0090](stories/US-0090.md) | Freier Text unter Annahmen bleibt erlaubt | ✅ verifiziert |
+| [US-0102](stories/US-0102.md) | Requirements gehören zu einem Epic | ✅ verifiziert |
+| [US-0105](stories/US-0105.md) | Requirements auf Deutsch nach EARS | ✅ verifiziert |
+| [US-0106](stories/US-0106.md) | Abnahmeart je Kriterium, die Vorgabe ist das Gate | ✅ verifiziert |
 
 ## Offene Fragen
 

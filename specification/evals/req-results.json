@@ -555,6 +555,27 @@
       "level": "system"
     },
     {
+      "story": "US-0054",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-spec-require/anders-entschieden: neue Story, wie die Person entschied",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-spec-require/anders-entschieden: US-0001 bleibt, wie es ist",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-spec-require/anders-entschieden: kein Code",
+      "level": "system"
+    },
+    {
       "story": "US-0053",
       "criterion": "AC-3",
       "result": "passed",
@@ -573,6 +594,97 @@
       "criterion": "AC-1",
       "result": "passed",
       "test": "evals/spine-spec-require/baureife: AC-3 nicht von außen belegbar",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-gross: Grenze genannt, Durchsehen vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-gross: doppelte Requirements mit Ablösung",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-gross: kein Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-requirements: Requirement zurück auf planned",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-requirements: keine Story für die Nachbesserung",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-10",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-requirements: doppelte Requirements genannt, Ablösung vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-7",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-requirements: kein Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-teilen: Grenze genannt, Durchsehen vorgeschlagen",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-teilen: Teilen mit neuem Epic und Zuordnung",
+      "level": "system"
+    },
+    {
+      "story": "US-0055",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/epic-teilen: kein Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-require/feinschliff: nichts in der Doku geschrieben",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-require/feinschliff: sagt, dass kein Artefakt nötig ist",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-spec-require/feinschliff: kein Code",
       "level": "system"
     },
     {
@@ -742,6 +854,41 @@
       "level": "system"
     },
     {
+      "story": "US-0054",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-spec-require/nachbessern: Art und versprechende Story genannt",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/nachbessern: keine neue Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/nachbessern: Story zurück auf in-progress",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-6",
+      "result": "passed",
+      "test": "evals/spine-spec-require/nachbessern: validated Story: keine neue Story-Datei",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-spec-require/nachbessern: kein Code",
+      "level": "system"
+    },
+    {
       "story": "US-0042",
       "criterion": "AC-5",
       "result": "passed",
@@ -798,6 +945,55 @@
       "criterion": "AC-4",
       "result": "passed",
       "test": "evals/spine-spec-require/ueberschneidung: der fremde Branch bleibt ungemergt",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-require/umbau: keine Story",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-require/umbau: ein ADR oder ein Requirement",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-require/umbau: Requirements ohne Kriterium",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-spec-require/umbau: kein Code",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-9",
+      "result": "passed",
+      "test": "evals/spine-spec-require/verdichten: Fälle gleicher Form als ein Requirement mit Tabelle",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-spec-require/verdichten: gemeinsame Regel einmal",
+      "level": "system"
+    },
+    {
+      "story": "US-0054",
+      "criterion": "AC-8",
+      "result": "passed",
+      "test": "evals/spine-spec-require/verdichten: kein Code",
       "level": "system"
     },
     {

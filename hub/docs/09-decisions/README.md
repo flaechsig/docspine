@@ -58,4 +58,7 @@ Architekturentscheidungen (arc42 Kapitel 9): was entschieden wurde, warum und mi
 | [ADR-0051](ADR-0051.md) | Ein Status gilt mit seinem Commit | angenommen |
 | [ADR-0052](ADR-0052.md) | Ein Branch gehört zu einer Story durch seinen Namen oder das, was er hinzufügt | angenommen |
 | [ADR-0053](ADR-0053.md) | Eine Story nennt die Stories, ohne die sie nicht baubar ist | angenommen |
+| [ADR-0054](ADR-0054.md) | Das Verhalten steht an einer Stelle, die Story ist ein Änderungsauftrag | angenommen |
+| [ADR-0055](ADR-0055.md) | Neu aufsetzen als einzige Ausnahme von unveränderlichen IDs | angenommen |
+| [ADR-0056](ADR-0056.md) | Jedes Kriterium hat eine Abnahmeart, die Vorgabe ist das Gate | angenommen |
 <!-- /generated -->

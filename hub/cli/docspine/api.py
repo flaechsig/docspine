@@ -7,7 +7,7 @@ import json
 import re
 from typing import List, Optional
 
-from . import assumptions, check, criteria, model, render, repo, spokes
+from . import assumptions, check, criteria, decide, model, render, repo, spokes
 from .project import Artifact, Project, artifacts_at
 from .text import NOT_FOREIGN
 
@@ -19,12 +19,19 @@ class ApiError(Exception):
 
 
 def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, stories: Optional[dict] = None,
-              overlaps: Optional[dict] = None, all_stories: Optional[List[Artifact]] = None) -> dict:
+              overlaps: Optional[dict] = None, all_stories: Optional[List[Artifact]] = None,
+              source: Optional[List[Artifact]] = None) -> dict:
     item = {"id": a.id, "kind": a.kind, "path": project.rel(a.path),
             "status": a.get("status"), "front_matter": a.fm}
     if a.kind == "epic" and all_stories is not None:
         # the status render shows for it, derived from its stories (US-0093 AC-1)
         item["status"] = render.epic_status([s for s in all_stories if s.get("epic") == a.id])
+    if a.kind == "epic" and source is not None:
+        # its valid requirements (hub US-0102 AC-7)
+        item["requirements"] = [r.id for r in check.epic_requirements(source, a.id)]
+    if a.kind == "requirement" and source is not None:
+        # the epic it belongs to: its field, else that of its story (hub US-0102 AC-7)
+        item["epic"] = check.requirement_epic(source, a)
     # other branches that change it too, as check names them (US-0069, US-0093 AC-2)
     item["overlaps"] = [{"branch": branch, "worktree": str(worktree) if worktree is not None else None}
                         for branch, worktree in (overlaps or {}).get(project.rel(a.path), [])]
@@ -35,14 +42,18 @@ def _artifact(project: Project, a: Artifact, work: Optional[dict] = None, storie
         item["waiting"] = bool(check.waiting_on(prereqs))
         # criterion_hash: the fingerprint a verdict of the acceptance carries (US-0045)
         # superseded_by: the story that supersedes the criterion, which then needs no proof (US-0101)
+        # acceptance_kind: gate, test or person, what validated needs of it (ADR-0056, US-0106)
         gone = check.superseded_criteria(project)
+        kinds = check.acceptance_kinds(project, a)
         item["criteria"] = [{"id": ac, "text": text, "requirements": _REQ_REF.findall(text),
                              "open": text.startswith("UNKNOWN"), "criterion_hash": criteria.fingerprint(text),
-                             "superseded_by": gone.get((a.id, ac))}
+                             "superseded_by": gone.get((a.id, ac)), "acceptance_kind": kinds.get(ac)}
                             for ac, text in check.acceptance_criteria(project, a)]
         # what a build assumed, open or confirmed by the person (hub US-0089)
         item["assumptions"] = [{"criterion": x.criterion, "text": x.text, "confirmed": not x.open}
                                for x in assumptions.read(a.body)[0]]
+        # it only lists requirements and can be retired into its epic (hub US-0103)
+        item["inventory"] = decide.inventory(project, a)
         if work is not None:
             # where the story is worked on, apart from its status, and why (hub ADR-0050, ADR-0052,
             # US-0077, US-0080, US-0081)
@@ -109,14 +120,14 @@ def query(project: Project, kind: str, at: Optional[str] = None) -> str:
         work = repo.work(project.root, main, check.own_text(project.language)) if main else {}
     stories = {a.id: a for a in artifacts if a.kind == "story" and a.id} if kind == "story" else None
     all_stories = None
+    source = artifacts_at(project, at) if at is not None else project.artifacts
     if kind == "epic":
-        source = artifacts_at(project, at) if at is not None else project.artifacts
         all_stories = [a for a in source if a.kind == "story"]
     found: dict = {}
     if at is None:  # overlaps concern the working tree; a committed state has none
         for path, branch, worktree in check.overlap_entries(project):
             found.setdefault(path, []).append((branch, worktree))
-    items = [_artifact(project, a, work, stories, found, all_stories)
+    items = [_artifact(project, a, work, stories, found, all_stories, source)
              for a in sorted(artifacts, key=lambda a: (a.id or a.path.name))]
     return json.dumps(items, ensure_ascii=False, indent=2, default=str)
 
@@ -139,7 +150,15 @@ def next_id(project: Project, prefix: str) -> str:
     pattern = re.compile(rf"^{re.escape(prefix)}-(\d{{4}})\.md$")
     used = {int(m.group(1)) for a in project.of_kind(kind) if (m := pattern.match(a.path.name))}
     folder = f"docs/{model.folders()[kind]}"
-    for name in repo.files_on_branches(project.root, folder) + repo.files_in_worktrees(project.root, folder):
+    from . import archive  # a file that lies unchanged in the archive does not count (US-0104 AC-2)
+    branches = repo.branch_files(project.root, folder)
+    contents = repo.blobs(project.root, [(b, f"{folder}/{n}") for b, n in branches]) if archive.root(project) else {}
+    names = [n for b, n in branches if not archive.archived(project, f"{folder}/{n}", contents.get((b, f"{folder}/{n}")))]
+    for path, _ in repo.worktrees(project.root):
+        if (path / folder).is_dir():
+            names += [f.name for f in (path / folder).iterdir() if f.is_file()
+                      and not archive.archived(project, f"{folder}/{f.name}", f.read_text(encoding="utf-8"))]
+    for name in names:
         if m := pattern.match(name):
             used.add(int(m.group(1)))
     return f"{prefix}-{max(used, default=0) + 1:04d}"

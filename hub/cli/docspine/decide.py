@@ -58,7 +58,7 @@ def _get(project: Project, ident: str, kind: str) -> Artifact:
 
 
 def _kind(ident: str) -> str:
-    for prefix, kind in (("US-", "story"), ("REQ-", "requirement"), ("ADR-", "adr")):
+    for prefix, kind in (("US-", "story"), ("REQ-", "requirement"), ("ADR-", "adr"), ("E-", "epic")):
         if ident.startswith(prefix):
             return kind
     raise DecideError(f"'{ident}' is no story, requirement or ADR")
@@ -187,6 +187,36 @@ def _successor(project: Project, ident: str, by: Optional[str], kinds: Tuple[str
     _get(project, by, kind)
 
 
+def inventory(project: Project, story: Artifact) -> bool:
+    """A story that only lists requirements: finished, no criterion of its own, requirements listed
+    (hub US-0103). Its behaviour lives in the requirements; it can be retired into its epic."""
+    return (str(story.get("status")) in check.DONE and bool(story.list("requirements"))
+            and not check.acceptance_criteria(project, story))
+
+
+def _into_epic(project: Project, story: Artifact, epic: str, change: Change) -> str:
+    """retire US-NNNN --by E-NAME: every requirement the story lists names the epic in `epic`, and
+    the story is retired, superseded by its epic (hub US-0103 AC-1)."""
+    ident = story.id
+    _get(project, epic, "epic")
+    if str(story.get("epic")) != epic:
+        raise DecideError(f"{ident} belongs to {story.get('epic')}: it can be retired only into its own epic")
+    if not inventory(project, story):
+        raise DecideError(f"{ident} has criteria of its own or is not finished: only a finished story that "
+                          f"only lists requirements is retired into its epic")
+    reqs = project.by_id("requirement")
+    for ref in story.list("requirements"):
+        req = reqs.get(ref)
+        if req is None:
+            raise DecideError(f"{ident} lists {ref}, which is no requirement of this project")
+        if req.get("epic") and str(req.get("epic")) != epic:
+            raise DecideError(f"{ref} names epic {req.get('epic')}, not {epic}")
+        if not req.get("epic"):
+            change.set(req, epic=epic)
+    change.set(story, status="retired", superseded_by=epic)
+    return f"spec: {ident} retired into {epic}, its requirements name the epic"
+
+
 def _retire(project: Project, ident: str, by: Optional[str], change: Change) -> str:
     kind = _kind(ident)
     if kind == "adr":
@@ -195,6 +225,10 @@ def _retire(project: Project, ident: str, by: Optional[str], change: Change) -> 
     status = str(item.get("status"))
     if status in check.GONE or status == "rejected":
         raise DecideError(f"{ident} is already {status}")
+    if kind == "epic":
+        raise DecideError(f"retire takes a story or requirement, not the epic {ident}")
+    if kind == "story" and by and by.startswith("E-"):
+        return _into_epic(project, item, by, change)
     if kind == "story":
         _successor(project, ident, by, ("story", "adr"))   # a story or a decision (US-0100)
         if status in check.DONE:
@@ -252,9 +286,9 @@ def _validate_by_acceptance(project: Project, ident: str, story: Artifact, chang
         raise DecideError(f"{ident} has no criterion that needs a proof; validate it by hand with --evidence "
                           f"and --verification")
     if missing:
-        why = f" ({', '.join(changed)}: text changed since the verdict)" if changed else ""
-        raise DecideError(f"{ident}: {', '.join(missing)} not proven in acceptance{why}; validate without "
-                          f"--evidence and --verification needs every criterion proven in acceptance")
+        raise DecideError(f"{ident}: {check.missing_text(missing, changed, 'not proven in acceptance')}; validate "
+                          f"without --evidence and --verification needs every criterion accepted by its kind and "
+                          f"a person's verdict on the story (ADR-0056)")
     change.set(story, status="validated")
     return f"accept: {ident} validated, every criterion proven in acceptance"
 

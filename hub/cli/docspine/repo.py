@@ -147,6 +147,17 @@ def names_on(root: Path, ref: str, folder: str) -> List[str]:
     return [line.strip() for line in out.splitlines() if line.strip()]
 
 
+def branch_files(root: Path, folder: str) -> List[Tuple[str, str]]:
+    """(branch, name) of the files in `folder` (relative to `root`) on every local branch."""
+    branches = (_git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split()
+    prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
+    out: List[Tuple[str, str]] = []
+    for branch in branches:
+        listing = _git(root, "ls-tree", "--name-only", f"{branch}:{prefix}{folder}") or ""
+        out += [(branch, line.strip()) for line in listing.splitlines() if line.strip()]
+    return out
+
+
 def files_on_branches(root: Path, folder: str) -> List[str]:
     """The names of the files in `folder` (relative to `root`) on every local branch."""
     branches = (_git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split()

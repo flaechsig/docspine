@@ -47,7 +47,7 @@ class Finding:
 
     @property
     def is_error(self) -> bool:
-        return self.kind != "unclear"
+        return self.kind not in ("unclear", "note")
 
     def __str__(self) -> str:
         return f"{self.where}: {self.message}"
@@ -65,8 +65,9 @@ def run(root: Path) -> List[Finding]:
             continue   # needs no test case; one that still names it is no error (hub US-0101)
         if c.unclear:
             out.append(Finding("unclear", c.key, "acceptance criterion is an open question; it cannot be tested yet"))
-        elif c.key not in tested:
-            out.append(Finding("missing", c.key, "acceptance criterion has no test case"))
+        elif c.key not in tested and c.needs_test:   # gate and person need none (US-0019 AC-1)
+            out.append(Finding("missing", c.key, "acceptance criterion of kind test has no test case"
+                               if c.kind else "acceptance criterion has no test case"))
     for t in tests:
         if t.key in known:
             continue
@@ -74,10 +75,56 @@ def run(root: Path) -> List[Finding]:
         out.append(Finding("unknown", _where(root, t.path, t.line),
                            f"test case names {t.key}, but the {what} does not exist"))
     out += layer_violations(root)
+    out += report_folder(root)
     return out
 
 
+def report_folder(root: Path) -> List[Finding]:
+    """US-0018 AC-2: the folder of the acceptance reports must not lie where the gate reads."""
+    from . import integration
+    found = integration.active(root)
+    if found is None or not found.reports:
+        return []
+    reports = found.reports
+    gate = _gate_locations(root)
+    if gate is None:
+        if reports.split("/")[0] in _SKIPPED_BY_GATE:
+            return []
+        return [Finding("reports", reports, f"acceptance reports go to {reports}, and without test_reports in the "
+                                            f"profile the gate reads every JUnit XML of the repository; name the "
+                                            f"gate's report folders in test_reports")]
+    out = []
+    for location in gate:
+        loc = location.strip("/")
+        if reports == loc or reports.startswith(loc + "/") or loc.startswith(reports + "/"):
+            out.append(Finding("reports", reports, f"acceptance reports go to {reports}, where the gate reads its "
+                                                   f"reports ({loc}); give the integration another folder"))
+    return out
+
+
+# folders the gate does not search without test_reports (hub project.DISCOVERY_SKIP)
+_SKIPPED_BY_GATE = {".git", "node_modules", ".venv", "venv", "__pycache__", "docs", ".spine", ".docspine",
+                    ".agents", ".claude"}
+
+
+def _gate_locations(root: Path) -> Optional[List[str]]:
+    """test_reports of the profile, or None if it is not set."""
+    try:
+        text = (root / ".spine" / "PROFILE.md").read_text(encoding="utf-8")
+    except OSError:
+        return None
+    from . import integration
+    value = integration.front_matter(text).get("test_reports")
+    if value is None:
+        return None
+    return [str(v) for v in (value if isinstance(value, list) else [value])]
+
+
 def layer_violations(root: Path) -> List[Finding]:
+    from . import integration
+    found = integration.active(root)
+    own = found.patterns("technique") if found else []   # US-0016: technique in other tools
+    unchecked = False
     out = []
     for folder, what in (("tests", "test case"), ("keywords", "keyword")):
         base = root / project.ACCEPTANCE / folder
@@ -86,14 +133,27 @@ def layer_violations(root: Path) -> List[Finding]:
                 lines = path.read_text(encoding="utf-8").splitlines()
             except (OSError, UnicodeDecodeError):
                 continue
+            robot = path.suffix in (".robot", ".resource")
+            if not robot and not own:
+                unchecked = True
+                continue
             for number, line in enumerate(lines, 1):
                 stripped = line.strip()
                 if stripped.startswith("#") or stripped.lower().startswith(("[documentation]", "documentation")):
+                    continue
+                if not robot:
+                    hit = next((p for p in own if p.search(line)), None)
+                    if hit is not None:
+                        out.append(Finding("layer", _where(root, path, number),
+                                           f"{what} contains technique ({hit.pattern}); it belongs into the adapter"))
                     continue
                 reason = _technique(line) if folder == "tests" else _technique(line) or _interface(line)
                 if reason:
                     out.append(Finding("layer", _where(root, path, number),
                                        f"{what} contains {reason}; it belongs into the adapter"))
+    if unchecked:   # US-0016 AC-3: said once
+        out.append(Finding("note", "acceptance", "layers are checked only in .robot files here: the integration "
+                                                 "names no patterns for technique (technique)"))
     return out
 
 

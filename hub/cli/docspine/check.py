@@ -29,7 +29,8 @@ def run(project: Project, with_tests: bool = True) -> List[Finding]:
                   status_transitions, validated_acceptance, spoke_models, superseded_references,
                   open_question_done, closed_risk_without_story, spoke_scope, reserved_statuses,
                   model_version, criteria_proven, manual_execution, neighbour_text, corrected_decisions,
-                  dependency_cycles, cells_ahead, assumptions, superseded_criteria_refs):
+                  dependency_cycles, cells_ahead, assumptions, superseded_criteria_refs, acceptance_kind_refs,
+                  requirement_homes, criteria_requirements):
         if not with_tests and check.__name__ in TEST_CHECKS:
             continue
         findings.extend(check(project))
@@ -37,6 +38,8 @@ def run(project: Project, with_tests: bool = True) -> List[Finding]:
     project.warnings.extend(assumption_hints(project))
     project.warnings.extend(superseded_story_hints(project))
     project.warnings.extend(overlaps(project))
+    project.warnings.extend(home_hints(project))
+    project.warnings.extend(statement_hints(project))
     return sorted(findings, key=lambda f: (f.path, f.code, f.message))
 
 
@@ -89,8 +92,9 @@ def _profile_levels(project: Project, profile_rel: str) -> List[Finding]:
                 elif not isinstance(patterns, list):
                     out.append(Finding(1, profile_rel, f"field 'test_levels' must give a list of patterns "
                                                        f"for '{level}'"))
-    if str(project.profile.get("build_assumptions")).lower() not in ("none", "true", "false"):
-        out.append(Finding(1, profile_rel, "field 'build_assumptions' must be true or false"))
+    for key in ("build_assumptions", "criteria_need_requirements"):
+        if str(project.profile.get(key)).lower() not in ("none", "true", "false"):
+            out.append(Finding(1, profile_rel, f"field '{key}' must be true or false"))
     level = project.profile.get("criterion_level")
     if level is not None and level not in GATE_LEVELS:
         out.append(Finding(1, profile_rel, f"field 'criterion_level' has value '{level}', permitted: {permitted}"))
@@ -208,11 +212,12 @@ def references(project: Project) -> List[Finding]:
             need(a, "addresses", risks, "risk")
             need(a, "depends_on", stories, "story", "story")  # ADR-0053
         elif a.kind == "scenario":
-            need(a, "stories", stories, "story")
+            need(a, "stories", stories, "story", "story")
         elif a.kind == "requirement":
             need(a, "decisions", adrs, "decision", "adr")
+            need(a, "epic", epics, "epic", "epic")  # hub US-0102
         elif a.kind == "experiment":
-            need(a, "story", stories, "story")
+            need(a, "story", stories, "story", "story")
         if a.kind in ("requirement", "adr"):
             need(a, "experiments", experiments, "experiment")  # ADR-0048
         need(a, "supersedes", every, "artifact")
@@ -475,6 +480,47 @@ def acceptance_criteria(project: Project, story: Artifact) -> List[tuple]:
     return out
 
 
+GATE, TEST, PERSON = "gate", "test", "person"   # the kinds of acceptance (ADR-0056)
+_KIND_FIELDS = (("accepted_by_test", TEST), ("accepted_by_person", PERSON))
+
+
+def acceptance_kinds(project: Project, story: Artifact) -> dict:
+    """AC-n -> gate, test or person: the kind of acceptance of every criterion (ADR-0056, US-0106).
+    A criterion in accepted_by_person is person, in accepted_by_test test, else gate."""
+    out = {ac: GATE for ac, _ in acceptance_criteria(project, story) if ac}
+    for name, kind in _KIND_FIELDS:
+        for entry in story.list(name):
+            ac = str(entry).strip()
+            if ac in out and out[ac] != PERSON:
+                out[ac] = kind
+    return out
+
+
+def acceptance_kind_refs(project: Project) -> List[Finding]:
+    """acceptance-kind-unknown (46): an entry of accepted_by_test or accepted_by_person that names
+    no criterion of the story, or a criterion in both (US-0106 AC-1)."""
+    out = []
+    for story in project.of_kind("story"):
+        acs = {ac for ac, _ in acceptance_criteria(project, story) if ac}
+        named = {}
+        for name, _ in _KIND_FIELDS:
+            for entry in story.list(name):
+                ac = str(entry).strip()
+                if ac not in acs:
+                    out.append(_f(project, 46, story, f"{name} names {ac}, which is no criterion of {story.id}"))
+                elif ac in named:
+                    out.append(_f(project, 46, story, f"{ac} stands in {named[ac]} and in {name}; give it one kind"))
+                named.setdefault(ac, name)
+    return out
+
+
+def story_verdict(project: Project, story: Artifact) -> bool:
+    """A person accepted the story as a whole: a passing result for the story without criterion,
+    given by hand at level acceptance (ADR-0056, US-0106 AC-3)."""
+    return any(r.story == story.id and not r.criterion and not r.in_gate and r.execution == MANUAL
+               and r.result == "passed" for r in project.acceptance)
+
+
 def acceptance(project: Project) -> List[Finding]:
     """Error 20: ID missing or twice; 3: unknown REQ. A criterion without requirement is no error
     (REQ-0136): it is proven by a test of its own."""
@@ -591,10 +637,13 @@ def status_transitions(project: Project) -> List[Finding]:
     """status-transition: since the main branch, commit by commit against its parents and then in
     the working tree against HEAD, a story or requirement changed its status in a way the model
     does not permit. A merge that keeps the status of one of its parents changes nothing (US-0085)."""
+    from . import archive  # a file whose earlier content lies in the archive is new (US-0104 AC-2)
     out = []
     for a, steps in _history(project, ("story", "requirement")).values():
         permitted = model.transitions(a.kind)
+        rel = project.rel(a.path)
         for text, where, parents in steps:
+            parents = [p for p in parents if not archive.archived(project, rel, p)]
             status = str(a.get("status")) if where == "in the working tree" else _status(text)
             before = [s for s, _ in _parent_statuses(parents)]
             if status is None or not before or status in before:
@@ -696,10 +745,9 @@ def validated_acceptance(project: Project) -> List[Finding]:
             continue
         missing, changed = acceptance_missing(project, story)
         if missing:
-            why = f" ({', '.join(changed)}: text changed since the verdict)" if changed else ""
-            out.append(_f(project, 26, story, f"story is validated, but {', '.join(missing)} has no passing "
-                                              f"acceptance result{why}, and the story has no proof by hand "
-                                              f"(evidence and verification)"))
+            out.append(_f(project, 26, story, f"story is validated, but "
+                                              f"{missing_text(missing, changed, 'has no passing acceptance result')}"
+                                              f", and the story has no proof by hand (evidence and verification)"))
     return out
 
 
@@ -788,13 +836,50 @@ def superseded_story_hints(project: Project) -> List[str]:
     return sorted(hints)
 
 
+STORY_VERDICT = "the verdict on the story as a whole"
+
+
 def acceptance_missing(project: Project, story: Artifact) -> Tuple[List[str], List[str]]:
-    """(criteria not proven in acceptance, those of them whose text changed since the verdict);
-    superseded criteria need no proof (US-0099, US-0101)."""
+    """(what is missing for validated, the criteria of it whose text changed since the verdict);
+    superseded criteria need no proof (US-0099, US-0101).
+
+    Each criterion is accepted by its kind (ADR-0056, US-0106 AC-3): gate proven in the gate, test
+    by a passing automated result at level acceptance, person by a verdict by hand; and the story by
+    one verdict of a person on the whole. A story whose every criterion has a passing result in
+    acceptance is accepted as before, those results stand for the verdict on the story (AC-5)."""
     status = criteria_status(project, story)
-    missing = [ac for ac, _ in acceptance_criteria(project, story)
-               if ac and status[ac]["acceptance"] != PROVEN and not status[ac].get("superseded_by")]
-    return missing, [ac for ac in missing if status[ac]["acceptance"] == CHANGED]
+    sources = acceptance_sources(project, story)
+    kinds = acceptance_kinds(project, story)
+    needed = [ac for ac, _ in acceptance_criteria(project, story) if ac and not status[ac].get("superseded_by")]
+    if needed and all(status[ac]["acceptance"] == PROVEN for ac in needed):
+        return [], []   # accepted criterion by criterion, as before ADR-0056 (AC-5)
+    missing = []
+    for ac in needed:
+        kind, state = kinds.get(ac, GATE), status[ac]
+        executions = sources.get(ac, {}).get("executions", [])
+        if kind == GATE:
+            ok = state["gate"] == PROVEN or state["acceptance"] == PROVEN
+        elif kind == TEST:
+            ok = state["acceptance"] == PROVEN and AUTOMATED in executions
+        else:
+            ok = state["acceptance"] == PROVEN and MANUAL in executions
+        if not ok:
+            missing.append(ac)
+    changed = [ac for ac in missing if status[ac]["acceptance"] == CHANGED]
+    if needed and not story_verdict(project, story):
+        missing.append(STORY_VERDICT)
+    return missing, changed
+
+
+def missing_text(missing: List[str], changed: List[str], what: str) -> str:
+    """The words for what acceptance_missing found: the criteria, then the verdict on the story."""
+    acs = [m for m in missing if m != STORY_VERDICT]
+    why = f" ({', '.join(changed)}: text changed since the verdict)" if changed else ""
+    parts = [f"{', '.join(acs)} {what}{why}"] if acs else []
+    if STORY_VERDICT in missing:
+        parts.append("no person accepted the story as a whole (a passing result by hand at level acceptance "
+                     "without criterion)")
+    return "; ".join(parts)
 
 
 def proven_in_acceptance(project: Project, story: Artifact) -> bool:
@@ -1142,6 +1227,8 @@ def spoke_scope(project: Project) -> List[Finding]:
                     out.append(Finding(30, path, f"{where} sets {name} to {new}, a status {spoke} may not set"))
                 out += _text_changes(project, kind, path, name, where, spoke, writes,
                                      content.get((f"{sha}^", path)), content.get((sha, path)))
+                if kind == "story" and spoke == "implementation":
+                    out += _kinds_lowered(path, name, where, before, after)
     return out
 
 
@@ -1189,6 +1276,31 @@ def _text_changes(project: Project, kind: str, path: str, name: str, where: str,
     elif _adr_text(_body(before)) != _adr_text(_body(after)):
         return [Finding(30, path, f"{where} changes the text of {name}; {spoke} may not change the text of an ADR")]
     return []
+
+
+_KIND_RANK = {GATE: 0, TEST: 1, PERSON: 2}
+
+
+def _kinds_of(fm: dict) -> dict:
+    out = {}
+    for name, kind in _KIND_FIELDS:
+        value = fm.get(name) or []
+        for ac in (value if isinstance(value, list) else [value]):
+            if _KIND_RANK[kind] > _KIND_RANK.get(out.get(str(ac).strip()), -1):
+                out[str(ac).strip()] = kind
+    return out
+
+
+def _kinds_lowered(path: str, name: str, where: str, before: dict, after: dict) -> List[Finding]:
+    """spoke-out-of-scope: the build lowers the kind of acceptance of a criterion; it may only raise
+    it (ADR-0056, US-0106 AC-4): gate < test < person."""
+    old, new = _kinds_of(before), _kinds_of(after)
+    lowered = [f"{ac} from {kind} to {new.get(ac, GATE)}" for ac, kind in old.items()
+               if _KIND_RANK[new.get(ac, GATE)] < _KIND_RANK[kind]]
+    if not lowered:
+        return []
+    return [Finding(30, path, f"{where} lowers the kind of acceptance of {name}: {', '.join(lowered)}; a build may "
+                              f"only raise it, lowering it is the person's decision (ADR-0056)")]
 
 
 def reserved_statuses(project: Project) -> List[Finding]:
@@ -1333,3 +1445,102 @@ def dependency_cycles(project: Project) -> List[Finding]:
         if sid not in state:
             visit(sid)
     return out
+
+
+# --- requirements per epic (hub ADR-0054, US-0102) ------------------------------------------------
+
+REQ_GONE = ("superseded", "rejected")
+
+
+def owning_stories(artifacts: List[Artifact], req_id: str) -> List[Artifact]:
+    """The stories that list the requirement in `requirements`: the stories it belongs to."""
+    return [s for s in artifacts if s.kind == "story" and req_id in s.list("requirements")]
+
+
+def naming_stories(project: Project, artifacts: List[Artifact], req_id: str) -> List[Artifact]:
+    """The stories that list the requirement or name it in one of their criteria (US-0102 AC-4)."""
+    out = []
+    for s in artifacts:
+        if s.kind != "story":
+            continue
+        if req_id in s.list("requirements") or any(
+                req_id in _REQ_REF.findall(text) for _, text in acceptance_criteria(project, s)):
+            out.append(s)
+    return out
+
+
+def requirement_epic(artifacts: List[Artifact], req: Artifact) -> Optional[str]:
+    """The epic of a requirement: its field `epic`, else the epic of the first story it belongs to."""
+    if req.get("epic"):
+        return str(req.get("epic"))
+    owners = sorted(owning_stories(artifacts, req.id), key=lambda s: s.id or "")
+    return str(owners[0].get("epic")) if owners and owners[0].get("epic") else None
+
+
+def epic_requirements(artifacts: List[Artifact], epic_id: str) -> List[Artifact]:
+    """The valid requirements of an epic, neither superseded nor rejected (US-0102 AC-3)."""
+    return sorted((r for r in artifacts if r.kind == "requirement" and r.get("status") not in REQ_GONE
+                   and (r.get("epic") == epic_id or (not r.get("epic") and any(
+                       s.get("epic") == epic_id for s in owning_stories(artifacts, r.id))))),
+                  key=lambda r: r.id or "")
+
+
+def requirement_homes(project: Project) -> List[Finding]:
+    """requirement-epic-mismatch (44): a requirement names an epic, but a story of another epic
+    lists it in `requirements` (hub US-0102 AC-2)."""
+    out = []
+    for req in project.of_kind("requirement"):
+        epic = req.get("epic")
+        if not epic or req.get("status") in REQ_GONE:
+            continue
+        for s in owning_stories(project.artifacts, req.id):
+            if s.get("epic") and str(s.get("epic")) != str(epic):
+                out.append(_f(project, 44, req, f"requirement names epic {epic}, but {s.id} of epic "
+                                                f"{s.get('epic')} lists it in 'requirements'"))
+    return out
+
+
+def home_hints(project: Project) -> List[str]:
+    """Hints, not errors, with the fixed key requirement-without-home (hub US-0102 AC-1): a valid
+    requirement names no epic, and no story names it. A hint, because a requirement on its own,
+    such as a quality, is allowed (STANDARD 3.4)."""
+    return sorted(f"requirement-without-home: {project.rel(r.path)}: {r.id} names no epic, and no story "
+                  f"names it; give it the field 'epic' or name it in a story"
+                  for r in project.of_kind("requirement")
+                  if r.get("status") not in REQ_GONE and not r.get("epic")
+                  and not naming_stories(project, project.artifacts, r.id))
+
+
+def criteria_need_requirements(project: Project) -> bool:
+    """The profile switches the duty on (hub US-0102 AC-6); front matter values are text."""
+    return str(project.profile.get("criteria_need_requirements")).lower() == "true"
+
+
+def criteria_requirements(project: Project) -> List[Finding]:
+    """criterion-without-requirement (45): with `criteria_need_requirements: true`, a criterion of a
+    story on planned or in-progress names no requirement; superseded criteria are exempt."""
+    if not criteria_need_requirements(project):
+        return []
+    gone = superseded_criteria(project)
+    out = []
+    for story in project.of_kind("story"):
+        if story.get("status") not in ("planned", "in-progress"):
+            continue
+        for ac, text in acceptance_criteria(project, story):
+            if ac and (story.id, ac) not in gone and not _REQ_REF.findall(text):
+                out.append(_f(project, 45, story, f"{ac} names no requirement in Refined by, but the "
+                                                  f"profile sets 'criteria_need_requirements: true'"))
+    return out
+
+
+def statement_hints(project: Project) -> List[str]:
+    """Hints, not errors, with the fixed key statement-pattern (hub US-0105 AC-2): the statement of
+    a valid requirement follows no EARS pattern of the statement language. Languages without
+    patterns are not checked."""
+    from . import ears
+    lang = ears.language(project.profile)
+    return sorted(f"statement-pattern: {project.rel(r.path)}: {r.id} follows no EARS pattern in '{lang}' "
+                  f"(STANDARD 3.4)"
+                  for r in project.of_kind("requirement")
+                  if r.get("status") not in REQ_GONE and r.get("statement")
+                  and ears.follows(str(r.get("statement")), lang) is False)

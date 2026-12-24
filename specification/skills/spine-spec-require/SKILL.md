@@ -86,6 +86,45 @@ it after approval. Never write to the main branch.
 - `sources` and `statement_language` from `.spine/PROFILE.md`
 - with a story ID: that story and its requirements
 
+## Step 0.5 — Kind of work (before a new story)
+
+Before you propose a new story, sort the need into exactly one kind (specification ADR-0040)
+and tell the person, together with the stories that already promise the behaviour: ID, title
+and the criterion, found with `python3 .spine/spine.pyz query story`. If none does, say so.
+
+| Kind | Recognised by | What you propose |
+|---|---|---|
+| **Rework** | an existing story promises the behaviour; it does not work, or not fully | no new story: that story goes back to `in-progress`; a criterion whose content changes gets a new ID in the same story |
+| **Rebuild or removal** | nothing the user sees changes, or behaviour goes away | no story: an ADR where something is decided, and requirements without criterion where the gate needs a proof; behaviour that goes away retires its story (`decide retire --by ADR-…`) |
+| **Polish** | no criterion changes (scrolling, an icon, a wording) | no artefact: say so, write nothing, and name a `fix/…` branch for the build |
+| **New behaviour** | the user can then do something no story promises | a new story; behaviour of another story it removes goes into `supersedes_criteria` |
+
+A finding of acceptance is rework of the story it was found at, unless it asks for new
+behaviour. In doubt between rework and new behaviour, propose rework.
+
+**Requirements per epic.** Where requirements name an `epic` (hub ADR-0054), the table applies
+to the requirement: rework sets the requirement back from `implemented` to `planned`, without a
+story; new or changed behaviour is a story whose criterion names a new requirement that
+supersedes the old one (`supersedes`). It does not reach into other stories.
+
+**Keep it small** while you are there:
+
+- A rule that holds for several requirements is proposed once, as an ADR or a requirement, and
+  the others refer to it; a rule across epics is an ADR.
+- Several new requirements of the same form that differ only in one case (per state, kind,
+  error) become one requirement with a table.
+- If requirements of the epic the need touches duplicate or contradict each other, name them and
+  propose to supersede them by one in the same change.
+- **Epic size.** Count the valid requirements of that epic (not `rejected` or `superseded`;
+  `python3 .spine/spine.pyz query epic` lists them). If they are more than `epic_soft_limit` in
+  the profile (25 without the entry), say so and propose to review the epic before you write on.
+  The person may decline. Reviewing means: name the requirements that duplicate, contradict or
+  would go together as a table, each with the new requirement that supersedes which old ones; if
+  you propose to split the epic, name the new epics and which requirements go into which. Write
+  nothing of it before approval.
+
+The person decides the kind. If they decide otherwise than you proposed, follow their decision.
+
 ## Step 1 — Dialogue
 
 Propose instead of interrogating: draft each point from what you know and let the person
@@ -96,9 +135,12 @@ confirm or correct it. At most two rounds. Clarify:
    it is a story with acceptance criteria under an existing epic, and requirements only
    where a criterion needs a rule, a number or a limit. A story whose criteria need no
    refinement has `requirements: []`.
-2. **Actor and trigger** → the EARS pattern (STANDARD 3.4): always valid, on an event
-   (WHEN), in a state (WHILE), unwanted case (IF … THEN), optional feature (WHERE). One
-   requirement states exactly one rule; split anything larger.
+2. **Actor and trigger** → the EARS pattern (STANDARD 3.4), in the statement language
+   (`statement_language`, else `language` of the profile): always valid, on an event (WHEN,
+   in German `Sobald`), in a state (WHILE, `Solange`), unwanted case (IF … THEN, `Falls …
+   dann`), optional feature (WHERE, `Sofern`). Use the forms of the table in STANDARD 3.4 for
+   that language, never a translation of your own. One requirement states exactly one rule;
+   split anything larger.
 3. **Obligation:** MUST, SHOULD or WILL.
 4. **Source:** an external norm listed in the profile's `sources`, or empty for an own
    requirement. A new norm must first be added to the profile; ask before doing so.
@@ -159,7 +201,7 @@ front matter and body. Wait for approval. On "change X", adjust and show again.
 ## Step 3 — Write (after approval)
 
 - **Requirement** `docs/01-goals/requirements/REQ-NNNN.md` (STANDARD 3.4): `statement` in
-  `statement_language`, `obligation`, `status: proposed` (always; the release for
+  the statement language (`statement_language`, else `language`), `obligation`, `status: proposed` (always; the release for
   building is a separate decision); `source`; `rationale` in the project
   language; `verification` where needed; no `evidence` yet. Body as STANDARD 3.4
   describes.

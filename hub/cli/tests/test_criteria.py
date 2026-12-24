@@ -244,7 +244,7 @@ class ProofInTheTable(ProjectTest):
     def test_acceptance_column_with_the_spoke_installed(self):
         text = self.rendered({STORY_PATH: table_story("in-progress", "| AC-1 | Shows up. | — |"),
                               ".spine/acceptance/MANIFEST": "", "req-results.json": results(ac("AC-1"), req_passed=False)})
-        self.assertIn("| AC-1 | Shows up. | — | ✅ proven | — no test |", text)
+        self.assertIn("| AC-1 | Shows up. | — | ✅ proven | — gate suffices |", text)
 
     def test_other_text_unchanged(self):
         files = {STORY_PATH: table_story("in-progress", "| AC-1 | Shows up. | — |") + "\n## Notes\n\nkept\n",

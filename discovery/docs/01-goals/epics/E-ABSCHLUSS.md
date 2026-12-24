@@ -17,3 +17,11 @@ discovery beenden: Was nicht beschrieben ist, geht als offene Frage in die Doku,
 - [US-0029](../stories/US-0029.md) — Karte entfernen
 - [US-0038](../stories/US-0038.md) — Altlasten aus dem Text der Stories übernehmen
 <!-- /generated -->
+
+## Requirements
+
+<!-- generated:requirements -->
+| REQ | Statement | Status |
+|---|---|---|
+| [REQ-0015](../requirements/REQ-0015.md) | WHEN the person has confirmed the closing, spine-discover shall write code without epic that lies in no building block into the building block docs/05-building-blocks/ohne-epic.md, whose path lists exactly these paths. | umgesetzt |
+<!-- /generated -->

@@ -239,10 +239,13 @@
 
 - name: validated-without-acceptance
   number: 26
-  short: story `validated`, but an acceptance criterion has neither a passing acceptance test nor a proof by hand
+  short: story `validated`, but a criterion is not accepted by its kind or no person accepted the story, and there is no proof by hand
   long: |
-    Meaning: a story is `validated`, but one of its acceptance criteria has no passing
-    acceptance result, and the story has no proof by hand (`evidence` and `verification`).
+    Meaning: a story is `validated`, but a criterion is not accepted by its kind (gate: proven in
+    the gate; test: a passing automated acceptance result; person: a passing result by hand), or
+    no person accepted the story as a whole (a result by hand without criterion), and the story
+    has no proof by hand (`evidence` and `verification`) (ADR-0056). A story whose every criterion
+    has a passing acceptance result is accepted as before.
     Reason: `validated` means accepted; without acceptance it would only be another word for
     `verified` (ADR-0034).
     Typical cause: the status set before the acceptance tests ran; an acceptance test that
@@ -539,3 +542,39 @@
     instead of giving it a new ID.
     Remedy: name an existing criterion of another story; a criterion of the story itself whose
     content changes gets a new ID instead (STANDARD 3.3).
+
+- name: requirement-epic-mismatch
+  number: 44
+  short: a requirement names an epic, but a story of another epic lists it in `requirements`
+  long: |
+    Meaning: a requirement names in `epic` one epic, but a story that lists it in `requirements`
+    belongs to another (hub US-0102). Naming it in a criterion of any epic is fine.
+    Reason: the requirement would show under two epics; where the behaviour lives must be one place.
+    Typical cause: the requirement moved to another epic, the story kept it in its list.
+    Remedy: correct `epic`, or take the requirement out of the story's list and name it in the
+    criterion instead.
+
+- name: criterion-without-requirement
+  number: 45
+  short: "the profile sets `criteria_need_requirements: true`, but a criterion of a released story names no requirement"
+  long: |
+    Meaning: with `criteria_need_requirements: true` in the profile, every acceptance criterion of
+    a story on `planned` or `in-progress` names at least one requirement in Refined by (hub ADR-0054,
+    US-0102). Criteria of finished stories and superseded criteria are exempt.
+    Reason: the criterion holds for the acceptance of its story; what the system does lasting is
+    stated by the requirement, and the gate keeps proving it after the story is finished.
+    Typical cause: a criterion whose requirement was not written yet.
+    Remedy: write the requirement (or name an existing one) and put it in Refined by.
+
+- name: acceptance-kind-unknown
+  number: 46
+  short: "`accepted_by_test` or `accepted_by_person` names no criterion of the story, or a criterion in both"
+  long: |
+    Meaning: a story names in `accepted_by_test` or `accepted_by_person` the criteria that are
+    accepted by an acceptance test or by a person (hub ADR-0056, US-0106); every other criterion
+    is accepted by the gate. An entry names no criterion of the story, or one criterion stands in both.
+    Reason: the kind of acceptance decides what `validated` needs; an entry that hits nothing, or
+    two kinds for one criterion, leaves that open.
+    Typical cause: a criterion was renamed or removed, or raised from test to person without
+    taking it out of `accepted_by_test`.
+    Remedy: name existing criteria `AC-n`, each in at most one of the two fields.
