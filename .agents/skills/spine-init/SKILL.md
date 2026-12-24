@@ -126,7 +126,7 @@ Write in the project language; folder and file names and front-matter keys stay 
 
 | File | Content |
 |---|---|
-| `.spine/PROFILE.md` | front matter `language`, `statement_language: en`, `sources: []`, `model: "1.0"` (the model version, STANDARD 2.3), `modules` with the spokes the person approved (item 11); below, the heading for deviations with an empty list |
+| `.spine/PROFILE.md` | front matter `language` (requirement statements follow it, STANDARD 2.4; no `statement_language`), `sources: []`, `model: "1.0"` (the model version, STANDARD 2.3), `modules` with the spokes the person approved (item 11); below, the heading for deviations with an empty list |
 | `docs/01-goals/vision.md` | core statement, problem, target group and stakeholders, success, non-goals, quality goals, and a section "Themes" that links to `README.md` (STANDARD 3.1) |
 | `docs/01-goals/epics/E-<NAME>.md` | one per theme: front matter `id`, `title`; heading; what the theme covers and why |
 | `docs/01-goals/stories/US-NNNN.md` | one per story: front matter `id`, `title`, `epic`, `requirements: []`, `status: open`; the body as STANDARD 3.3 describes |

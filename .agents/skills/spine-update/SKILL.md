@@ -96,6 +96,11 @@ it after approval. Never write to the main branch.
    out what the update resolves by itself (the old layout, the migration, generated regions,
    the README). Every other finding is a rule the project did not know yet: it goes into the
    proposal, with a way to resolve it.
+11. **Stories that only list requirements** (since 0.65): run `python3 .spine/spine.pyz query
+   story` and take the stories with `inventory: true`, finished stories that list requirements
+   and have no criterion of their own, such as a story „Bestand …“ per epic. Each can be retired
+   into its epic: its requirements then name the epic in `epic` (STANDARD 3.4). Note each with
+   its epic and the number of its requirements. None found: nothing to propose.
 
 ## Step 2 — Propose
 
@@ -125,6 +130,10 @@ are newer than the README's version. Then list what you would do:
   region `skills`, it gets the empty region at the end of that section; the tool fills it
   with which task is done with which skill, and when to note something in the journal.
 - **Leftover skills:** delete the hub's skill folders found in step 1.3a.
+- **Stories that only list requirements** (step 1.11): show the list, each story with its epic
+  and its requirements, and ask whether to retire them into their epics. This is the person's
+  decision; propose it as a choice of its own, which the person may decline or limit to some
+  stories.
 - **Findings of the new check** (step 1.10): each with what you would do, for example a risk
   that is `closed` but no story works on it becomes `accepted` or `superseded` (with
   `superseded_by`), depending on what its text says. Where the text does not tell, ask.
@@ -214,6 +223,10 @@ In this order, so that each part is a change of its own:
 - Move, delete and edit as approved. Delete with `git rm` where the file is tracked, so
   the deletion shows up in the next commit.
 - Resolve the findings of the new check as approved.
+- Stories that only list requirements, as approved (step 1.11): for each, run
+  `python3 .spine/spine.pyz decide retire US-NNNN --by E-NAME` with its own epic, after `render`
+  run `check`, and commit with the message `decide` printed, one commit per story, without a
+  trailer: the retirement is the person's decision. Never set `epic` or the status by hand.
 
 5. **Generated regions:** run `python3 .spine/spine.pyz render`. A new version often changes
    what render writes (for example the head of every story), so it may rewrite many files.

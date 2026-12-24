@@ -1,4 +1,4 @@
-<!-- spine 0.63 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.68 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -22,7 +22,10 @@ normative sense.
    Copied text is an error.
 2. **IDs are immutable.** Once an artifact is on the main branch, its ID is never
    renumbered, reused or deleted. Status changes; the number does not. On a branch that
-   is not yet merged, a new ID is a reservation (section 2.7).
+   is not yet merged, a new ID is a reservation (section 2.7). The one exception: on an
+   accepted decision of the person, a project archives its epics, stories and requirements
+   once as a whole into the neighbour `alt`, where every old ID stays with its content, and
+   numbers anew (`archive`, section 11; hub ADR-0055).
 3. **The rationale comes first.** What the system does will be visible in the code.
    Why it was decided that way is recorded only here.
 4. **Observation is not intention.** Behaviour derived from code is a description,
@@ -143,7 +146,7 @@ every commit. It must not contain architecture content; it points into the docum
 ---
 language: de                # language of all documents
 model: "1.0"                # version of the model the documentation follows (section 11)
-statement_language: en      # language of requirement statements, default en
+statement_language: en      # language of requirement statements, default: language
 sources:                    # permitted values for a requirement's source
   - GDPR Art. 32
   - RFC 6749 (OAuth 2.0)
@@ -154,6 +157,8 @@ test_levels:                # optional: the level of a test by its name (section
   integration: ["*.store.*Test"]
 criterion_level: system     # optional: the level an acceptance criterion needs, default system
 build_assumptions: false    # optional: a build may assume where an answer is missing (section 3.3)
+criteria_need_requirements: false  # optional: every criterion of a released story names a requirement (section 3.4)
+epic_soft_limit: 25         # optional: more valid requirements in an epic make the specification propose to review it
 modules: [specification, implementation, acceptance]  # optional: the spokes in use (section 11)
 neighbours:                 # optional: other spine projects referred to as <name>:<ID> (section 4)
   hub: ../hub
@@ -186,7 +191,7 @@ Configuration is in English; documentation is in the project language.
 | `README.md` | `language`, translated from spine's English source |
 | text, headings, `title`, `rationale` | `language` |
 | generated regions and views | `language` |
-| requirement `statement` | `statement_language` (default `en`, because WHEN and IF blur in many languages) |
+| requirement `statement` | `statement_language`, default `language`; spine knows the EARS patterns in `en` and `de` (section 3.4) |
 | folder and file names | English |
 | front-matter keys and values | English |
 
@@ -270,7 +275,8 @@ title: <short title>
 ```
 
 Body: what the theme covers and why. An epic has no `status` field; its status is
-derived from its stories (section 3.3). The list of its stories is a generated region.
+derived from its stories (section 3.3). The list of its stories and the list of its valid
+requirements (section 3.4) are generated regions.
 
 ### 3.3 Story
 
@@ -285,7 +291,9 @@ evidence: []                  # optional: paths that prove the story
 addresses: [SEC-NNNN]         # optional: risks and debts it is needed to close
 depends_on: [US-NNNN]         # optional: stories it cannot be built without
 supersedes_criteria: [US-NNNN AC-n]  # optional: criteria of other stories it supersedes
-superseded_by: ADR-NNNN       # only with superseded or retired
+accepted_by_test: [AC-n]      # optional: criteria an acceptance test accepts (kind test)
+accepted_by_person: [AC-n]    # optional: criteria a person accepts (kind person)
+superseded_by: ADR-NNNN       # only with superseded or retired; US-NNNN, ADR-NNNN or its epic
 ---
 ```
 
@@ -301,6 +309,20 @@ not yet built, to plan ahead; `check` then prints a hint, not an error: `prerequ
 story is `planned` or further and a prerequisite is neither `verified` nor `validated`,
 `prerequisite-gone` when a prerequisite is `superseded` or `retired`. The overview shows what a
 story that is not yet verified waits for.
+
+**Kind of acceptance.** Every criterion has one kind (hub ADR-0056): `gate` by default, `test`
+where it is named in `accepted_by_test` (a real foreign system is involved, an automated test at
+level `acceptance` accepts it), `person` where it is named in `accepted_by_person` (only a person
+can judge it). An entry that names no criterion of the story, or a criterion in both fields, is
+`acceptance-kind-unknown`. `render` writes `— gate suffices` (German `— Gate genügt`) into the
+cell **Acceptance** of a criterion of kind gate that has no acceptance result. A story is
+`validated` when every criterion is accepted by its kind (gate: proven in the gate; test: a
+passing automated result at level `acceptance`; person: a passing result by hand) and a person
+accepted the story as a whole: a passing result for the story without criterion, by hand, at
+level `acceptance`. A story whose every criterion has a passing result at level `acceptance` is
+accepted as before; those results stand for the verdict on the story. A build may raise a kind
+(gate < test < person), never lower it: a commit with the trailer `Spoke: implementation` that
+lowers one is `spoke-out-of-scope`. `query story` gives each criterion its `acceptance_kind`.
 
 **Superseded criteria.** When a story removes behaviour that a criterion of another story
 describes, it names that criterion in `supersedes_criteria` as `US-NNNN AC-n` (hub US-0101). The
@@ -417,7 +439,7 @@ A story without the section stays valid.
 | `planned` | released for building, with all its acceptance criteria | none |
 | `in-progress` | core built, parts open | none |
 | `verified` | fully implemented and confirmed | `requirements`, acceptance criteria or `evidence`; every listed requirement is `implemented`; every acceptance criterion is proven in the gate |
-| `validated` | verified and accepted: every acceptance criterion is proven in acceptance, or a person accepted the story by hand | as `verified`; set by the spoke responsible for acceptance or by a person, never by building |
+| `validated` | verified and accepted: every acceptance criterion is accepted by its kind and a person accepted the story as a whole (or every criterion is proven in acceptance), or a person accepted the story by hand | as `verified`; set by the spoke responsible for acceptance or by a person, never by building |
 | `superseded` | replaced by a decision, will not be built this way | `superseded_by` |
 | `retired` | was implemented, removed | `superseded_by` |
 
@@ -459,6 +481,7 @@ statement: <exactly one EARS pattern, in statement_language>
 obligation: MUST | SHOULD | WILL
 status: proposed
 category: quality             # optional: marks a quality requirement
+epic: E-NAME                  # optional: the epic whose behaviour it states
 source: <external norm, or empty for own requirement>   # must be listed in the profile
 decisions: [ADR-NNNN]         # optional: the decisions the requirement follows from
 confidence: unverified        # only without test results, see below
@@ -474,15 +497,22 @@ rationale: >-
 
 Body: a heading `## REQ-NNNN — <short title>`, then one to three sentences of context.
 
-**EARS patterns.** The statement follows exactly one pattern:
+**EARS patterns.** The statement follows exactly one pattern, in the statement language
+(`statement_language`, else `language`, section 2.4):
 
-| Pattern | Form |
-|---|---|
-| ubiquitous | `The <system> shall <response>.` |
-| event-driven | `WHEN <trigger>, the <system> shall <response>.` |
-| state-driven | `WHILE <state>, the <system> shall <response>.` |
-| unwanted behaviour | `IF <condition>, THEN the <system> shall <response>.` |
-| optional feature | `WHERE <feature>, the <system> shall <response>.` |
+| Pattern | Form (`en`) | Form (`de`) |
+|---|---|---|
+| ubiquitous | `The <system> shall <response>.` | `<System> soll <Reaktion>.` |
+| event-driven | `WHEN <trigger>, the <system> shall <response>.` | `Sobald <Auslöser>, soll <System> <Reaktion>.` |
+| state-driven | `WHILE <state>, the <system> shall <response>.` | `Solange <Zustand>, soll <System> <Reaktion>.` |
+| unwanted behaviour | `IF <condition>, THEN the <system> shall <response>.` | `Falls <Bedingung>, dann soll <System> <Reaktion>.` |
+| optional feature | `WHERE <feature>, the <system> shall <response>.` | `Sofern <Merkmal>, soll <System> <Reaktion>.` |
+
+In German, `Sobald` marks an event and `Falls … dann` an unwanted case; `Wenn` is not used,
+because it means both. A statement of a valid requirement that follows no pattern of its
+language is a hint of `check` (`statement-pattern`), not an error; a language spine has no
+patterns for is not checked. A project whose language is not English and that kept English
+statements records `statement_language: en`; `migrate` adds it where it is missing.
 
 **Obligation.** `MUST` is binding, `SHOULD` recommended, `WILL` a stated intention.
 EARS has no level of obligation, hence the separate field. Views in other languages
@@ -530,6 +560,26 @@ results exist:
   alone prove nothing.
 
 **Quality requirements** carry `category: quality`. Chapter 10 is generated from them.
+
+**Epic.** What the system does lasting is stated by its requirements, arranged by epic; a story
+is the order to change it (hub ADR-0054). A requirement names its epic in `epic`. Without the
+field it belongs to the epic of the story that lists it in `requirements`. A finished story that
+only lists requirements, as a project that moved its behaviour into requirements carries one per
+epic, is retired into its epic (`decide retire US-NNNN --by E-NAME`, section 11): its
+requirements then name the epic, and `query story` marks such a story with `inventory`. A criterion of any
+story may name it in Refined by; a story that lists it in `requirements` must belong to the epic
+it names (`requirement-epic-mismatch`). A requirement that is neither `superseded` nor `rejected`,
+names no epic and is named by no story is a hint of `check` (`requirement-without-home`), not an
+error, because a requirement on its own, such as a quality, is permitted. The page of the epic
+shows its requirements that are neither `superseded` nor `rejected`. An implemented requirement
+needs its proof in the gate whether or not its story is finished.
+
+**Criteria need requirements.** Where the profile sets `criteria_need_requirements: true`, every
+acceptance criterion of a story on `planned` or `in-progress` names at least one requirement in
+Refined by (`criterion-without-requirement`). The criterion holds for the acceptance of its story;
+the requirement holds lasting and the gate proves it after the story is finished. Criteria of
+finished stories and superseded criteria are exempt. Without the entry, a criterion without
+requirement is proven by a test of its own (section 3.3).
 
 ### 3.5 Decision (ADR)
 
@@ -707,6 +757,7 @@ Relations are stated **only in the front matter, in one direction**:
 | Story | `addresses` | Risks and debts |
 | Story | `depends_on` | Stories it cannot be built without |
 | Runtime scenario | `stories` | Stories |
+| Requirement | `epic` | Epic |
 | Requirement | `decisions` | ADRs |
 | Requirement, ADR | `experiments` | Experiments |
 | Experiment | `story` | Story |
@@ -727,8 +778,9 @@ generated into a **generated region** inside a hand-written file:
 | `status` | `01-goals/README.md` | epics and stories with status, no counts per status (they would make every two branches that change a status conflict), experiments with status and verdict (where there are any), open questions, open decisions, contradictions, missing chapters |
 | `head` | story | right after the front matter: ID and title as heading, link and title of the epic, status |
 | `stories` | epic | its stories with status |
+| `requirements` | epic | its requirements that are neither superseded nor rejected, with statement and status; only where it has any |
 | `requirements` | story | statements and status of its requirements |
-| `context` | requirement | epic and story it belongs to, ADRs it follows from |
+| `context` | requirement | the epic it names, the stories whose criteria name it, the story it belongs to with its epic, ADRs it follows from |
 | `requirements` | ADR | the requirements that follow from it, with status |
 | `realized` | building block | requirements whose evidence lies under its path, without superseded and rejected ones, each with its status as an icon (✅ implemented, 🔵 planned, ⚪ proposed) |
 | `scenarios` | story | runtime scenarios that realise it |
@@ -748,7 +800,7 @@ Hand-written back references (for example "part of US-0042") must not be written
 **References to a neighbour.** A reference of the form `<neighbour>:<ID>`, such as
 `acceptance:US-0012`, names an artifact of a neighbour the profile names under `neighbours`
 (section 2.3). It is permitted in the fields `epic`, `requirements`, `decisions`, `depends_on`,
-`supersedes` and `superseded_by` and in the text of a document. The checker resolves it in the neighbour,
+`supersedes`, `superseded_by`, `story` and `stories` and in the text of a document. The checker resolves it in the neighbour,
 loaded without its test results, and reports `unknown-reference` if the profile does not name
 the neighbour, its folder holds no spine project, or the ID does not exist there; the rules
 that read the artifact behind a reference apply to it as to a local one. In particular,
@@ -937,6 +989,9 @@ Applies only while `docs/legacy/` exists.
 
 ## 11 Checker
 
+A command refuses, before it writes anything, an ID it does not process and an option that belongs
+to other commands (such as `render --dry-run`); the message names the commands the option belongs to.
+
 The checker is a command-line tool that runs without a build system, as
 `python3 .spine/spine.pyz <command>`:
 
@@ -985,7 +1040,11 @@ The checker is a command-line tool that runs without a build system, as
   `remote` null. The pointer `<remote>/HEAD` and the main branch of a remote are left out. Every
   entry carries `author` and `date` of its last commit (ISO 8601). spine reads only the refs that
   lie in the repository and fetches nothing: a tool that shows the work of a team fetches first.
-  For stories also `assumptions`, each with `criterion`, `text` and `confirmed`.
+  For stories also `assumptions`, each with `criterion`, `text` and `confirmed`, and `inventory`,
+  true for a finished story that only lists requirements (section 3.4).
+  For requirements also `epic`, the epic it belongs to (its field, else that of the story that
+  lists it; null if none), and for epics `requirements`, the IDs of its requirements that are
+  neither superseded nor rejected (section 3.4).
   For stories also `depends_on`, each prerequisite as `{id, status}` (`status` is null if it cannot
   be read), and `waiting`, true if a prerequisite is neither `verified` nor `validated` or cannot
   be read (section 3.3); with `--at`, on the same ref, a neighbour's from its working tree. With `--at`, a
@@ -1030,7 +1089,9 @@ The checker is a command-line tool that runs without a build system, as
   names in `supersedes` to `superseded` with `superseded_by`, section 5; it refuses when one of them
   is neither accepted nor superseded), `reject` a proposed ADR,
   `retire` a story or requirement (a story not yet verified becomes `superseded`, with
-  `--by <successor>`, a story or an ADR, or discarded without; a verified one becomes `retired` and needs `--by`; a
+  `--by <successor>`, a story or an ADR, or discarded without; a verified one becomes `retired` and needs `--by`;
+  `--by E-NAME`, its own epic, retires a finished story that only lists requirements and has no
+  criterion of its own: every requirement it lists gets `epic: E-NAME` (section 3.4); a
   requirement becomes `rejected`, or `superseded` with `--by`; an implemented one needs `--by`;
   with a requirement as successor it adds the requirement to `supersedes` of its successor),
   `validate` a verified
@@ -1053,7 +1114,20 @@ The checker is a command-line tool that runs without a build system, as
   resolved it. Without a conflict it says so and changes nothing.
 - `next-id <prefix>` — prints the next free ID of a prefix, counting IDs reserved on local
   branches and files in other working trees of the repository, committed or not (METHOD 2.7).
-  Spokes and skills number their artifacts this way.
+  Spokes and skills number their artifacts this way. A file on a branch or in a working tree
+  whose content lies unchanged at the same place in the archive (`archive`) does not count.
+- `renumber OLD NEW [OLD NEW …]` — gives artifacts new IDs on a branch not yet merged and
+  updates every reference in `docs/`; files outside `docs/` that still name an old ID are listed,
+  not changed. Several pairs are renamed in one step, also where old and new numbers overlap
+  (`US-0005 US-0004 US-0004 US-0003`); a new ID that exists and is not renumbered itself is refused.
+- `archive <folder> --by ADR-NNNN [--dry-run]` — sets the specification up anew (hub ADR-0055):
+  epics, stories and requirements move unchanged into a spine project under `<folder>`, which
+  the profile names as the neighbour `alt`; references to them in the rest of `docs/` become
+  `alt:<ID>`, links point into the archive, files outside `docs/` that name them are listed. It
+  refuses without an accepted ADR of the project in `--by`, when the profile names `alt`
+  already, or when the folder is not empty. Afterwards numbering starts at 0001, and the check of
+  status transitions treats a file whose earlier content lies unchanged in the archive as new.
+  Nothing is committed.
 - `migrate [--dry-run]` — brings the project to the model version of the checker
   (ADR-0037). It runs the steps of every version after the one in the profile's `model`,
   in order, and records the new version. It only does what is mechanically unambiguous: for
@@ -1156,7 +1230,7 @@ number as its short form (ADR-0035). A finding names both:
 | 23 | `unknown-field` | a field, or a value of an optional field, that neither the model nor a registered spoke defines |
 | 24 | `risk-closed-without-story` | risk `closed`, but no story addresses it |
 | 25 | `status-transition` | since the main branch, commit by commit, a story or requirement changed its status in a way `model.yaml` does not permit |
-| 26 | `validated-without-acceptance` | story `validated`, but an acceptance criterion is not proven in acceptance and the story has no proof by hand |
+| 26 | `validated-without-acceptance` | story `validated`, but an acceptance criterion is not accepted by its kind, or no person accepted the story as a whole, and the story has no proof by hand |
 | 27 | `spoke-model-mismatch` | a spoke manifest names model versions that exclude the project's model |
 | 28 | `model-too-new` | the profile records a model version newer than the checker's |
 | 29 | `not-a-git-repository` | the project is not inside a Git repository |
@@ -1174,6 +1248,9 @@ number as its short form (ADR-0035). A finding names both:
 | 41 | `assumption-malformed` | a line under the assumptions of a story does not follow the form, or names a criterion the story does not have |
 | 42 | `assumption-without-mode` | a story has assumptions, but the profile does not set `build_assumptions: true` |
 | 43 | `superseded-criterion-unknown` | an entry of `supersedes_criteria` is not of the form `US-NNNN AC-n`, or names a criterion that does not exist or belongs to the story itself |
+| 44 | `requirement-epic-mismatch` | a requirement names an epic, but a story of another epic lists it in `requirements` |
+| 45 | `criterion-without-requirement` | the profile sets `criteria_need_requirements: true`, but a criterion of a released story names no requirement |
+| 46 | `acceptance-kind-unknown` | `accepted_by_test` or `accepted_by_person` names no criterion of the story, or a criterion in both |
 
 **Generated views:**
 

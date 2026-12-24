@@ -111,6 +111,11 @@ met or not met, with the evidence: file and line, or the missing file.
    - **Sections in an order where each builds on the one before** (first import, then assign,
      then rename). A section may join criteria of several stories; title it by what the person
      does.
+   - **One walkthrough per story** (hub ADR-0056, US-0019 AC-4): the plan has a row for the story
+     as a whole (`"story": "US-NNNN"`, no criteria) when the story has criteria of kind `gate` or
+     `test`; the person goes through the story once as they would use it and gives one verdict on
+     it. Rows per criterion are only for criteria of kind `person`; criteria of kind `gate` and
+     `test` get no row of their own. Keep the walkthrough row, as the last row of its story.
    - Per row, `check`: the concrete steps in the words of the person, with the test data file to
      use (`Importiere 3-kaputt.csv.`); `expected`: what the person must see; `finding`: keep what
      the plan proposes, and add the note of the earlier protocol for a row that was not ok.
@@ -177,7 +182,8 @@ The decision is the person's; the change itself is made by `spine-spec-require` 
 
 Ask for approval of the transfer and name what it does: the ok and not ok rows become results;
 unsure rows drop an earlier verdict and add none; not checked rows change nothing. Name the
-stories that would then be complete (every criterion accepted, no automated acceptance test red)
+stories that would then be complete (every criterion accepted by its kind and, where the story has a
+walkthrough, the verdict on the whole story ok; no automated acceptance test red)
 and ask separately whether to set them to `validated`.
 
 After approval:

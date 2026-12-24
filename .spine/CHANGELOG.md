@@ -4,6 +4,90 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.68
+
+- **acceptance follows the kind of acceptance** (acceptance US-0019, hub ADR-0056). `coverage`
+  asks for a test case only for criteria of kind `test`. A run with such criteria names the foreign
+  system and its version (property `Fremdsystem`), or `protocol` writes no protocol. The guided
+  acceptance test has one walkthrough row per story with criteria of kind gate or test, rows per
+  criterion only for kind person; `uat-read --write` stores the verdict on the story as a result
+  without criterion. `spine-accept-triage` treats a red test of kind test of a validated story as
+  a finding against that story (back to in-progress, both versions of the foreign system named).
+- **A kind of acceptance per criterion** (hub US-0106, ADR-0056). `accepted_by_test` and
+  `accepted_by_person` name the criteria a test or a person accepts; every other criterion is
+  accepted by the gate, and its acceptance cell says `— gate suffices`. `validated` needs each
+  criterion accepted by its kind and one verdict of a person on the whole story (a result by hand
+  without criterion); stories accepted criterion by criterion stay validated. A build may only raise
+  a kind (error 30 otherwise); error 46 for an entry that names no criterion; `query story` gives
+  `acceptance_kind`.
+- **Options that belong to other commands are refused** (hub US-0063 AC-2, found by deskspine).
+  `render --dry-run` wrote anyway; now every command refuses an option it does not process before
+  it writes anything, and names the commands the option belongs to.
+- **specification: kinds of work before a new story** (specification US-0054, US-0055, ADR-0040).
+  `spine-spec-require` first sorts a need into rework, rebuild or removal, polish or new behaviour and
+  names the stories that already promise it; with requirements per epic, rework sets the requirement
+  back to `planned`. It proposes a rule once, related cases as one table, and duplicates superseded in
+  the same change. An epic with more valid requirements than `epic_soft_limit` (profile, default 25)
+  gets the proposal to review it, with what supersedes what and, when splitting, the new epics.
+- **acceptance: an integration of the project** (acceptance US-0015). `acceptance/integrations/<name>.md`
+  comes before the delivered one; `acceptance.pyz integration` prints the file that applies or names
+  both places. `spine-accept-derive` reads it from there.
+- **acceptance: coverage for other tools** (acceptance US-0016). An integration may name `test_name`
+  (outside `.robot` only such lines count as test cases) and `technique` (reported in test cases and
+  keywords as a layer violation); without them `coverage` says once that it checks layers only in
+  `.robot` files.
+- **acceptance: a run over some stories** (acceptance US-0017, REQ-0054 to REQ-0056 supersede
+  REQ-0041 to REQ-0043). Only criteria with a test case count and get a result in
+  `req-results.json`; the others are one line "without test case: N criteria", and their earlier
+  result stays. A run with every such criterion confirmed is green.
+- **acceptance: an own report folder** (acceptance US-0018). An integration names `reports`
+  (robot-browser: `out/acceptance`); `coverage` reports an error if the gate reads it
+  (`test_reports`, or the whole repository without it).
+
+## 0.67
+
+- **EARS in the language of the project** (hub US-0105). Without `statement_language`, requirement
+  statements are written in the project's `language`. The standard gives every EARS pattern in
+  English and German (`Sobald`, `Solange`, `Falls … dann`, `Sofern`, `<System> soll`). `check`
+  gives the hint `statement-pattern` for a valid requirement whose statement follows no pattern of
+  its language; languages without patterns are not checked. `migrate` records
+  `statement_language: en` in a project whose language is not English and that sets none, so that
+  its statements stay as they are. `spine-init` no longer writes `statement_language: en`, and
+  `spine-spec-require` writes in the statement language with the forms of the standard.
+
+## 0.66
+
+- **Set up a specification anew** (hub US-0104, ADR-0055). `archive <folder> --by ADR-NNNN`
+  moves epics, stories and requirements unchanged into a neighbour `alt` under `<folder>`,
+  rewrites references in `docs/` to `alt:<ID>` and links into the archive, and lists files
+  outside `docs/` that still name an old ID. It needs an accepted ADR of the project. Afterwards
+  `next-id` starts at 0001 again, and the check of status transitions treats a file whose earlier
+  content lies unchanged in the archive as new, without intermediate commits. `renumber` takes
+  several pairs and renames them in one step, also where old and new numbers overlap. Neighbour
+  references are permitted in `story` (experiment) and `stories` (runtime scenario) too.
+
+## 0.65
+
+- **Stories that only list requirements are retired into their epic** (hub US-0103, ADR-0054).
+  `decide retire US-NNNN --by E-NAME` retires a finished story that lists requirements and has
+  no criterion of its own into its own epic: each requirement it lists gets `epic: E-NAME`, the
+  story becomes `retired` with `superseded_by: E-NAME`. `query story` marks such stories with
+  `inventory: true`. `spine-update` lists them, asks the person, and retires the approved ones one
+  commit each. For a project that carries one story „Bestand …“ per epic, such as deskspine.
+
+## 0.64
+
+- **Requirements belong to an epic** (hub US-0102, ADR-0054). A requirement may name its epic in
+  the new field `epic`; without it, it belongs to the epic of the story that lists it. The page of
+  an epic shows its valid requirements in a generated region, the context of a requirement names
+  its epic and the stories whose criteria name it, and `query` gives `epic` for requirements and
+  `requirements` for epics. New error 44 `requirement-epic-mismatch`: a story of another epic lists
+  the requirement. New hint `requirement-without-home`: a valid requirement without epic that no
+  story names. With `criteria_need_requirements: true` in the profile, error 45
+  `criterion-without-requirement` reports every criterion of a released story that names no
+  requirement. A project without the field and the entry checks as before; `render` adds the new
+  regions to the epics.
+
 ## 0.63
 
 - **One test run after the last change to the code** (implementation US-0055). `spine-build-code`
