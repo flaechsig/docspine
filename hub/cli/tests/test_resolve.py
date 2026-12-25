@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import subprocess
 from pathlib import Path
 
@@ -24,7 +25,7 @@ def story(n: int, epic: str = "E-CORE", status: str = "open", body: str = "As a 
             .replace("As a user I want something so that it helps.", body))
 
 
-class Merge(ProjectTest):
+class MergeCase(ProjectTest):
     def setUp(self):
         super().setUp()
         other = EPIC.replace("E-CORE", "E-OTHER").replace("title: Core", "title: Other")
@@ -60,6 +61,8 @@ class Merge(ProjectTest):
     def unmerged(self) -> list:
         return resolve.unmerged(self.root)
 
+
+class Merge(MergeCase):
     def two_stories_in_one_epic(self) -> None:
         """Two branches change the status of two stories of E-CORE; their rows and the epic's status
         are generated, and Git sees a conflict in them."""
@@ -141,3 +144,77 @@ class Merge(ProjectTest):
         self.assertIn("python3 .spine/spine.pyz resolve", method)
         changelog = (ROOT / "hub/CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn("hub US-0091", changelog[:changelog.index("## 0.51")])
+
+
+RUNS = "acceptance/runs/req-results.json"
+
+
+def verdict(n: int, result: str = "passed", criterion_id=None, env: str = "local", day: int = 1) -> dict:
+    entry = {"story": f"US-000{n}", "result": result, "level": "acceptance", "execution": "manual",
+             "test": f"{env}: acceptance/protocols/2026-01-0{day}-acceptance-US-000{n}.md"}
+    return {**entry, "criterion": criterion_id} if criterion_id else entry
+
+
+def verdicts(*entries) -> str:
+    return json.dumps({"results": list(entries)}, ensure_ascii=False, indent=2) + "\n"
+
+
+class Verdicts(MergeCase):
+    """Two branches accepted stories at the same time (US-0091 AC-6)."""
+
+    def setUp(self):
+        super().setUp()
+        (self.root / RUNS).parent.mkdir(parents=True)
+
+    def both(self, base, a, b) -> None:
+        if base is not None:
+            (self.root / RUNS).write_text(base, encoding="utf-8")
+            self.render_and_commit("verdicts")
+        for name, text in (("a", a), ("b", b)):
+            self.run_git("checkout", "-q", "-b", name, "main")
+            (self.root / RUNS).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / RUNS).write_text(text, encoding="utf-8")
+            self.render_and_commit(name)
+        self.assertFalse(self.merge("a"))
+
+    def results(self) -> list:
+        return json.loads((self.root / RUNS).read_text(encoding="utf-8"))["results"]
+
+    @criterion("US-0091", "AC-6")
+    def test_verdicts_on_different_stories_are_both_kept(self):
+        for base in (verdicts(verdict(4)), None):
+            with self.subTest(base=base is not None):
+                old = [verdict(4)] if base else []
+                self.both(base, verdicts(verdict(1), *old), verdicts(verdict(3), *old))
+                code, out, _ = self.cli("resolve", "--without-tests")
+                self.assertEqual(code, 0, out)
+                self.assertIn(f"resolved: {RUNS}", out)
+                self.assertEqual(self.results(), [verdict(1), verdict(3), *old])
+                self.assertEqual(self.unmerged(), [])
+            self.run_git("reset", "-q", "--hard", "main")
+            self.run_git("checkout", "-q", "main")
+            self.run_git("branch", "-D", "a", "b")
+            if base:
+                self.run_git("rm", "-q", RUNS)
+                self.run_git("commit", "-q", "-m", "none")
+
+    @criterion("US-0091", "AC-6")
+    def test_replaced_and_dropped_verdicts_of_one_side_stay_so(self):
+        merged, both = resolve.verdicts(verdicts(verdict(1, "failed"), verdict(2)),
+                                        verdicts(verdict(1, day=2), verdict(2)),
+                                        verdicts(verdict(1, "failed"), verdict(3)))
+        self.assertEqual((merged, both), (verdicts(verdict(1, day=2), verdict(3)), []))
+
+    @criterion("US-0091", "AC-7")
+    def test_the_same_verdict_changed_on_both_sides_is_for_the_person(self):
+        self.both(verdicts(verdict(1, "failed", "AC-1")), verdicts(verdict(1, "passed", "AC-1", day=2)),
+                  verdicts(verdict(1, "failed", "AC-1", day=3)))
+        code, out, err = self.cli("resolve", "--without-tests")
+        self.assertEqual(code, 1, out)
+        self.assertIn("both sides changed the verdict on US-0001 AC-1 (local)", out)
+        self.assertIn("nothing marked as resolved", err)
+        self.assertIn("<<<<<<<", (self.root / RUNS).read_text(encoding="utf-8"))
+        mine = verdicts(verdict(1, "passed", "AC-1", day=2))
+        (self.root / RUNS).write_text(mine, encoding="utf-8")
+        self.assertEqual(self.cli("resolve", "--without-tests")[0], 0)
+        self.assertEqual((self.root / RUNS).read_text(encoding="utf-8"), mine)  # what the person decided

@@ -157,9 +157,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"spine: {exc}", file=sys.stderr)
             return 2
         if remaining:
-            for rel, line in remaining:
+            for rel, line, why in remaining:
                 where = f"{rel}:{line}" if line else rel
-                print(f"conflict: {where}: outside a generated region, resolve it by hand")
+                print(f"conflict: {where}: {why}, resolve it by hand")
             print(f"{len(remaining)} conflict(s) left; nothing marked as resolved. Resolve them, then run "
                   "resolve again", file=sys.stderr)
             return 1

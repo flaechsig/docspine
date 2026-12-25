@@ -59,6 +59,7 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0100](../stories/US-0100.md) — decide retire nimmt eine Entscheidung als Nachfolger einer Story
 - [US-0101](../stories/US-0101.md) — Einzelne Akzeptanzkriterien durch eine andere Story ablösen
 - [US-0104](../stories/US-0104.md) — Ein Projekt neu aufsetzen und die alte Spezifikation als Nachbar behalten
+- [US-0107](../stories/US-0107.md) — Eine Story auf ihrem Branch abnehmen, bevor er in den Hauptzweig kommt
 <!-- /generated -->
 
 ## Requirements
@@ -117,7 +118,7 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 | [REQ-0068](../requirements/REQ-0068.md) | IF a story that is neither verified, superseded nor retired names a superseded or rejected requirement in requirements or in an acceptance criterion, THEN the checker shall report error 21 and name the requirements in its superseded_by. | umgesetzt |
 | [REQ-0069](../requirements/REQ-0069.md) | IF a story is verified and the text of one of its acceptance criteria starts with UNKNOWN after its ID, THEN the checker shall report error 22. | umgesetzt |
 | [REQ-0072](../requirements/REQ-0072.md) | IF every test result of a requirement is skipped, THEN the checker shall not count the requirement as passed. | umgesetzt |
-| [REQ-0073](../requirements/REQ-0073.md) | The checker shall read every file named req-results.json in the repository outside .git and the skipped folders, whether or not the profile names test_reports. | umgesetzt |
+| [REQ-0073](../requirements/REQ-0073.md) | The checker shall read every file named req-results.json in the repository outside .git, the skipped folders and folders below the root that hold their own .git (a nested repository or a worktree), whether or not the profile names test_reports, and shall skip those folders when it looks for JUnit reports too. | umgesetzt |
 | [REQ-0074](../requirements/REQ-0074.md) | WHEN the name of a test case contains a story ID followed by an acceptance criterion ID, separated only by spaces, a colon or a slash, the checker shall count the result for that acceptance criterion. | umgesetzt |
 | [REQ-0075](../requirements/REQ-0075.md) | WHEN a test result names a story that is superseded or retired, the checker shall not report an error for it. | umgesetzt |
 | [REQ-0090](../requirements/REQ-0090.md) | IF a risk is closed and no story names it in addresses, THEN the checker shall report error 24. | umgesetzt |

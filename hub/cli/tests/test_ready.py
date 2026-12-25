@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[3]
 RESULTS = json.dumps({"results": []})  # a test run that proves nothing listed: no error either way
 
 
-class Ready(ProjectTest):
+class ReadyCase(ProjectTest):
     def setUp(self):
         super().setUp()
         self.commit({".gitignore": "req-results.json\n", "src/app.py": "print('v1')\n"})
@@ -50,6 +50,8 @@ class Ready(ProjectTest):
     def keys(self, out: str) -> list:
         return [line[2:].split(":")[0] for line in out.splitlines() if line.startswith("- ")]
 
+
+class Ready(ReadyCase):
     @criterion("US-0088", "AC-1")
     def test_ready(self):
         code, out = self.cli("ready")
@@ -119,6 +121,13 @@ class Ready(ProjectTest):
         code, out = self.cli("ready")
         self.assertEqual(self.keys(out), ["open-assumptions"], out)
         self.assertIn("US-0001 AC-2: Newest first.", out)
+
+    @criterion("US-0088", "AC-5")
+    def test_verdicts_of_an_acceptance_are_no_test_run(self):
+        self.write({"acceptance/runs/req-results.json": RESULTS}, base=False)
+        self.assertEqual(self.cli("ready")[0], 0)
+        (self.root / "req-results.json").unlink()
+        self.assertEqual(self.keys(self.cli("ready")[1]), ["no-results"])
 
     @criterion("US-0088", "AC-4")
     def test_help_and_standard(self):

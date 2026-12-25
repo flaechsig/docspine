@@ -23,7 +23,7 @@ def reasons(project: Project) -> List[str]:
         out.append(f"uncommitted: {shown}")
     if main and current != main and not repo.contains(root, main):
         out.append(f"main-not-merged: the branch does not contain {main}; merge {main} into it")
-    if not project.result_files:
+    if not project_module.gate_result_files(project):  # verdicts of an acceptance are no test run
         out.append("no-results: no test results; run the tests")
     else:
         stale = project_module.stale_results(project)
@@ -36,4 +36,21 @@ def reasons(project: Project) -> List[str]:
         out.append(f"check: {len(findings)} error(s): {first}")
     for story, a in check.open_assumptions(project):
         out.append(f"open-assumptions: {story.id} {a.criterion}: {a.text}")
+    if main and current != main and check.accept_before_merge(project):
+        out.extend(_not_accepted(project, main))
+    return out
+
+
+def _not_accepted(project: Project, main: str) -> List[str]:
+    """One reason per story this branch brings to verified without its acceptance (US-0107): verified
+    here, but not on the main branch. What was verified there before does not hold the branch up."""
+    before = {a.id: a.get("status") for a in project_module.artifacts_at(project, main) if a.kind == "story"}
+    out = []
+    for story in project.of_kind("story"):
+        if story.get("status") != "verified" or before.get(story.id) == "verified":
+            continue
+        missing, changed = check.acceptance_missing(project, story)
+        what = (check.missing_text(missing, changed, "not accepted") if missing else
+                f"set it to validated: decide validate {story.id}")
+        out.append(f"not-accepted: {story.id}: {what}")
     return out

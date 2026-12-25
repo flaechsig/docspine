@@ -3,14 +3,20 @@
 A conflict that lies wholly inside a generated region on both sides is resolved with one side;
 `render` writes the region anew afterwards anyway (STANDARD 5). Conflicts in hand-written text stay
 with their markers for the person. Nothing is committed.
+
+The verdicts of an acceptance, acceptance/runs/req-results.json, are merged entry by entry against
+the common ancestor: two branches that accepted different stories both keep their verdicts (AC-6).
 """
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
+
+from .project import ACCEPTANCE_RUNS, RESULTS_FILE
 
 OPEN = re.compile(r"^\s*<!-- generated:[^>]*-->\s*$")
 CLOSE = re.compile(r"^\s*<!-- /generated -->\s*$")
@@ -96,6 +102,62 @@ def _git(root: Path, *args: str) -> str:
     return run.stdout
 
 
+VERDICTS = ACCEPTANCE_RUNS + RESULTS_FILE
+
+
+def _environment(entry: dict) -> str:
+    test = str(entry.get("test", ""))
+    return test.split(": ", 1)[0] if ": " in test else ""
+
+
+def _entries(content: str) -> Dict[tuple, List[dict]]:
+    """The results by what they judge: criterion (or story, or requirement), environment, by hand or
+    by a test. Raises ValueError when the content is no list of results."""
+    data = json.loads(content)
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+        raise ValueError("no results")
+    out: Dict[tuple, List[dict]] = {}
+    for entry in data["results"]:
+        if not isinstance(entry, dict):
+            raise ValueError("no result")
+        key = (_environment(entry), str(entry.get("story") or entry.get("req") or ""),
+               str(entry.get("criterion")), str(entry.get("execution") or ""))
+        out.setdefault(key, []).append(entry)
+    return out
+
+
+def verdicts(base: Optional[str], ours: str, theirs: str) -> Tuple[Optional[str], List[str]]:
+    """Both sides of the results merged against their common ancestor: (content, []), or (None, what
+    both sides changed differently), which is for the person to decide."""
+    b, o, t = (_entries(c) if c is not None else {} for c in (base, ours, theirs))
+    merged, both = [], []
+    for key in sorted({*b, *o, *t}):
+        mine, other, old = o.get(key, []), t.get(key, []), b.get(key, [])
+        if mine != other and mine != old and other != old:
+            both.append(" ".join(part for part in key[1:3] if part != "None") + f" ({key[0] or 'no environment'})")
+        else:
+            merged.extend(other if mine == old else mine)
+    if both:
+        return None, both
+    return json.dumps({"results": merged}, ensure_ascii=False, indent=2) + "\n", []
+
+
+def _verdicts_of(root: Path, rel: str) -> Tuple[Optional[str], List[str]]:
+    """The merge of the results Git left unmerged; (None, []) when a side is missing or unreadable."""
+    sides = []
+    for stage_number in (1, 2, 3):
+        try:
+            sides.append(_git(root, "show", f":{stage_number}:./{rel}"))
+        except ResolveError:
+            sides.append(None)
+    if sides[1] is None or sides[2] is None:
+        return None, []
+    try:
+        return verdicts(*sides)
+    except ValueError:
+        return None, []
+
+
 def unmerged(root: Path) -> List[str]:
     """The files of the project that Git marks as unmerged, relative to the project root."""
     try:
@@ -106,21 +168,30 @@ def unmerged(root: Path) -> List[str]:
     return sorted(set(l for l in out.splitlines() if l.strip()))
 
 
-def files(root: Path) -> Tuple[List[str], List[Tuple[str, Optional[int]]]]:
-    """Resolve what lies inside generated regions in every unmerged file: (files without a conflict
-    left, (file, line) of every conflict left; line None for a conflict that is not in the text)."""
+def files(root: Path) -> Tuple[List[str], List[Tuple[str, Optional[int], str]]]:
+    """Resolve what lies inside generated regions in every unmerged file, and the verdicts of an
+    acceptance: (files without a conflict left, (file, line, why) of every conflict left; line None
+    for a conflict that is not in the text)."""
+    outside = "outside a generated region"
     clean, remaining = [], []
     for rel in unmerged(root):
         path = root / rel
         if not path.is_file():
-            remaining.append((rel, None))  # deleted on one side: for the person
+            remaining.append((rel, None, outside))  # deleted on one side: for the person
             continue
         old = path.read_text(encoding="utf-8")
         new, left = text(old)
+        why = outside
+        if rel == VERDICTS and left:  # without markers the person has resolved it already
+            merged, both = _verdicts_of(root, rel)
+            if merged is not None:
+                new, left = merged, []
+            elif both:
+                why = f"both sides changed the verdict on {', '.join(both)}"
         if new != old:
             path.write_text(new, encoding="utf-8")
         if left:
-            remaining.extend((rel, n) for n in left)
+            remaining.extend((rel, n, why) for n in left)
         else:
             clean.append(rel)
     return clean, remaining

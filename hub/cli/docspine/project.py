@@ -24,6 +24,8 @@ LEVELS = ("component", "integration", "system", "acceptance")
 ACCEPTANCE = "acceptance"
 # where acceptance writes its protocols; a result there without a level is acceptance (REQ-0138)
 ACCEPTANCE_RUNS = "acceptance/runs/"
+# what an acceptance leaves behind: evidence, nothing the tests of the gate run against (US-0078 AC-5)
+ACCEPTANCE_RECORDS = (ACCEPTANCE_RUNS, "acceptance/protocols/")
 # the levels in the gate, lowest first; an acceptance criterion needs a passing result at
 # criterion_level or above (ADR-0043, REQ-0155)
 GATE_LEVELS = ("component", "integration", "system")
@@ -249,21 +251,30 @@ def artifacts_at(project: Project, ref: str) -> List[Artifact]:
     return found
 
 
+def gate_result_files(project: Project) -> List[Path]:
+    """The files with test results outside acceptance/runs/: what a run of the tests wrote."""
+    return [path for path in project.result_files if not project.rel(path).startswith(ACCEPTANCE_RUNS)]
+
+
 def stale_results(project: Project) -> Optional[str]:
     """A hint when every test result is older than the file changed last in the working tree
     outside docs/, the configuration and the test results themselves, as after switching to
-    another branch; None otherwise (US-0078). Only files Git tracks or would track count."""
+    another branch; None otherwise (US-0078). Only files Git tracks or would track count.
+
+    Verdicts of an acceptance say nothing about when the tests ran: acceptance/runs/ counts only
+    where there are no other results, and the protocols are no change of the product (AC-5)."""
     from . import repo
     if not project.result_files:
         return None
     try:
-        written = max(path.stat().st_mtime for path in project.result_files)
+        written = max(path.stat().st_mtime for path in gate_result_files(project) or project.result_files)
     except OSError:
         return None
     own = {path.resolve() for path in project.result_files}
     newest, changed = None, 0.0
     for rel in repo.files(project.root):
-        if rel.startswith(("docs/", f"{CONFIG}/", f"{LEGACY_CONFIG}/")) or Path(rel).name == RESULTS_FILE:
+        if (rel.startswith(("docs/", f"{CONFIG}/", f"{LEGACY_CONFIG}/", *ACCEPTANCE_RECORDS))
+                or Path(rel).name == RESULTS_FILE):
             continue
         path = project.root / rel
         try:
@@ -281,9 +292,15 @@ def stale_results(project: Project) -> Optional[str]:
             f"rest on an older state")
 
 
+def _own_repository(path: Path) -> bool:
+    """A folder below the root with its own .git: a nested repository or a worktree (REQ-0073).
+    Its results belong to that repository, not to this one."""
+    return (path / ".git").exists()
+
+
 def _find_results(root: Path):
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not _own_repository(Path(dirpath) / d))
         if RESULTS_FILE in filenames:
             yield Path(dirpath) / RESULTS_FILE
 
@@ -453,7 +470,7 @@ def _property(element, name: str) -> Optional[str]:
 
 def _discover_reports(root: Path):
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in DISCOVERY_SKIP)
+        dirnames[:] = sorted(d for d in dirnames if d not in DISCOVERY_SKIP and not _own_repository(Path(dirpath) / d))
         for name in sorted(filenames):
             if not name.endswith(".xml"):
                 continue

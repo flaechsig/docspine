@@ -396,7 +396,7 @@ class ValidateByAcceptance(DecideTest):
         before = head()
         code, out, err = self.cli("decide", "validate", "US-0001")
         self.assertNotEqual(code, 2, err)   # 1: the gate of this small project is not proven; check says so
-        self.assertIn("commit message: accept: US-0001 validated, every criterion proven in acceptance", out)
+        self.assertIn("commit message: accept: US-0001 validated, every criterion accepted by its kind", out)
         self.assertEqual(head(), before.replace("status: verified", "status: validated"))
 
     @criterion("US-0099", "AC-2")
@@ -452,7 +452,7 @@ class ValidateByAcceptance(DecideTest):
         _, out, _ = self.cli("decide", "validate", "US-0001")
         self.assertNotIn("reserved-status", out)
         self.run_git("add", "-A")
-        self.run_git("commit", "-q", "-m", "accept: US-0001 validated, every criterion proven in acceptance")
+        self.run_git("commit", "-q", "-m", "accept: US-0001 validated, every criterion accepted by its kind")
         codes = [f.code for f in check.run(project.load(self.root))]
         self.assertNotIn(31, codes)
         self.accepted(self.verdict("AC-1"))   # no longer proven: the status needs the spoke or a proof by hand

@@ -38,7 +38,7 @@ _(confidence: verified — cli/docspine/project.py, REQ-0029, REQ-0030, REQ-0031
 - ✅ [REQ-0054](../01-goals/requirements/REQ-0054.md) WHEN a test case name contains a story ID, the checker shall count the test case only for that story and not for any requirement ID in the same name.
 - ✅ [REQ-0064](../01-goals/requirements/REQ-0064.md) IF a test result names an acceptance criterion that the story does not have, THEN the checker shall report error 10.
 - ✅ [REQ-0072](../01-goals/requirements/REQ-0072.md) IF every test result of a requirement is skipped, THEN the checker shall not count the requirement as passed.
-- ✅ [REQ-0073](../01-goals/requirements/REQ-0073.md) The checker shall read every file named req-results.json in the repository outside .git and the skipped folders, whether or not the profile names test_reports.
+- ✅ [REQ-0073](../01-goals/requirements/REQ-0073.md) The checker shall read every file named req-results.json in the repository outside .git, the skipped folders and folders below the root that hold their own .git (a nested repository or a worktree), whether or not the profile names test_reports, and shall skip those folders when it looks for JUnit reports too.
 - ✅ [REQ-0074](../01-goals/requirements/REQ-0074.md) WHEN the name of a test case contains a story ID followed by an acceptance criterion ID, separated only by spaces, a colon or a slash, the checker shall count the result for that acceptance criterion.
 - ✅ [REQ-0101](../01-goals/requirements/REQ-0101.md) The checker shall name the rule of every finding by its name and its number.
 <!-- /generated -->

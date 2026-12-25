@@ -1,4 +1,4 @@
-<!-- spine 0.70 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.72 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -157,6 +157,7 @@ test_levels:                # optional: the level of a test by its name (section
   integration: ["*.store.*Test"]
 criterion_level: system     # optional: the level an acceptance criterion needs, default system
 build_assumptions: false    # optional: a build may assume where an answer is missing (section 3.3)
+accept_before_merge: false  # optional: a story is accepted on its branch before the merge (METHOD 2.7)
 criteria_need_requirements: false  # optional: every criterion of a released story names a requirement (section 3.4)
 epic_soft_limit: 25         # optional: more valid requirements in an epic make the specification propose to review it
 modules: [specification, implementation, acceptance]  # optional: the spokes in use (section 11)
@@ -915,7 +916,9 @@ stand in one place, the profile. A result without a level counts in the gate, bu
 system test of an acceptance criterion.
 
 **`req-results.json`.** For tools without such reports, a project writes results in
-this format, in any number of files with this name:
+this format, in any number of files with this name. The checker reads them, and the JUnit reports,
+everywhere in the repository except in a folder below the root that holds its own `.git`: a
+nested repository or a worktree has results of its own (REQ-0073).
 
 ```json
 {
@@ -1013,9 +1016,12 @@ The checker is a command-line tool that runs without a build system, as
   prerequisite (section 3.3). A warning about a prerequisite starts with its fixed key,
   `prerequisite-open` or `prerequisite-gone`, so that a tool can tell it apart without reading the
   text. When every test result
-  is older than the file changed last in the working tree outside `docs/`, `.spine/` and the
-  results themselves, as after switching to another branch, `check` and `render` both say so,
-  with both times and that file: run the tests again before trusting the column gate. Until then
+  is older than the file changed last in the working tree outside `docs/`, `.spine/`,
+  `acceptance/runs/`, `acceptance/protocols/` and the results themselves, as after switching to
+  another branch, `check` and `render` both say so,
+  with both times and that file: run the tests again before trusting the column gate. Results
+  below `acceptance/runs/` count for this only where there are no others: a verdict given today
+  does not make the results of an older test run fresh. Until then
   `render` leaves the columns **Gate** and **Acceptance** and the reached level as they are.
 - `render` — writes generated regions and views.
 - `render --without-tests` — the same, but reads no test results: it leaves the columns
@@ -1109,14 +1115,22 @@ The checker is a command-line tool that runs without a build system, as
   lists the files it would write.
 - `ready` — says whether the current branch is ready to be merged into the main branch (METHOD 2.7):
   `ready`, or `not ready` with one line per reason, each starting with its key: `main-branch`,
-  `uncommitted`, `main-not-merged`, `no-results`, `stale-results`, `check`, `open-assumptions`.
+  `uncommitted`, `main-not-merged`, `no-results`, `stale-results`, `check`, `open-assumptions`,
+  `not-accepted`. Results below `acceptance/runs/` alone are `no-results`: verdicts are no test run.
+  `not-accepted` comes only where the profile sets `accept_before_merge: true`, one line per story,
+  `not-accepted: US-NNNN: <what is missing>`: the story is `verified` on this branch and was not
+  `verified` on the main branch, so this branch finishes it and it is not `validated` yet.
   Test results stay valid when the main branch changed only files under `docs/` since. It reads
   only the repository and fetches nothing.
 - `resolve` — after a merge with conflicts: resolves every conflict that lies wholly inside a
   generated region with one side, then runs `render` and marks the files as resolved (`git add`);
   it does not commit. A conflict in hand-written text stays with its markers and is listed with
   file and line; then nothing is marked as resolved, and `resolve` runs again once the person has
-  resolved it. Without a conflict it says so and changes nothing.
+  resolved it. The verdicts of an acceptance, `acceptance/runs/req-results.json`, it merges entry
+  by entry against the common ancestor: verdicts on different stories or criteria are kept from
+  both sides, and what one side replaced or dropped stays so; where both sides changed the same
+  verdict differently, the conflict stays for the person. Without a conflict it says so and
+  changes nothing.
 - `next-id <prefix>` — prints the next free ID of a prefix, counting IDs reserved on local
   branches and files in other working trees of the repository, committed or not (METHOD 2.7).
   Spokes and skills number their artifacts this way. A file on a branch or in a working tree

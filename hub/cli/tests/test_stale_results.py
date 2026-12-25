@@ -106,3 +106,32 @@ class StaleResults(ProjectTest):
     def test_without_results_no_hint(self):
         (self.root / "req-results.json").unlink()
         self.assertEqual(self.hints("check"), [])
+
+    def verdict(self) -> None:
+        """What uat-record leaves behind: a protocol and, newest of all, the verdicts."""
+        self.write({"acceptance/protocols/2026-01-01-acceptance-US-0001.md": "# Acceptance\n",
+                    "acceptance/runs/req-results.json": json.dumps({"results": [
+                        {"story": "US-0001", "result": "passed", "level": "acceptance", "execution": "manual",
+                         "test": "local: acceptance/protocols/2026-01-01-acceptance-US-0001.md"}]})}, base=False)
+
+    @criterion("US-0078", "AC-5")
+    def test_a_verdict_does_not_hide_stale_results(self):
+        self.switch_code()
+        before = self.hints("check")
+        self.assertEqual(len(before), 1)
+        self.verdict()
+        self.assertEqual(self.hints("check"), before)
+        self.assertEqual(self.hints("render"), before)
+
+    @criterion("US-0078", "AC-5")
+    def test_a_verdict_makes_fresh_results_not_stale(self):
+        self.verdict()
+        self.assertEqual(self.hints("check"), [])
+
+    @criterion("US-0078", "AC-5")
+    def test_verdicts_alone_still_count(self):
+        (self.root / "req-results.json").unlink()
+        self.verdict()
+        self.switch_code()
+        self.age("acceptance/runs/req-results.json", 3600)
+        self.assertEqual(len(self.hints("check")), 1)

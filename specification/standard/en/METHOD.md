@@ -38,6 +38,17 @@ spine is designed for one person or a small team of up to about five people.
 - **Bringing a story in early.** A story may be merged into the main branch before it is
   finished, for example because another story needs its work, when the branch is ready and the
   story's status shows its result, such as `in-progress`; it is never set to `verified` for that.
+- **Accept before merging, where the profile says so.** With `accept_before_merge: true` a person
+  accepts a story on its branch, before it reaches the main branch. The order: bring the main
+  branch in, build and test, commit; `ready` then names nothing but `not-accepted`; the person
+  judges the product started from the working tree of the branch; transfer the verdicts, set the
+  story to `validated`, `render`, commit; merge when it says `ready`. The proof lies where the
+  tests ran, so nothing has to run again on the main branch. When the main branch changes code
+  after the acceptance, bring it in and run the tests again; the verdict stays valid while the
+  text of the criteria is the same, and the person decides whether to look again. A story that is
+  not `ok` goes back to `in-progress` and is fixed on the same branch. Bringing a story in early
+  stays possible; a finished story is not set back to get around the acceptance. Without the
+  switch, stories are accepted after the merge, several at once if the person likes.
 - **IDs become final on the main branch.** On a branch, a new ID takes the next free
   number and counts as a reservation. Before merging, bring the main branch into your
   branch. If two branches took the same number, Git reports a conflict on the file named
@@ -47,7 +58,8 @@ spine is designed for one person or a small team of up to about five people.
   command updates every reference in `docs/` and lists other files that still contain
   the old ID, such as test names, to be adjusted by hand.
 - **After merging, run `render`.** When the merge reports conflicts, run
-  `python3 .spine/spine.pyz resolve`: it resolves those inside generated regions, renders and
+  `python3 .spine/spine.pyz resolve`: it resolves those inside generated regions, merges the
+  verdicts of an acceptance (`acceptance/runs/req-results.json`), renders and
   marks the files as resolved. Resolve what it lists, conflicts in hand-written text, as usual,
   and run it again. Never resolve a generated region by hand.
 - **Parallel sessions: one working tree each.** Several agent sessions on one machine work like

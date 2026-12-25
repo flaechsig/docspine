@@ -92,7 +92,7 @@ def _profile_levels(project: Project, profile_rel: str) -> List[Finding]:
                 elif not isinstance(patterns, list):
                     out.append(Finding(1, profile_rel, f"field 'test_levels' must give a list of patterns "
                                                        f"for '{level}'"))
-    for key in ("build_assumptions", "criteria_need_requirements"):
+    for key in ("build_assumptions", "criteria_need_requirements", "accept_before_merge"):
         if str(project.profile.get(key)).lower() not in ("none", "true", "false"):
             out.append(Finding(1, profile_rel, f"field '{key}' must be true or false"))
     level = project.profile.get("criterion_level")
@@ -1422,6 +1422,11 @@ def assumptions(project: Project) -> List[Finding]:
 def assumptions_allowed(project: Project) -> bool:
     """The profile switches the mode on (specification ADR-0039); front matter values are text."""
     return str(project.profile.get("build_assumptions")).lower() == "true"
+
+
+def accept_before_merge(project: Project) -> bool:
+    """The profile wants a story accepted on its branch before the merge (US-0107)."""
+    return str(project.profile.get("accept_before_merge")).lower() == "true"
 
 
 def open_assumptions(project: Project) -> List[Tuple[Artifact, object]]:

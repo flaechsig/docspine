@@ -4,6 +4,30 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.72
+
+- **Accept a story before the merge** (hub US-0107, METHOD 2.7). With `accept_before_merge: true`
+  in the profile, `ready` names every story the branch brings to `verified` and that is not
+  `validated` yet, `not-accepted: US-NNNN: <what is missing>`. Off by default; bringing a story in
+  early, `in-progress`, stays possible. `spine-accept-guide` then accepts on the branch.
+- **`resolve` merges verdicts** (US-0091). When two branches accepted stories at the same time, the
+  conflict in `acceptance/runs/req-results.json` is resolved entry by entry; only a verdict both
+  sides changed differently is left for the person.
+- **A verdict no longer hides stale test results** (US-0078, US-0088). `check`, `render` and
+  `ready` measured the age of the results by the newest file, so `uat-record` or
+  `uat-read --write` made an old test run look fresh. Results below `acceptance/runs/` no longer
+  count for that, and for `ready` they alone are `no-results`.
+
+## 0.71
+
+- **No results from nested repositories** (REQ-0073). The checker skips every folder below the
+  root that holds its own `.git`, a nested repository or a worktree, when it looks for
+  `req-results.json` and JUnit reports: the results of a test project under
+  `acceptance/environment/` or of a worktree under `.worktree/` no longer count as the project's
+  own (`unknown-test-result`).
+- `decide validate` proposes the commit message `accept: US-NNNN validated, every criterion
+  accepted by its kind` (ADR-0056).
+
 ## 0.70
 
 - **A verdict on the story as a whole without a protocol document** (acceptance US-0013 AC-8).

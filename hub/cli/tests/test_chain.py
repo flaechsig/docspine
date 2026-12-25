@@ -173,6 +173,18 @@ class ResultsFileAnywhere(ProjectTest):
         self.assertEqual([(r.req, r.path) for r in project.load(self.root).results],
                          [("REQ-0001", "evals/req-results.json")])
 
+    def test_not_in_a_nested_repository_or_worktree(self):
+        passed = results({"req": "REQ-0001", "result": "passed"})
+        report = ('<testsuite><testcase classname="x" name="US-0009 AC-1: y"/></testsuite>')
+        self.write({"req-results.json": passed,
+                    "acceptance/environment/work/projekt/.git/HEAD": "ref: refs/heads/main\n",
+                    "acceptance/environment/work/projekt/build/gate/req-results.json": passed,
+                    "acceptance/environment/work/projekt/target/TEST-x.xml": report,
+                    ".worktree/story/.git": "gitdir: ../../.git/worktrees/story\n",
+                    ".worktree/story/acceptance/runs/req-results.json": passed})
+        loaded = project.load(self.root)
+        self.assertEqual([r.path for r in loaded.results], ["req-results.json"])
+
     def test_several_files(self):
         self.write({"cli/req-results.json": results({"req": "REQ-0001", "result": "passed"}),
                     "a/b/req-results.json": results({"req": "REQ-0001", "result": "failed"})})

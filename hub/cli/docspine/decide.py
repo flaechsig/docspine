@@ -290,7 +290,7 @@ def _validate_by_acceptance(project: Project, ident: str, story: Artifact, chang
                           f"without --evidence and --verification needs every criterion accepted by its kind and "
                           f"a person's verdict on the story (ADR-0056)")
     change.set(story, status="validated")
-    return f"accept: {ident} validated, every criterion proven in acceptance"
+    return f"accept: {ident} validated, every criterion accepted by its kind"
 
 
 def _confirm(project: Project, ident: str, criterion: Optional[str], change: Change) -> str:

@@ -59,6 +59,7 @@ Status: 🟡 in Arbeit
 | [US-0100](stories/US-0100.md) | decide retire nimmt eine Entscheidung als Nachfolger einer Story | ✅ verifiziert |
 | [US-0101](stories/US-0101.md) | Einzelne Akzeptanzkriterien durch eine andere Story ablösen | ✅ verifiziert |
 | [US-0104](stories/US-0104.md) | Ein Projekt neu aufsetzen und die alte Spezifikation als Nachbar behalten | ✅ verifiziert |
+| [US-0107](stories/US-0107.md) | Eine Story auf ihrem Branch abnehmen, bevor er in den Hauptzweig kommt | ✅ verifiziert |
 
 ## [E-MIGRATION](epics/E-MIGRATION.md) — Die bestehenden Projekte umstellen
 
