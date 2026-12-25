@@ -73,6 +73,13 @@ this skill.
   back, do not build, test or start the product in the project folder, and do not run
   `start.sh`: the person starts the application. Work that needs a build goes to a worktree of
   its own.
+- **On the branch, before the merge**, where `.spine/PROFILE.md` sets `accept_before_merge: true`
+  (METHOD 2.7): accept a story on the branch that built it, in the working tree of that branch,
+  and commit there. Before writing the protocol, run `python3 .spine/spine.pyz ready`; go on only
+  when it names nothing but `not-accepted`, and otherwise name what it says and stop: verdicts on
+  untested or older code prove nothing. After the commit of step 6 run it again and report what it
+  says. You do not merge; a story that stays `verified` holds the merge up until it is accepted or
+  goes back to `in-progress`.
 - **Environment first.** A finding counts as a product defect only after the environment has
   been checked (checklist, point 6).
 - **The filled document is the evidence.** Never overwrite or edit a filled protocol; it is
