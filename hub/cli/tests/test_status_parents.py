@@ -3,9 +3,11 @@ so that merging the main branch into a branch does not make an older commit a st
 
 from __future__ import annotations
 
-from support import REQUIREMENT, ProjectTest, criterion, replace
+from support import REQUIREMENT, STORY, ProjectTest, criterion, replace
 from test_decision_correction import ACCEPTED, ADR_PATH, adr
 from test_git import IMPLEMENTED, PASSED, REQ_PATH, status
+
+from docspine import check, project
 
 EDITED = replace(REQUIREMENT, "Because.", "Because, as render wrote it.")  # same status, other content
 OTHER = "docs/01-goals/requirements/REQ-0002.md"
@@ -125,3 +127,74 @@ class StatusDuringMerge(ProjectTest):
         found = self.codes_here({REQ_PATH: IMPLEMENTED, "req-results.json": PASSED})
         self.assertEqual([c for c, _ in found], [25])
         self.assertIn("from proposed to implemented in the working tree", found[0][1])
+
+
+STORY_PATH = "docs/01-goals/stories/US-0001.md"
+VERIFIED = replace(STORY, "status: open", "status: verified")
+VALIDATED = replace(STORY, "status: open", "status: validated")
+
+
+@criterion("US-0085", "AC-5")
+class ReservedStatusAgainstParents(ProjectTest):
+    """reserved-status (31) asks who set the status, not which commit precedes in the log. Checked
+    without test results, as they would excuse a story whose criteria are proven in acceptance."""
+
+    change = StatusAgainstParents.change
+    merge_main = StatusAgainstParents.merge_main
+    branch_then_main = StatusAgainstParents.branch_then_main
+
+    def setUp(self):
+        super().setUp()
+        self.commit({STORY_PATH: VERIFIED, REQ_PATH: IMPLEMENTED})
+
+    def reserved(self) -> list:
+        found = check.run(project.load(self.root, with_tests=False), with_tests=False)
+        return [f.message for f in found if f.code == 31]
+
+    def diverge(self, branch_files: dict, main_files: dict) -> None:
+        self.run_git("switch", "-q", "-c", "feat/x")
+        self.change(branch_files, "on the branch")
+        self.run_git("switch", "-q", "main")
+        self.change(main_files, "on main")
+        self.run_git("switch", "-q", "feat/x")
+
+    def merge_pending(self) -> None:
+        self.run_git("merge", "-q", "--no-ff", "--no-commit", "main")
+
+    def test_accepted_on_main_while_the_merge_is_pending(self):
+        self.diverge({OTHER: OTHER_REQ}, {STORY_PATH: VALIDATED})
+        self.merge_pending()
+        self.assertEqual(self.reserved(), [])
+        self.run_git("commit", "-q", "--no-edit")
+        self.assertEqual(self.reserved(), [])
+
+    def test_accepted_on_main_after_an_older_commit_touched_the_story(self):
+        touched = replace(VERIFIED, "title: ", "title: Newly worded ")
+        self.diverge({STORY_PATH: touched}, {STORY_PATH: VALIDATED})
+        self.run_git("merge", "-q", "--no-ff", "--no-commit", "-X", "theirs", "main")
+        self.assertEqual(self.reserved(), [])
+        self.run_git("commit", "-q", "--no-edit")
+        self.assertIn("status: validated", (self.root / STORY_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(self.reserved(), [])
+
+    def test_set_on_the_branch_is_still_reported_after_merging_main(self):
+        self.branch_then_main({STORY_PATH: VALIDATED}, {OTHER: OTHER_REQ})
+        found = self.reserved()
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("US-0001 set to validated in commit", found[0])
+
+    def test_set_while_the_merge_is_pending_is_reported(self):
+        self.diverge({OTHER: OTHER_REQ}, {"docs/x.md": "x\n"})
+        self.merge_pending()
+        self.write({STORY_PATH: VALIDATED}, base=False)
+        found = self.reserved()
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("US-0001 set to validated in the working tree", found[0])
+
+    def test_set_by_the_merge_commit_itself_is_reported(self):
+        self.diverge({OTHER: OTHER_REQ}, {"docs/x.md": "x\n"})
+        self.merge_pending()
+        self.change({STORY_PATH: VALIDATED}, "merge, and the story is accepted")
+        found = self.reserved()
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("US-0001 set to validated in commit", found[0])

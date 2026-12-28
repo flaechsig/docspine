@@ -1326,33 +1326,32 @@ def _kinds_lowered(path: str, name: str, where: str, before: dict, after: dict) 
 
 def reserved_statuses(project: Project) -> List[Finding]:
     """reserved-status: a status that the model reserves for a spoke was set by a commit without
-    that spoke's trailer, or in the working tree, and there is no proof by hand (ADR-0036)."""
+    that spoke's trailer, or in the working tree, and there is no proof by hand (ADR-0036). A step
+    sets a status when none of its parents has it: a merge that brings a story accepted on the main
+    branch into the branch sets nothing, pending or committed (US-0085 AC-5)."""
     since = _since_main(project)
     if since is None:
         return []
-    _, base, commits = since
-    artifacts = {project.rel(a.path): a for a in project.artifacts if model.reserved(a.kind)}
-    wanted = [(base, p) for p in artifacts] + [(sha, p) for sha, _, ch in commits for _, p in ch if p in artifacts]
-    content = repo.blobs(project.root, wanted)
+    spokes_by_commit = {f"in commit {sha[:7]}": spoke for sha, spoke, _ in since[2]}
     out = []
-    for path, a in artifacts.items():
+    kinds = tuple(kind for kind in model.folders() if model.reserved(kind))
+    for a, steps in _history(project, kinds).values():
         if a.list("evidence") and a.get("verification"):
             continue  # accepted by hand
         if a.kind == "story" and a.get("status") == "validated" and proven_in_acceptance(project, a):
             continue  # every criterion proven in acceptance: the person's decision (US-0099)
         reserved = model.reserved(a.kind)
-        previous = (_fm(content.get((base, path))) or {}).get("status")
-        steps = [(sha, spoke) for sha, spoke, ch in commits if any(p == path for _, p in ch)]
-        for sha, spoke in steps + [(None, None)]:
-            fm = (_fm(content.get((sha, path))) or {}) if sha else a.fm
-            status = fm.get("status")
-            if status != previous and status in reserved and spoke not in reserved[status]:
-                where = f"in commit {sha[:7]}" + (f" (Spoke: {spoke})" if spoke else "") if sha else "in the working tree"
-                out.append(_f(project, 31, a, f"{a.id} set to {status} {where}; only {', '.join(reserved[status])} "
-                                              f"may set it, or a person who accepted it by hand: then evidence names the proof "
-                                              f"of the acceptance (such as a protocol) and verification how and by whom "
-                                              f"it was accepted"))
-            previous = status
+        for text, where, parents in steps:
+            status = str(a.get("status")) if where == "in the working tree" else _status(text)
+            spoke = spokes_by_commit.get(where, "")
+            if (status not in reserved or spoke in reserved[status]
+                    or status in [before for before, _ in _parent_statuses(parents)]):
+                continue
+            by = f" (Spoke: {spoke})" if spoke else ""
+            out.append(_f(project, 31, a, f"{a.id} set to {status} {where}{by}; only {', '.join(reserved[status])} "
+                                          f"may set it, or a person who accepted it by hand: then evidence names the proof "
+                                          f"of the acceptance (such as a protocol) and verification how and by whom "
+                                          f"it was accepted"))
     return out
 
 
