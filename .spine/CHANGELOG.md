@@ -4,6 +4,15 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.73
+
+- **No false `reserved-status` after merging the main branch** (hub US-0085). `check` compared a
+  reserved status such as `validated` with the commit before it in the log. A branch that brought in
+  the main branch was told that stories accepted there had been set without permission, while the
+  merge was pending and, where an older commit of the branch touched the story, after it too. It now
+  compares with the parents of each commit, as for `status-transition`. A status the branch, the
+  pending merge or the merge commit sets itself is still reported.
+
 ## 0.72
 
 - **Accept a story before the merge** (hub US-0107, METHOD 2.7). With `accept_before_merge: true`

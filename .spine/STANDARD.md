@@ -1,4 +1,4 @@
-<!-- spine 0.72 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.73 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -1254,7 +1254,7 @@ number as its short form (ADR-0035). A finding names both:
 | 28 | `model-too-new` | the profile records a model version newer than the checker's |
 | 29 | `not-a-git-repository` | the project is not inside a Git repository |
 | 30 | `spoke-out-of-scope` | a commit with the trailer `Spoke: <name>` changes something outside the write scope of that spoke's manifest, such as the text of a requirement, of an acceptance criterion or of an ADR |
-| 31 | `reserved-status` | a status the model reserves for a spoke (such as `validated`) was set without that spoke's trailer and without a proof by hand |
+| 31 | `reserved-status` | a status the model reserves for a spoke (such as `validated`) was set without that spoke's trailer and without a proof by hand; a merge that takes the status over from one of its parents sets nothing |
 | 32 | `model-not-migrated` | the profile records no model version, or one older than the checker's |
 | 33 | `old-layout` | the profile is still in the folder of docspine; `spine-update` moves it to `.spine/` |
 | 34 | `criterion-not-proven` | story `verified` or `validated`, but an acceptance criterion is not proven in the gate |
