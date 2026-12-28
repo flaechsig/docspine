@@ -80,6 +80,13 @@ this skill.
   untested or older code prove nothing. After the commit of step 6 run it again and report what it
   says. You do not merge; a story that stays `verified` holds the merge up until it is accepted or
   goes back to `in-progress`.
+- **Before the full build**, where the profile sets `full_build_before_merge: true` as well: instead of
+  `ready`, run `python3 .spine/spine.pyz ready --accept US-NNNN` for every story to accept, before
+  writing the protocol. If each says `ready for acceptance`, go on, also when the full build is still
+  to run or the main branch is ahead. If one does not, write no protocol and name its reasons. In
+  step 6 run `check --without-tests` instead of `check`: the tests of other stories may not have run.
+  After the commit say that the full build on the state of the main branch is still to run before the
+  merge; you neither run it nor merge.
 - **Environment first.** A finding counts as a product defect only after the environment has
   been checked (checklist, point 6).
 - **The filled document is the evidence.** Never overwrite or edit a filled protocol; it is
