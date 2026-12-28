@@ -31,6 +31,7 @@ Beispielfällen. Herausgelöst aus der Speiche doc nach hub ADR-0038 (2026-10-11
 - [US-0053](../stories/US-0053.md) — Eine entdeckte Abhängigkeit melden, nicht selbst eintragen
 - [US-0054](../stories/US-0054.md) — Messen statt raten bei einem langsamen oder wackeligen Test
 - [US-0055](../stories/US-0055.md) — Ein voller Testlauf nach der letzten Änderung am Code
+- [US-0056](../stories/US-0056.md) — Vor der Abnahme nur die Tests der Kriterien und der Nachbarn laufen lassen
 <!-- /generated -->
 
 ## Requirements

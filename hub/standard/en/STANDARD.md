@@ -1,4 +1,4 @@
-<!-- spine 0.73 · source: standard/en/STANDARD.md · do not edit in projects -->
+<!-- spine 0.74 · source: standard/en/STANDARD.md · do not edit in projects -->
 
 # spine Standard
 
@@ -158,6 +158,7 @@ test_levels:                # optional: the level of a test by its name (section
 criterion_level: system     # optional: the level an acceptance criterion needs, default system
 build_assumptions: false    # optional: a build may assume where an answer is missing (section 3.3)
 accept_before_merge: false  # optional: a story is accepted on its branch before the merge (METHOD 2.7)
+full_build_before_merge: false  # optional, with accept_before_merge: accepted before the full build, which runs before the merge (METHOD 2.7)
 criteria_need_requirements: false  # optional: every criterion of a released story names a requirement (section 3.4)
 epic_soft_limit: 25         # optional: more valid requirements in an epic make the specification propose to review it
 modules: [specification, implementation, acceptance]  # optional: the spokes in use (section 11)
@@ -1108,7 +1109,9 @@ The checker is a command-line tool that runs without a build system, as
   `validate` a verified
   story with `--evidence <path> …` and `--verification <text>` (accepted by hand), or without both
   when every acceptance criterion is proven in acceptance (it names the criteria that are not, and
-  those whose text changed since the verdict), `confirm` the open assumptions of a
+  those whose text changed since the verdict; with `full_build_before_merge: true`, results of other
+  stories that are missing are no error but a warning that the full build is still to run, a red test
+  is one), `confirm` the open assumptions of a
   criterion (`decide confirm US-0001 AC-2`). A decision the rules do not permit changes nothing and
   says why. It changes only the fields concerned in the front matter, then runs `render` and
   `check`; it does not commit and prints the commit message. With `--dry-run` it writes nothing and
@@ -1121,7 +1124,18 @@ The checker is a command-line tool that runs without a build system, as
   `not-accepted: US-NNNN: <what is missing>`: the story is `verified` on this branch and was not
   `verified` on the main branch, so this branch finishes it and it is not `validated` yet.
   Test results stay valid when the main branch changed only files under `docs/` since. It reads
-  only the repository and fetches nothing.
+  only the repository and fetches nothing. Where the profile sets `full_build_before_merge: true`,
+  one file with test results outside `acceptance/runs/` that is older than the last change is enough
+  for `stale-results`: results of an old full run together with a new partial run do not suffice.
+  Remove old results before the full build, also those of tests that no longer exist.
+- `ready --accept <story>` — with `accept_before_merge: true` and `full_build_before_merge: true`: says
+  whether the story can be accepted before the full build (METHOD 2.7): `ready for acceptance`, or
+  `not ready` with one line per reason: `main-branch`, `uncommitted`, `not-verified` (the story is not
+  `verified`), `no-results`, `not-proven` and `stale-results` (each with the story and the criterion
+  that results no older than the working tree do not prove in the gate), `failed-tests` (what red tests
+  of the gate name, of any story), `check` (the errors of `check --without-tests`) and
+  `open-assumptions` of this story. Missing results of other stories and a main branch that is ahead
+  are no reason. Without the two switches it exits with 2.
 - `resolve` — after a merge with conflicts: resolves every conflict that lies wholly inside a
   generated region with one side, then runs `render` and marks the files as resolved (`git add`);
   it does not commit. A conflict in hand-written text stays with its markers and is listed with

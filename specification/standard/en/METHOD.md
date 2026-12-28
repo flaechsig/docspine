@@ -49,6 +49,18 @@ spine is designed for one person or a small team of up to about five people.
   not `ok` goes back to `in-progress` and is fixed on the same branch. Bringing a story in early
   stays possible; a finished story is not set back to get around the acceptance. Without the
   switch, stories are accepted after the merge, several at once if the person likes.
+- **One full build per story, where the profile says so.** With `full_build_before_merge: true` next
+  to `accept_before_merge: true`, a story is accepted before the full build. The order: build the
+  story and run the tests of its criteria and of the neighbours, those that use the changed code; set
+  it to `verified` and commit once `check --without-tests` reports `OK`; when
+  `python3 .spine/spine.pyz ready --accept US-NNNN` says `ready for acceptance`, the person accepts
+  it, and it is set to `validated` and committed; bring the main branch in; remove old test results and
+  run the full build; `render --complete`, commit; merge when `ready` says `ready`. Until the full
+  build, `check` reports stories whose tests did not run; that is expected on the branch and never
+  merged. When the full build is red, fix it on the branch: the story stays `validated`, and the
+  person decides whether to accept it again; that is recommended only when the fix changed behaviour
+  the person sees. A criterion that turns out not to be met sets the story back to `in-progress`
+  (section 8.2).
 - **IDs become final on the main branch.** On a branch, a new ID takes the next free
   number and counts as a reservation. Before merging, bring the main branch into your
   branch. If two branches took the same number, Git reports a conflict on the file named
@@ -201,6 +213,11 @@ The status change touches only `docs/`, so the test results of the build stay va
 before every commit. Run the tests again only when code or tests changed since, or `check` warns
 that the results are older than the working tree. Gaps that `check` reports after a run are fixed
 together, then the tests run once more, not once per gap.
+
+Where the profile sets `full_build_before_merge: true` (section 2.7), the tests of the story's
+criteria and of the neighbours are enough for `verified`: every criterion is proven in the gate, and
+`check --without-tests` instead of `check` must report `OK` for the commit. The full build follows
+before the merge.
 
 Without test results, `evidence` and `verification` together prove the requirement, and
 `confidence` is set by hand.

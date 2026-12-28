@@ -4,6 +4,20 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.74
+
+- **One full build per story** (hub US-0108, implementation US-0056, acceptance US-0020, METHOD 2.7).
+  With `full_build_before_merge: true` next to `accept_before_merge: true` in the profile, a story is
+  accepted once the tests of its criteria and of the neighbours are green; the full build runs once,
+  before the merge, on the state of the main branch. Off by default.
+  - `ready --accept US-NNNN` says whether the story can be accepted; missing results of other stories
+    and a main branch that is ahead do not count.
+  - `decide validate` then takes missing results of other stories as a warning, not as an error.
+  - `ready` then names `stale-results` as soon as one file with results is older than the last change:
+    an old full run together with a new partial run no longer counts. Remove old results first
+    (`mvn clean verify`).
+  - `spine-build-code` and `spine-accept-guide` follow this order.
+
 ## 0.73
 
 - **No false `reserved-status` after merging the main branch** (hub US-0085). `check` compared a

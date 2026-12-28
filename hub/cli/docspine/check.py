@@ -15,6 +15,8 @@ from .text import NOT_FOREIGN, TEXTS, blank, blank_code, blank_fences, strip_cod
 STORY_DONE = ("verified", "validated")
 
 
+FULL_BUILD = "full_build_before_merge"  # the profile field of US-0108
+
 TEST_CHECKS = ("implemented_proof", "status_behind_result", "unknown_results", "validated_acceptance",
                "criteria_proven", "manual_execution", "cells_ahead")
 
@@ -92,9 +94,11 @@ def _profile_levels(project: Project, profile_rel: str) -> List[Finding]:
                 elif not isinstance(patterns, list):
                     out.append(Finding(1, profile_rel, f"field 'test_levels' must give a list of patterns "
                                                        f"for '{level}'"))
-    for key in ("build_assumptions", "criteria_need_requirements", "accept_before_merge"):
+    for key in ("build_assumptions", "criteria_need_requirements", "accept_before_merge", FULL_BUILD):
         if str(project.profile.get(key)).lower() not in ("none", "true", "false"):
             out.append(Finding(1, profile_rel, f"field '{key}' must be true or false"))
+    if str(project.profile.get(FULL_BUILD)).lower() == "true" and not accept_before_merge(project):
+        out.append(Finding(1, profile_rel, f"field '{FULL_BUILD}' needs 'accept_before_merge: true'"))
     level = project.profile.get("criterion_level")
     if level is not None and level not in GATE_LEVELS:
         out.append(Finding(1, profile_rel, f"field 'criterion_level' has value '{level}', permitted: {permitted}"))
@@ -1426,6 +1430,40 @@ def assumptions_allowed(project: Project) -> bool:
 def accept_before_merge(project: Project) -> bool:
     """The profile wants a story accepted on its branch before the merge (US-0107)."""
     return str(project.profile.get("accept_before_merge")).lower() == "true"
+
+
+def full_build_before_merge(project: Project) -> bool:
+    """The profile wants stories accepted before the full build, which then runs before the merge (US-0108)."""
+    return accept_before_merge(project) and str(project.profile.get(FULL_BUILD)).lower() == "true"
+
+
+def failed_tests(project: Project) -> List[str]:
+    """What a red test of the gate names: a requirement, or a story with its criterion (US-0108)."""
+    found = [r.req for r in project.results if r.in_gate and r.result == "failed"]
+    found += [f"{r.story} {r.criterion}" if r.criterion else r.story
+              for r in project.acceptance if r.in_gate and r.result == "failed"]
+    return sorted(dict.fromkeys(found))
+
+
+def for_lack_of_results(project: Project, story: Artifact, finding: Finding) -> bool:
+    """The finding says only that the tests of another story or requirement did not run, as after a
+    partial run (US-0108 AC-5): errors 8, 26, 34 and 40, never at `story` or what it names, and
+    never where a test failed or a person's or an acceptance test's verdict is missing."""
+    if finding.code not in (8, 26, 34, 40):
+        return False
+    other = next((a for a in project.artifacts if project.rel(a.path) == finding.path), None)
+    own = {story.id, *story.list("requirements")}
+    own |= {ref for _, text in acceptance_criteria(project, story) for ref in _REQ_REF.findall(text)}
+    if other is None or other.id in own:
+        return False
+    if other.kind == "requirement":
+        return other.id not in project.passed()
+    states = criteria_status(project, other)
+    if any(FAILED in (s["gate"], s["acceptance"]) for s in states.values()):
+        return False
+    kinds = acceptance_kinds(project, other)
+    return finding.code != 26 or all(m != STORY_VERDICT and kinds.get(m) == GATE
+                                     for m in acceptance_missing(project, other)[0])
 
 
 def open_assumptions(project: Project) -> List[Tuple[Artifact, object]]:

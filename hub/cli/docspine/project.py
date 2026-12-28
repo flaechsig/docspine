@@ -10,7 +10,7 @@ import time
 import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from . import agents, frontmatter, model, rules, spokes
 
@@ -256,20 +256,11 @@ def gate_result_files(project: Project) -> List[Path]:
     return [path for path in project.result_files if not project.rel(path).startswith(ACCEPTANCE_RUNS)]
 
 
-def stale_results(project: Project) -> Optional[str]:
-    """A hint when every test result is older than the file changed last in the working tree
-    outside docs/, the configuration and the test results themselves, as after switching to
-    another branch; None otherwise (US-0078). Only files Git tracks or would track count.
-
-    Verdicts of an acceptance say nothing about when the tests ran: acceptance/runs/ counts only
-    where there are no other results, and the protocols are no change of the product (AC-5)."""
+def last_change(project: Project) -> Tuple[Optional[str], float]:
+    """(path, time) of the file changed last in the working tree outside docs/, the configuration,
+    the records of an acceptance and the test results themselves; (None, 0.0) without one. Only
+    files Git tracks or would track count (US-0078)."""
     from . import repo
-    if not project.result_files:
-        return None
-    try:
-        written = max(path.stat().st_mtime for path in gate_result_files(project) or project.result_files)
-    except OSError:
-        return None
     own = {path.resolve() for path in project.result_files}
     newest, changed = None, 0.0
     for rel in repo.files(project.root):
@@ -283,11 +274,51 @@ def stale_results(project: Project) -> Optional[str]:
             continue
         if mtime > changed and path.resolve() not in own:
             newest, changed = rel, mtime
+    return newest, changed
+
+
+def _stamp(moment: float) -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(moment))
+
+
+def outdated_results(project: Project) -> Tuple[List[Tuple[str, float]], Optional[str], float]:
+    """(path, time) of every file with test results outside acceptance/runs/ that is older than the
+    last change, oldest first, and that change with its time (US-0108)."""
+    newest, changed = last_change(project)
+    old = [(project.rel(path), path.stat().st_mtime) for path in gate_result_files(project) if path.exists()]
+    return sorted((e for e in old if newest and e[1] < changed), key=lambda e: (e[1], e[0])), newest, changed
+
+
+def any_outdated(project: Project) -> Optional[str]:
+    """Why the results do not all come from a run on this working tree: one file older than the last
+    change is enough, as after a full run, a change and a partial run (US-0108 AC-7)."""
+    old, newest, changed = outdated_results(project)
+    if not old:
+        return None
+    rel, written = old[0]
+    count = f"; {len(old)} files are older" if len(old) > 1 else ""
+    return (f"{rel} was written {_stamp(written)}, {newest} was changed {_stamp(changed)}{count}; remove the "
+            f"old results and run the full build: old results together with a partial run do not suffice")
+
+
+def stale_results(project: Project) -> Optional[str]:
+    """A hint when every test result is older than the file changed last in the working tree
+    outside docs/, the configuration and the test results themselves, as after switching to
+    another branch; None otherwise (US-0078). Only files Git tracks or would track count.
+
+    Verdicts of an acceptance say nothing about when the tests ran: acceptance/runs/ counts only
+    where there are no other results, and the protocols are no change of the product (AC-5)."""
+    if not project.result_files:
+        return None
+    try:
+        written = max(path.stat().st_mtime for path in gate_result_files(project) or project.result_files)
+    except OSError:
+        return None
+    newest, changed = last_change(project)
     if newest is None or changed <= written:
         return None
-    stamp = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t))
-    return (f"the test results are older than the working tree: the newest was written {stamp(written)}, "
-            f"{newest} was changed {stamp(changed)}; run the tests again: until then render leaves the "
+    return (f"the test results are older than the working tree: the newest was written {_stamp(written)}, "
+            f"{newest} was changed {_stamp(changed)}; run the tests again: until then render leaves the "
             f"columns gate and acceptance and the reached level as they are, and errors 8, 9 and 34 "
             f"rest on an older state")
 

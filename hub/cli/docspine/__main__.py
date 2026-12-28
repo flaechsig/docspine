@@ -29,6 +29,7 @@ OPTIONS = (
     ("--dry-run", "dry_run", ("migrate", "decide", "archive")),
     ("--at", "at", ("query", "export")),
     ("--now", "now", ("version",)),
+    ("--accept", "accept", ("ready",)),
 )
 
 
@@ -69,6 +70,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--at", metavar="REF",
                         help="query, export: read the artifacts as committed on a commit, branch or tag instead "
                              "of the working tree")
+    parser.add_argument("--accept", metavar="US-NNNN",
+                        help="ready: say whether this story can be accepted before the full build, where the "
+                             "profile sets full_build_before_merge: true")
     parser.add_argument("--now", action="store_true",
                         help="version: look for a newer version now instead of at most once a day")
     args = parser.parse_args(argv)
@@ -268,7 +272,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"written: {path}")
         for note in notes:
             print(f"warning: {note}")
-        findings = check.run(project.load(Path(args.root), with_tests=with_tests), with_tests=with_tests)
+        after = project.load(Path(args.root), with_tests=with_tests)
+        findings = check.run(after, with_tests=with_tests)
+        story = after.by_id("story").get(args.ids[1])
+        if args.ids[0] == "validate" and story is not None and check.full_build_before_merge(after):
+            lacking = [f for f in findings if check.for_lack_of_results(after, story, f)]
+            findings = [f for f in findings if f not in lacking]
+            if lacking:  # accepted before the full build (US-0108 AC-5)
+                print("warning: the full build is still to run before the merge: test results of "
+                      f"{len({f.path for f in lacking})} other artifact(s) are missing")
         for finding in findings:
             print(finding)
         print(f"commit message: {message}")
@@ -278,13 +290,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if args.command == "ready":  # US-0088
-        found = ready.reasons(proj)
+        try:
+            found = ready.reasons(proj) if args.accept is None else ready.acceptance_reasons(proj, args.accept)
+        except ready.ReadyError as exc:  # US-0108
+            print(f"spine: {exc}", file=sys.stderr)
+            return 2
         if found:
             print("not ready")
             for line in found:
                 print(f"- {line}")
             return 1
-        print("ready")
+        print("ready" if args.accept is None else "ready for acceptance")
         return 0
 
     if args.command == "worktree":  # US-0096: every working tree under .worktree/

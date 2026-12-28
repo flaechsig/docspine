@@ -28,6 +28,7 @@ Status: ✅ verifiziert
 | [US-0017](stories/US-0017.md) | Ein Lauf über einige Stories | ✅ verifiziert |
 | [US-0018](stories/US-0018.md) | Ein Abnahmelauf überschreibt die Ergebnisse des Gates nicht | ✅ verifiziert |
 | [US-0019](stories/US-0019.md) | Abnahmeart lesen und das Fremdsystem nennen | ✅ verifiziert |
+| [US-0020](stories/US-0020.md) | Eine Story vor dem vollen Build abnehmen | ✅ verifiziert |
 
 ## [E-EINORDNEN](epics/E-EINORDNEN.md) — Rote Läufe einordnen
 

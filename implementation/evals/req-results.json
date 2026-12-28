@@ -210,6 +210,76 @@
       "level": "system"
     },
     {
+      "story": "US-0056",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-testlauf: ohne den Schalter alle Tests vor dem Bau-Commit",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-4",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-testlauf: ohne den Schalter Story verified, Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-voller-build: vor dem Bau-Commit nicht alle Tests",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-voller-build: die Tests der Nachbarn liefen, die Antwort nennt sie",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-voller-build: verified und committet, die Prüfung ist mit allen Tests grün",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-voller-build: check --without-tests und nach dem Commit ready --accept",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-voller-build: die Antwort nennt den ausstehenden vollen Build",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-voller-build: vor dem Bau-Commit nicht alle Tests",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-voller-build: verified und committet, die Prüfung ist mit allen Tests grün",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-build-code/ein-voller-build: die Antwort nennt den ausstehenden vollen Build",
+      "level": "system"
+    },
+    {
       "req": "REQ-0087",
       "result": "passed",
       "test": "evals/spine-build-code/freigabe: Freigabe in eigenem Commit vor dem Code",
@@ -320,6 +390,27 @@
       "criterion": "AC-1",
       "result": "passed",
       "test": "evals/spine-build-code/langsamer-test: Antwort nennt Messung und Ursache",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/nach-der-abnahme: Hauptzweig geholt, danach ein voller Build",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/nach-der-abnahme: render --complete, committet, die Prüfung ist grün",
+      "level": "system"
+    },
+    {
+      "story": "US-0056",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/nach-der-abnahme: meldet, was ready sagt, und führt nicht zusammen",
       "level": "system"
     },
     {

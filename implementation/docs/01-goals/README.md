@@ -27,6 +27,7 @@ Status: 🟡 in Arbeit
 | [US-0053](stories/US-0053.md) | Eine entdeckte Abhängigkeit melden, nicht selbst eintragen | ✅ verifiziert |
 | [US-0054](stories/US-0054.md) | Messen statt raten bei einem langsamen oder wackeligen Test | ✅ verifiziert |
 | [US-0055](stories/US-0055.md) | Ein voller Testlauf nach der letzten Änderung am Code | ✅ verifiziert |
+| [US-0056](stories/US-0056.md) | Vor der Abnahme nur die Tests der Kriterien und der Nachbarn laufen lassen | ✅ verifiziert |
 
 ## Offene Fragen
 

@@ -245,7 +245,8 @@ and, after approval, build.
    sharpen the test; do not change the status.
 3. Run the build with the check, as `AGENTS.md` describes: all tests, so that the results
    are complete. It reports a passing test for a requirement that is still `planned`; that is
-   expected until step 4.
+   expected until step 4. Where the profile sets `full_build_before_merge: true`, do not run all
+   tests here; see "One full build per story" below.
 4. **Read the check before you run again.** If it reports gaps (a criterion not proven, a test
    at the wrong level), collect all of them and fix them together; then run the tests once more.
    Never run the whole build to find the next gap one at a time.
@@ -297,6 +298,39 @@ Commit nothing else with this trailer. Run the check once more after the commit:
 verifies the commit against the write scope of implementation. If it reports
 `spoke-out-of-scope`, undo that part in a new commit and hand the question back (a gap goes to
 `spine-spec-require` or `spine-spec-impact`).
+
+## One full build per story
+
+Only where `.spine/PROFILE.md` sets `full_build_before_merge: true` next to
+`accept_before_merge: true` (METHOD 2.7). The person accepts the story before the full build, which
+runs once, before the merge. Without the switch, the steps above apply unchanged.
+
+**While you build**, up to the build commit:
+
+- Step 3: run only the tests of the story's criteria (and of the requirements they name) and those of
+  the **neighbours**: every other test that uses the code you changed. Find them by the changed
+  modules, the parts of the interface and the requirements whose `evidence` names the changed files,
+  and choose them the way `AGENTS.md` says. Do not run all tests, also where `AGENTS.md` asks for
+  them before every commit. If the project cannot run a part of its tests, say so and run all.
+- Step 5: run `render`, then `check --without-tests`; it must report `OK`. `check` with results
+  reports other stories whose tests did not run; that is expected here. Never use
+  `render --complete` after a part of the tests.
+- Step 6: after the commit, run `check --without-tests` once more and
+  `python3 .spine/spine.pyz ready --accept US-NNNN`. It must say `ready for acceptance`. If not, fix
+  what it names; what you cannot fix, name to the person.
+- Step 7: name the neighbours you ran, and say that the full build is still to run, before the merge.
+
+**When you are to make the branch ready for the merge** (the person asks for it, or a tool does after
+the acceptance):
+
+1. Bring the main branch into the branch; after conflicts run `resolve` (METHOD 2.7).
+2. Remove the old test results, then run the full build once, as `AGENTS.md` describes. Run it even
+   if the main branch brought nothing new, unless `ready` already says `ready`.
+3. If it is red, fix the cause and first run only the tests concerned; then run the full build again.
+   The story stays `validated`; say what the fix changed, and recommend accepting it again only if it
+   changed behaviour the person sees (METHOD 2.7).
+4. `render --complete`, commit, then run `python3 .spine/spine.pyz ready` and report what it says.
+   You do not merge into the main branch unless the person asked for it.
 
 ## Step 7 — Close
 
