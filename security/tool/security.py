@@ -7,6 +7,10 @@ Commands:
   check            check the findings formally (required fields, life cycle, evidence, IDs)
   render           build security-review/report.md again from the findings
   list             overview: ID, severity, status, title
+  scanners [folder] [--url <address>]
+                   detect the stack of the application (default: the project) and name the
+                   scanners that fit, each with its reason; runs none and contacts nothing.
+                   ZAP and Nuclei need the address of the running application (REQ-0016)
   new <ID> "title" create a finding from the template
   next-id [F|BB]   print the next free finding number, counting other local branches and the
                    other working trees of the repository, committed or not (US-0022)
@@ -257,6 +261,123 @@ def cmd_list():
     return 0
 
 
+# ---------- scanners ----------
+
+# folders that are not part of the application: Git, security and spine, findings, foreign
+# packages and build output (REQ-0016); a Python environment is recognised by its pyvenv.cfg
+NOT_THE_STACK = {".git", ".spine", ".agents", "security-review", "node_modules", "vendor",
+                 ".venv", "venv", "target", "build", "dist"}
+LANGUAGES = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".mjs": "JavaScript",
+             ".cjs": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript", ".java": "Java",
+             ".kt": "Kotlin", ".go": "Go", ".cs": "C#", ".php": "PHP", ".rb": "Ruby", ".rs": "Rust"}
+DEPENDENCY_FILES = {"requirements.txt", "pyproject.toml", "package.json", "pom.xml", "build.gradle",
+                    "build.gradle.kts", "go.mod", "Cargo.toml", "composer.json", "Gemfile"}
+
+
+def _is_kubernetes(path):
+    """A YAML file with apiVersion and kind at the top level (no YAML parser, ADR-0002)."""
+    if not os.path.isfile(path):  # a pipe or a broken link would block or fail
+        return False
+    try:
+        with open(path, encoding="utf-8-sig", errors="replace") as fh:
+            text = fh.read(1_000_000)
+    except OSError:
+        return False
+    return all(re.search(rf"^{key}:", text, re.MULTILINE) for key in ("apiVersion", "kind"))
+
+
+def _kind_of(folder, name):
+    """(kind, scanner) of a file of the stack, or None."""
+    suffix = os.path.splitext(name)[1]
+    if name in DEPENDENCY_FILES or suffix == ".csproj":
+        return "Dependencies", "Trivy"
+    if name == "Dockerfile":
+        return "Container image", "Trivy"
+    if suffix == ".tf":
+        return "Terraform", "Trivy"
+    if suffix in (".yaml", ".yml") and _is_kubernetes(os.path.join(folder, name)):
+        return "Kubernetes", "Trivy"
+    if suffix in LANGUAGES:
+        return LANGUAGES[suffix], "Semgrep"
+    return None
+
+
+def detect_stack(folder):
+    """-> {(kind, scanner): first file that shows it}, relative to the folder."""
+    found = {}
+
+    def unreadable(error):
+        print(f"Could not read: {_printable(error.filename)}", file=sys.stderr)
+
+    for current, dirs, files in os.walk(folder, onerror=unreadable):
+        dirs[:] = sorted(d for d in dirs if d not in NOT_THE_STACK
+                         and not os.path.isfile(os.path.join(current, d, "pyvenv.cfg")))
+        for name in sorted(files):
+            kind = _kind_of(current, name)
+            if kind and kind not in found:
+                rel = os.path.relpath(os.path.join(current, name), folder)
+                found[kind] = _printable(rel.replace(os.sep, "/"))
+    return found
+
+
+def _printable(name):
+    """A file name as it can be printed: no control characters, no undecodable bytes."""
+    name = name.encode("utf-8", "backslashreplace").decode("utf-8")
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in name)
+
+
+def _in_git_repository(folder):
+    current = os.path.realpath(folder)
+    while not os.path.exists(os.path.join(current, ".git")):
+        parent = os.path.dirname(current)
+        if parent == current:
+            return False
+        current = parent
+    return True
+
+
+def cmd_scanners(args):
+    folders, url, rest = [], None, list(args)
+    while rest:
+        arg = rest.pop(0)
+        if arg == "--url" and url is None and rest and re.match(r"https?://[^/\s]+\S*\Z", rest[0]):
+            url = rest.pop(0)
+        elif not arg.startswith("-") and not folders:
+            folders.append(arg)
+        else:
+            print(f"scanners does not take these arguments: {' '.join(args)}\n")
+            return usage(2)
+    folder = folders[0] if folders else ROOT
+    if not os.path.isdir(folder):
+        print(f"No such folder: {_printable(folder)}", file=sys.stderr)
+        return 1
+
+    found = detect_stack(folder)
+    chosen = []
+    for scanner in ("Semgrep", "Trivy"):
+        reasons = [f"{kind} ({path})" for (kind, by), path in sorted(found.items()) if by == scanner]
+        if reasons:
+            chosen.append((scanner, ", ".join(reasons)))
+    if _in_git_repository(folder):
+        chosen.append(("gitleaks", "Git repository: secrets in the history"))
+    if url:
+        chosen += [(name, f"running application at {_printable(url)}") for name in ("ZAP", "Nuclei")]
+
+    print(f"Stack of {_printable(os.path.abspath(folder))}:")
+    for (kind, _), path in sorted(found.items()):
+        print(f"  {kind} ({path})")
+    if not found:
+        print("  No stack detected: no source code, dependency file, Dockerfile or infrastructure as code.")
+    print("\nScanners:")
+    for name, reason in chosen:
+        print(f"  {name:<9} {reason}")
+    if not chosen:
+        print("  none")
+    if not url:
+        print("\nNot selected:\n  ZAP, Nuclei: no address of the running application (--url)")
+    return 0
+
+
 # ---------- render ----------
 
 def cmd_render():
@@ -504,9 +625,9 @@ def cmd_install_hook():
 
 # commands and how many arguments they take; pre-push takes none, or the two Git passes to the
 # hook (name and URL of the remote), new takes an ID and a title of one or more words, next-id
-# an optional prefix
+# an optional prefix, scanners checks its own arguments
 ARITY = {"check": (0,), "render": (0,), "list": (0,), "version": (0,), "install-hook": (0,),
-         "pre-push": (0, 2), "new": None, "next-id": (0, 1)}
+         "pre-push": (0, 2), "new": None, "next-id": (0, 1), "scanners": None}
 
 
 def usage(code):
@@ -540,6 +661,8 @@ def main(argv):
         return cmd_new(rest[0], " ".join(rest[1:]))
     if cmd == "next-id":
         return cmd_next_id(*rest)
+    if cmd == "scanners":
+        return cmd_scanners(rest)
     if cmd == "version":
         return cmd_version()
     if cmd == "pre-push":

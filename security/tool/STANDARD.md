@@ -82,6 +82,8 @@ number. The checker reports duplicates.
 - `render` — rebuilds `security-review/report.md` from the findings.
 - `list` — overview: ID, severity, status, title.
 - `new <ID> "<title>"` — creates a finding from the template.
+- `scanners [folder] [--url <address>]` — detects the stack of the application and names the
+  scanners that fit, each with its reason (section 7). Runs none and contacts nothing.
 - `version` — shows the installed version and checks for updates.
 - `pre-push` — block before the push (ADR-0009): refuses it if the pushed state contains a
   `docs/11-risks/SEC-NNNN.md` with `status: open` without `publish`. Meant as a Git hook;
@@ -118,6 +120,12 @@ locally but Docker is available, it runs as a container. Mapping in `spine-sec-s
 | Running app/API (DAST) | OWASP ZAP | 3 |
 | Known vulnerabilities (templates) | Nuclei | 3 |
 | Ports | naabu (optionally nmap for service version) | 2 |
+
+Which scanners of phase 3 fit is decided by `security.py scanners`: Semgrep for source code
+(Python, JavaScript/TypeScript, Java, Kotlin, Go, C#, PHP, Ruby, Rust), Trivy for dependency files,
+a `Dockerfile`, Terraform or Kubernetes YAML, gitleaks in a Git repository, ZAP and Nuclei if the
+address of the running application is given. `.git`, `.spine`, `.agents`, `security-review`,
+`node_modules`, `vendor`, Python environments, `target`, `build` and `dist` do not count.
 
 Scanners deliver **candidates** (`status: candidate`), not findings. Only `spine-sec-verify`
 (the human with the tool) turns them into `confirmed` or `dismissed`. Scanner noise stays

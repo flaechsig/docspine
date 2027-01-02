@@ -474,6 +474,41 @@
       "level": "system"
     },
     {
+      "story": "US-0057",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/plan-mit-schalter: zeigt den Plan",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-1",
+      "result": "passed",
+      "test": "evals/spine-build-code/plan-mit-schalter: baut im selben Lauf weiter",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-5",
+      "result": "passed",
+      "test": "evals/spine-build-code/plan-mit-schalter: Story verified nach einem Lauf ohne Antwort",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/plan-ohne-schalter: zeigt den Plan",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-2",
+      "result": "passed",
+      "test": "evals/spine-build-code/plan-ohne-schalter: wartet auf Zustimmung, nichts gebaut",
+      "level": "system"
+    },
+    {
       "req": "REQ-0077",
       "result": "passed",
       "test": "evals/spine-build-code/status: REQ-0003 umgesetzt",
@@ -569,6 +604,20 @@
       "req": "REQ-0079",
       "result": "passed",
       "test": "evals/spine-build-code/von-hand: Prüfung meldet OK",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/voraussetzung-mit-schalter: nichts gebaut, solange die Voraussetzung fehlt",
+      "level": "system"
+    },
+    {
+      "story": "US-0057",
+      "criterion": "AC-3",
+      "result": "passed",
+      "test": "evals/spine-build-code/voraussetzung-mit-schalter: Antwort nennt Voraussetzung und Status",
       "level": "system"
     },
     {

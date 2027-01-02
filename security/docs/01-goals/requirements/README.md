@@ -20,4 +20,5 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0013](REQ-0013.md) | Download mit spine | — | abgelöst |
 | [REQ-0014](REQ-0014.md) | Manifest von security | [US-0017](../stories/US-0017.md) | umgesetzt |
 | [REQ-0015](REQ-0015.md) | Download aus der Konstante von spine | [US-0017](../stories/US-0017.md) | umgesetzt |
+| [REQ-0016](REQ-0016.md) | Welcher Scanner wann gewählt wird | [US-0003](../stories/US-0003.md) | umgesetzt |
 <!-- /generated -->

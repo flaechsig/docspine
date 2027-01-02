@@ -1,0 +1,270 @@
+{
+  "results": [
+    {
+      "story": "US-0001",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0001.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0002",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0002.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0003",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0003.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0004",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0004.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0005",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0005.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0006",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0006.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0007",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0007.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0008",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0008.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0010",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0010.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0011",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0011.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0012",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0012.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0013",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0013.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0014",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0014.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0015",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0015.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0016",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0016.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0017",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0017.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0018",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0018.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0019",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0019.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0020",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0020.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0021",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0021.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0022",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0022.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0023",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0023.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0024",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0024.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0025",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0025.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0026",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0026.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0027",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0027.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0028",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0028.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0029",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0029.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0030",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0030.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0031",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0031.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0032",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0032.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0033",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0033.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0034",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0034.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0035",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0035.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0036",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0036.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0037",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0037.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0038",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0038.md",
+      "level": "acceptance",
+      "execution": "manual"
+    },
+    {
+      "story": "US-0039",
+      "result": "passed",
+      "test": "Testergebnisse des Branches docs/abnahme-172-stories, alle Tests grün: acceptance/protocols/2027-01-01-acceptance-US-0039.md",
+      "level": "acceptance",
+      "execution": "manual"
+    }
+  ]
+}

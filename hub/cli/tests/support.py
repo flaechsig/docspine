@@ -96,12 +96,14 @@ class ProjectTest(unittest.TestCase):
     """Builds a temporary project from VALID plus overrides."""
 
     git = True  # a project is a Git repository (STANDARD 2.6); a test may switch it off
+    subfolder = ""  # the folder of the project in its repository, for a module of a monorepo (US-0076)
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self.root = Path(self._tmp.name)
+        self.root = Path(self._tmp.name) / self.subfolder
+        self.root.mkdir(parents=True, exist_ok=True)
         if self.git:
-            self.run_git("init", "-q", "-b", "main")
+            self.run_git("init", "-q", "-b", "main", self._tmp.name)
 
     def run_git(self, *args: str) -> str:
         env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.org",

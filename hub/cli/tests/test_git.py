@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from support import PROFILE, REQUIREMENT, STORY, ProjectTest, replace, req
+from support import PROFILE, REQUIREMENT, STORY, ProjectTest, criterion, replace, req
 
 from docspine import repo
 
@@ -155,4 +155,64 @@ class ValidatedNeedsAcceptance(ProjectTest):
                           "status: validated\nevidence: [docs/acceptance.md]\nverification: accepted by the owner on 2026-10-11")
         files = self.files()
         files.update({STORY_PATH: by_hand, "docs/acceptance.md": "protocol\n"})
+        self.assertEqual(self.codes(files), [])
+
+
+@criterion("US-0029", "AC-7")
+@criterion("US-0040", "AC-8")
+@req("REQ-0179")
+class ValidatedByKindOfAcceptance(ProjectTest):
+    """validated: each criterion accepted by its kind (ADR-0056) and the story as a whole."""
+    BASE = ValidatedNeedsAcceptance.STORY
+
+    def files(self, story=None, *accept):
+        entries = [{"req": "REQ-0001", "result": "passed", "level": "system"}]
+        for ac, r in accept:
+            entries.append({"story": "US-0001", "criterion": ac, "result": r, "level": "acceptance",
+                            "execution": "automated"})
+        return {STORY_PATH: story or self.BASE, REQ_PATH: IMPLEMENTED,
+                "req-results.json": json.dumps({"results": entries})}
+
+    @staticmethod
+    def verdict(files):
+        entries = json.loads(files["req-results.json"])["results"]
+        entries.append({"story": "US-0001", "result": "passed", "level": "acceptance", "execution": "manual"})
+        files["req-results.json"] = json.dumps({"results": entries})
+        return files
+
+    def kind(self, field):
+        return replace(self.BASE, "status: validated", f"status: validated\n{field}: [AC-2]")
+
+    def test_gate_and_verdict_on_the_story_suffice(self):
+        self.assertEqual(self.codes(self.verdict(self.files())), [])
+
+    def test_gate_without_verdict_on_the_story(self):
+        findings = self.findings(self.files())
+        self.assertEqual([f.code for f in findings], [26])
+        self.assertIn("no person accepted the story as a whole", findings[0].message)
+
+    def test_criterion_of_kind_test_needs_an_acceptance_test(self):
+        files = self.verdict(self.files(self.kind("accepted_by_test")))
+        findings = self.findings(files)
+        self.assertEqual([f.code for f in findings], [26])
+        self.assertIn("AC-2", findings[0].message)
+        done = self.verdict(self.files(self.kind("accepted_by_test"), ("AC-2", "passed")))
+        self.assertEqual(self.codes(done), [])
+
+    def test_criterion_of_kind_person_needs_a_verdict(self):
+        files = self.verdict(self.files(self.kind("accepted_by_person"), ("AC-2", "passed")))
+        self.assertEqual([f.code for f in self.findings(files)], [26])
+
+    def test_failed_result_in_acceptance_stands_against_the_gate(self):
+        files = self.verdict(self.files(None, ("AC-2", "failed")))
+        self.assertEqual([f.code for f in self.findings(files)], [26])
+
+    def test_every_criterion_proven_in_acceptance_replaces_the_verdict(self):
+        self.assertEqual(self.codes(self.files(None, ("AC-1", "passed"), ("AC-2", "passed"))), [])
+
+    def test_proof_by_hand(self):
+        by_hand = replace(self.BASE, "status: validated",
+                          "status: validated\nevidence: [docs/acceptance.md]\nverification: accepted by the owner")
+        files = self.files(by_hand)
+        files["docs/acceptance.md"] = "protocol\n"
         self.assertEqual(self.codes(files), [])

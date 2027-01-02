@@ -18,10 +18,13 @@ to the person in the project language (`language` in `.spine/PROFILE.md`).
 
 ## Find the config yourself (do not ask)
 
-- **Detect the stack**: look for source code, `Dockerfile`, `package.json`/`pom.xml`/`requirements.txt`,
-  IaC (`*.tf`, k8s YAML) → which scanners make sense.
-- **Is the target running?** Open ports from `security-review/enumeration.md` → if a web app/API
-  is reachable, add DAST (ZAP).
+- **Is the target running?** Open ports from `security-review/enumeration.md` → the address of a
+  reachable web app/API within the scope.
+- **Detect the stack and choose the scanners**: run
+  `python3 .spine/security/security.py scanners [<folder>] [--url <address>]`. It names the stack
+  and the scanners that fit, each with its reason; pass `--url` only for a running target in scope.
+  Run the scanners it selects; do not add or drop one by your own detection. Say in your answer what
+  it did not select and why.
 - **What is available locally?** `command -v` for `semgrep trivy gitleaks nuclei`. If one is missing and
   `docker` is available, run it as a container (e.g. `semgrep/semgrep`, `aquasec/trivy`,
   `ghcr.io/gitleaks/gitleaks`, `projectdiscovery/nuclei`, `ghcr.io/zaproxy/zaproxy`).

@@ -4,6 +4,25 @@ What changed in what docspine delivers to projects (`.docspine/`, `.agents/skill
 The newest version comes first. `docspine-update` shows the entries between the installed and
 the new version.
 
+## 0.75
+
+- **With assumptions, the release approves the build plan** (specification ADR-0041, implementation
+  US-0057, METHOD 3.4 and 8.2). In a project that sets `build_assumptions: true`, `spine-build-code`
+  shows its plan and builds in the same run instead of waiting for approval, so that a build finishes
+  where nobody answers. **If you set the switch already, you are no longer asked at the plan.** The
+  build still stops at a contradiction, at a question of the architecture and at a prerequisite that
+  is neither `verified` nor `validated`. Without the switch nothing changes.
+- **Projects in a subfolder of their repository** (hub US-0076 AC-4 and AC-5), such as the modules of
+  a monorepo, read other commits and branches like a project in the root folder. `query … --at <state>`
+  printed an empty list there; `ready` with `accept_before_merge: true` named every verified story
+  `not-accepted`, also one that was verified on the main branch before; `next-id` handed out a number
+  already committed on another local branch that is checked out nowhere.
+- **Scanners that fit the stack** (security US-0003, REQ-0016). `security.py scanners [<folder>]
+  [--url <address>]` detects the stack of the application and names the scanners that fit, each with
+  its reason: Semgrep, Trivy, gitleaks, and with the address of the running application ZAP and
+  Nuclei. It runs none and contacts nothing. `spine-sec-scan` uses it instead of detecting the stack
+  itself.
+
 ## 0.74
 
 - **One full build per story** (hub US-0108, implementation US-0056, acceptance US-0020, METHOD 2.7).

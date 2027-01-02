@@ -5,10 +5,10 @@ Architekturentscheidungen (arc42 Kapitel 9): was entschieden wurde, warum und mi
 
 | ADR | Titel | Status |
 |---|---|---|
-| [ADR-0001](ADR-0001.md) | Arbeitsweise — Branch je Testrunde, feste IDs, erzeugter Bericht | vorgeschlagen |
-| [ADR-0002](ADR-0002.md) | Prüfwerkzeug nur mit der Python-Standardbibliothek | vorgeschlagen |
-| [ADR-0003](ADR-0003.md) | Scanner dirigieren statt selbst bauen | vorgeschlagen |
-| [ADR-0004](ADR-0004.md) | Eigenständig, Doku-Anbindung optional | vorgeschlagen |
+| [ADR-0001](ADR-0001.md) | Arbeitsweise — Branch je Testrunde, feste IDs, erzeugter Bericht | angenommen |
+| [ADR-0002](ADR-0002.md) | Prüfwerkzeug nur mit der Python-Standardbibliothek | angenommen |
+| [ADR-0003](ADR-0003.md) | Scanner dirigieren statt selbst bauen | angenommen |
+| [ADR-0004](ADR-0004.md) | Eigenständig, Doku-Anbindung optional | angenommen |
 | [ADR-0005](ADR-0005.md) | Lizenz 0BSD | angenommen |
 | [ADR-0006](ADR-0006.md) | Portscan mit naabu statt nmap | angenommen |
 | [ADR-0007](ADR-0007.md) | Zwei Modi — eigenständig und in eine Dokumentation integriert | angenommen |

@@ -141,32 +141,17 @@ def commit_of(root: Path, ref: str) -> Optional[str]:
 
 
 def names_on(root: Path, ref: str, folder: str) -> List[str]:
-    """The names of the files in `folder` (relative to `root`) as committed on `ref`."""
+    """The names of the files in `folder` (relative to `root`) as committed on `ref`. Without
+    --full-tree, Git called in a subfolder looks for that subfolder inside the tree named (US-0076)."""
     prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
-    out = _git(root, "ls-tree", "--name-only", f"{ref}:{prefix}{folder}") or ""
+    out = _git(root, "ls-tree", "--full-tree", "--name-only", f"{ref}:{prefix}{folder}") or ""
     return [line.strip() for line in out.splitlines() if line.strip()]
 
 
 def branch_files(root: Path, folder: str) -> List[Tuple[str, str]]:
     """(branch, name) of the files in `folder` (relative to `root`) on every local branch."""
     branches = (_git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split()
-    prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
-    out: List[Tuple[str, str]] = []
-    for branch in branches:
-        listing = _git(root, "ls-tree", "--name-only", f"{branch}:{prefix}{folder}") or ""
-        out += [(branch, line.strip()) for line in listing.splitlines() if line.strip()]
-    return out
-
-
-def files_on_branches(root: Path, folder: str) -> List[str]:
-    """The names of the files in `folder` (relative to `root`) on every local branch."""
-    branches = (_git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads") or "").split()
-    prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
-    names: List[str] = []
-    for branch in branches:
-        out = _git(root, "ls-tree", "--name-only", f"{branch}:{prefix}{folder}") or ""
-        names += [line.strip() for line in out.splitlines() if line.strip()]
-    return names
+    return [(branch, name) for branch in branches for name in names_on(root, branch, folder)]
 
 
 def worktrees(root: Path) -> List[Tuple[Path, Optional[str]]]:

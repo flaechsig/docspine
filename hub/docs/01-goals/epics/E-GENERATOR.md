@@ -61,6 +61,7 @@ Eine eigenständige CLI prüft die Doku gegen den Standard und erzeugt generiert
 - [US-0104](../stories/US-0104.md) — Ein Projekt neu aufsetzen und die alte Spezifikation als Nachbar behalten
 - [US-0107](../stories/US-0107.md) — Eine Story auf ihrem Branch abnehmen, bevor er in den Hauptzweig kommt
 - [US-0108](../stories/US-0108.md) — Eine Story vor dem vollen Build abnehmen, zusammenführen nur nach ihm
+- [US-0109](../stories/US-0109.md) — Werkzeuge können sich auf die Felder von query verlassen
 <!-- /generated -->
 
 ## Requirements

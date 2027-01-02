@@ -57,7 +57,7 @@ Docker-Container.
 
 Wie ein Befund aufgebaut ist, sein Lebenszyklus und die Scanner-Flotte stehen im Projekt in
 `.spine/security/STANDARD.md`. Das Prüfwerkzeug:
-`python3 .spine/security/security.py {check,render,list,new,version,pre-push,install-hook}`.
+`python3 .spine/security/security.py {check,render,list,new,scanners,version,pre-push,install-hook}`.
 Hat die Anwendung einen Agenten-Einstieg (`AGENTS.md`), gehört dort ein kurzer Verweis auf
 `.spine/security/STANDARD.md` hinein.
 

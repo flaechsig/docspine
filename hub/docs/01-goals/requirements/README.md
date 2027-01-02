@@ -138,7 +138,7 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0139](REQ-0139.md) | Kriterium im Gate belegt | [US-0040](../stories/US-0040.md) | umgesetzt |
 | [REQ-0140](REQ-0140.md) | Wann ein Kriterium belegt ist | [US-0040](../stories/US-0040.md) | umgesetzt |
 | [REQ-0141](REQ-0141.md) | verified verlangt belegte Kriterien | [US-0040](../stories/US-0040.md) | umgesetzt |
-| [REQ-0142](REQ-0142.md) | validated nur aus der Abnahme | [US-0040](../stories/US-0040.md) | umgesetzt |
+| [REQ-0142](REQ-0142.md) | validated nur aus der Abnahme | — | abgelöst |
 | [REQ-0143](REQ-0143.md) | Übersicht je Story | — | abgelöst |
 | [REQ-0144](REQ-0144.md) | Kriterien tragen verified | [US-0040](../stories/US-0040.md) | umgesetzt |
 | [REQ-0145](REQ-0145.md) | Nachfolger muss gelten | [US-0022](../stories/US-0022.md) | umgesetzt |
@@ -175,4 +175,5 @@ Die Requirements: prüfbare Regeln in EARS, die ein Akzeptanzkriterium einer Sto
 | [REQ-0176](REQ-0176.md) | Tests in den veröffentlichten Quellen | [US-0074](../stories/US-0074.md) | umgesetzt |
 | [REQ-0177](REQ-0177.md) | Stand im Einstieg ohne Summen | [US-0091](../stories/US-0091.md) | umgesetzt |
 | [REQ-0178](REQ-0178.md) | Offene Entscheidungen im Einstieg | [US-0091](../stories/US-0091.md) | umgesetzt |
+| [REQ-0179](REQ-0179.md) | validated nach Abnahmeart | [US-0040](../stories/US-0040.md) | umgesetzt |
 <!-- /generated -->

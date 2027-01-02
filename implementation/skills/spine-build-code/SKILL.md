@@ -107,7 +107,8 @@ without mentioning it again.
 Before writing anything, check the current branch (`git branch --show-current`). On the
 main branch, propose a branch for this work named after the story you build, its ID first
 (`feat/<story-id>-<topic>`, such as `feat/us-0012-search`; METHOD 2.7), and create it after
-approval; for several stories, name each. The name lets `query story` show the build under
+approval, or right away where the profile sets `build_assumptions: true` (step 1); for several
+stories, name each. The name lets `query story` show the build under
 `work` before it changes the story file (hub ADR-0052). Never write to the main branch.
 
 ## Step 0 — Read the state (silently)
@@ -216,8 +217,14 @@ for the criterion it concerns, build on it, and name every assumption in your an
 confirms it before the branch is merged. A contradiction or a question of the architecture still
 stops the build as above. Without the switch, stop and hand back; never write the section.
 
-If the plan is clean, show it briefly (test sketch, outline of the code, files touched)
-and, after approval, build.
+If the plan is clean, show it briefly (test sketch, outline of the code, files touched). Then:
+
+- **Without `build_assumptions: true`** in the profile: wait for the approval of the person, then
+  build.
+- **With `build_assumptions: true`** the release of the story is the approval of the plan, and of the
+  work branch in it (METHOD 3.4): build in the same run, without asking and without waiting. What
+  stops the build still stops it: a prerequisite that is neither `verified` nor `validated`, a
+  contradiction, a question of the architecture.
 
 ## Step 2 — Build
 
