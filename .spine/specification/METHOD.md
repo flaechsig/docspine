@@ -119,7 +119,8 @@ spine is designed for one person or a small team of up to about five people.
 story, as in sprint planning: the story changes from `open` to `planned`, and with it every
 requirement its acceptance criteria name changes from `proposed` to `planned`. A
 requirement without an acceptance criterion, such as a quality, is released on its own
-(`proposed` → `planned`). Specification work (vision, stories, requirements, architecture,
+(`proposed` → `planned`). Where the profile sets `build_assumptions: true`, the release is also the
+approval of the build plan (ADR-0041, section 8.2). Specification work (vision, stories, requirements, architecture,
 decisions) writes no code. Building works only on released stories and requirements. This
 lets a project specify completely before building, or release and build each story right
 away.
@@ -235,6 +236,13 @@ instead, writes it as an open assumption into the section Assumptions of the sto
 stops at a contradiction with another story, an accepted ADR or a requirement, and at anything that
 affects the architecture (section 6). The person confirms each assumption (section 3.4); one the
 person does not share becomes rework or a change of the story.
+
+**The plan of a build.** A build shows its plan (the tests, the outline of the code, the files it
+touches) before it writes code. By default it then waits for the approval of the person. Where the
+profile sets `build_assumptions: true`, the release of the story is that approval (ADR-0041): the
+build shows the plan and goes on in the same run, so that it also finishes where nobody answers. It
+still stops before it builds when a prerequisite is neither `verified` nor `validated`, and where
+the paragraph above says so.
 
 ### 8.3 Is the proof honest?
 
